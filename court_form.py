@@ -625,11 +625,15 @@ def form_answer(S, flows, seq):
     n_def = len(S.get("defendants", [])) or len(ans)
     pg = Page("first")
     t = header(pg, S, "(๑๑)", "คำให้การจำเลย")
+    role = "จำเลย"
     if len(ans) == 1:
-        nm = ans[0]["name"] + (f" ({nos_text(nos)})" if nos and n_def > 1 else "")
+        # จำเลยคนเดียวให้การในคดีที่มีจำเลยหลายคน: ลำดับไปอยู่ท้ายบรรทัด "จำเลยที่ ๑" ไม่ต่อท้ายชื่อ (ผู้ใช้กำหนด 29 พ.ย. 2569)
+        nm = ans[0]["name"]
+        if nos and n_def > 1:
+            role = "จำเลย" + nos_text(nos)
     else:
         nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" ({nos_text(nos)})" if nos else "")
-    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", "จำเลย")], left=168)); t += ROW
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", role)], left=168)); t += ROW
     t = person_rows(pg, t, ans[0], "จำเลย", "answer")
     pg.add(text_at(t + 3, LM, "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"))
     first_page_footer(pg, "จำเลย", "(กรณีจำเลยหลายคนให้ระบุชื่อและรายละเอียดของจำเลยแต่ละคนแนบท้ายคำให้การจำเลย)")
