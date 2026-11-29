@@ -176,9 +176,11 @@ def protect_ranges(s):
 
 def rich(s):
     """มาร์กอัปในเนื้อความ: **หนา**  __ขีดเส้นใต้__  ~~ขีดฆ่า~~  [[ห้ามตัดบรรทัดในวงเล็บคู่]]
+    {{ข้อความอ้างเอกสารท้ายคำฟ้อง/คำให้การ}} = ตัวหนาและไม่กระจายช่องไฟระหว่างคำ (ตัวอักษรติดกัน ยืดได้เฉพาะที่เว้นวรรคจริง)
     คุ้มกันอัตโนมัติไม่ให้ตัดบรรทัดกลาง: ชื่อคู่ความ ที่ ๑ / ข้อ ๑ / มาตรา ๑ / วันที่เต็ม / จำนวน+หน่วย / คำประสมกฎหมาย"""
     s = esc(protect_ranges("" if s is None else str(s)))
     s = s.replace("\x01", '<span class="nb">').replace("\x02", "</span>")
+    s = re.sub(r"\{\{(.+?)\}\}", r'<b class="tt">\1</b>', s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s)
     s = re.sub(r"~~(.+?)~~", r"<s>\1</s>", s)
@@ -625,15 +627,20 @@ def form_answer(S, flows, seq):
     n_def = len(S.get("defendants", [])) or len(ans)
     pg = Page("first")
     t = header(pg, S, "(๑๑)", "คำให้การจำเลย")
+    role = "จำเลย"
     if len(ans) == 1:
-        nm = ans[0]["name"] + (f" ({nos_text(nos)})" if nos and n_def > 1 else "")
+        # จำเลยคนเดียวให้การในคดีที่มีจำเลยหลายคน: ลำดับไปอยู่ท้ายบรรทัด "จำเลยที่ ๑" ไม่ต่อท้ายชื่อ (ผู้ใช้กำหนด 29 พ.ย. 2569)
+        nm = ans[0]["name"]
+        if nos and n_def > 1:
+            role = "จำเลย" + nos_text(nos)
     else:
         nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" ({nos_text(nos)})" if nos else "")
-    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", "จำเลย")], left=168)); t += ROW
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", role)], left=168)); t += ROW
     t = person_rows(pg, t, ans[0], "จำเลย", "answer")
     pg.add(text_at(t + 3, LM, "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"))
     first_page_footer(pg, "จำเลย", "(กรณีจำเลยหลายคนให้ระบุชื่อและรายละเอียดของจำเลยแต่ละคนแนบท้ายคำให้การจำเลย)")
-    signer = S.get("signer_label", "จำเลย")
+    # ผู้ลงชื่อท้ายคำให้การต้องตรงกับบรรทัด "ข้าพเจ้า" หน้าแรก (ผู้ใช้กำหนด 29 พ.ย. 2569) ค่าเริ่มต้นจึงใช้คำเดียวกัน
+    signer = S.get("signer_label", role)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
     body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
     S["_docx_body"] = body
@@ -1149,6 +1156,7 @@ def _xml_esc(s):
 def _runs(text):
     """แปลงมาร์กอัป **หนา** __ขีดเส้นใต้__ ~~ขีดฆ่า~~ [[ไม่ตัดบรรทัด]] เป็น run ของ Word"""
     import re as _re
+    text = _re.sub(r"\{\{(.+?)\}\}", lambda m: "**" + m.group(1).replace("[[", "").replace("]]", "") + "**", text)
     out, pos = [], 0
     pat = _re.compile(r"\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\[\[(.+?)\]\]")
     for m in pat.finditer(text):
@@ -1404,8 +1412,12 @@ MEASURE_JS = r"""
         const nsp = gaps.filter(g => g.className === 'ws').length;
         // มีเว้นวรรคพอ ให้ยืดเฉพาะที่เว้นวรรค (ไม่แทรกช่องไฟกลางคำประสม) มิฉะนั้นกระจายทุกรอยต่อคำ โดยเว้นวรรคได้น้ำหนักมากกว่า
         const spaceOnly = nsp >= 2 && free / nsp <= 14;
-        const w = gaps.map(g => g.className === 'ws' ? 4 : (spaceOnly ? 0 : 1));
+        // บรรทัดที่มีข้อความอ้างเอกสารท้าย (.tt): ยืดเฉพาะที่เว้นวรรคจริง ถ้ายืดเกิน 12px ต่อช่อง ปล่อยชิดซ้าย ไม่ถ่างคำ
+        const hasTT = it.some(g => g.closest('.tt'));
+        if (hasTT && (!nsp || free / nsp > 12)) return;
+        const w = gaps.map(g => g.className === 'ws' ? 4 : ((spaceOnly || hasTT) ? 0 : 1));
         const tot = w.reduce((a, b) => a + b, 0);
+        if (!tot) return;
         gaps.forEach((g, i) => { g.style.marginRight = (free * w[i] / tot).toFixed(3) + 'px'; });
       });
       if (Math.abs(par.getBoundingClientRect().height - h0) > 1)
