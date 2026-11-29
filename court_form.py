@@ -639,7 +639,8 @@ def form_answer(S, flows, seq):
     t = person_rows(pg, t, ans[0], "จำเลย", "answer")
     pg.add(text_at(t + 3, LM, "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"))
     first_page_footer(pg, "จำเลย", "(กรณีจำเลยหลายคนให้ระบุชื่อและรายละเอียดของจำเลยแต่ละคนแนบท้ายคำให้การจำเลย)")
-    signer = S.get("signer_label", "จำเลย")
+    # ผู้ลงชื่อท้ายคำให้การต้องตรงกับบรรทัด "ข้าพเจ้า" หน้าแรก (ผู้ใช้กำหนด 29 พ.ย. 2569) ค่าเริ่มต้นจึงใช้คำเดียวกัน
+    signer = S.get("signer_label", role)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
     body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
     S["_docx_body"] = body
