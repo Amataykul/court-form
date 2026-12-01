@@ -30,6 +30,9 @@
  },
  "form": "request",
  "kind": "คำร้อง",
+ "subject": [
+  "ขอเลื่อนคดี"
+ ],
  "filer": {
   "name": "นายทนาย ตัวอย่าง",
   "license": "",

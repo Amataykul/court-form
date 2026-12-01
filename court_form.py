@@ -369,7 +369,8 @@ def party_list_flow(parties, role, nos=None):
 
 def body_flow(items):
     """เนื้อความ: สตริง = ย่อหน้า (ย่อหน้าแรก 2.54 ซม.)
-    {"text":..., "align":"center|right|none"}   {"sign": "ผู้ร้อง", "name": "ชื่อ", "prefix": "ลงชื่อ"}   {"blank": 1}"""
+    {"text":..., "align":"center|right|none"}   {"sign": "ผู้ร้อง", "name": "ชื่อ", "prefix": "ลงชื่อ"}   {"blank": 1}
+    {"sign2": ["พยาน", "ทนายความจำเลย"]} = ลงชื่อสองช่องในบรรทัดเดียว"""
     out = []
     for p in items:
         if isinstance(p, str):
@@ -380,6 +381,16 @@ def body_flow(items):
             nm = f'<div class="sgn">({esc(p["name"])})</div>' if p.get("name") else ""
             out.append(f'<div class="keep"><div class="blank"></div><div class="sg"><span>{esc(p.get("prefix","ลงชื่อ"))}</span>'
                        f'<span class="sgl"></span><span>{esc(p["sign"])}</span></div>{nm}</div>')
+        elif "sign2" in p:
+            # ลงชื่อสองช่องในบรรทัดเดียว เช่น ลงชื่อ … พยาน  ลงชื่อ … ทนายความจำเลย (ท้ายบันทึกถ้อยคำ) · เว้นสองบรรทัดก่อน
+            def slot(lab):
+                return ('<span style="display:flex;align-items:flex-end;gap:4pt;white-space:nowrap"><span>ลงชื่อ</span>'
+                        '<span class="sgl" style="width:130pt;min-width:130pt;flex:0 0 130pt"></span>'
+                        f'<span>{esc(lab)}</span></span>')
+            a, b = (list(p["sign2"]) + ["", ""])[:2]
+            out.append('<div class="keep">' + '<div class="blank"></div>' * int(p.get("blank", 2))
+                       + '<div class="sg" style="justify-content:space-between;padding:0 6pt 0 0">'
+                       + slot(a) + slot(b) + '</div></div>')
         elif "blank" in p:
             out.append('<div class="blank"></div>' * int(p["blank"]))
         else:
@@ -600,13 +611,27 @@ def first_page_footer(pg, note_signer_html, extra=None, top=706, dashed=False):
         pg.add(text_at(764, LM, extra, "font-size:14pt"))
 
 
+def request_subject(S):
+    """เรื่องใต้หัวแบบ (๗) เช่น ["ขอส่งบันทึกถ้อยคำแทน", "การซักถามพยาน"] · ช่องหัวแบบกว้างราว ๑๔๐ pt จึงรับได้ไม่เกิน ๒ บรรทัด"""
+    sub = S.get("subject") or []
+    if isinstance(sub, str):
+        sub = [sub]
+    sub = [str(x).strip() for x in sub if str(x).strip()]
+    if len(sub) > 2:
+        raise SystemExit("subject ของแบบ (๗) ใส่ได้ไม่เกิน ๒ บรรทัด")
+    return sub
+
+
 def form_request(S, flows, seq):
     kinds = ["คำร้อง", "คำแถลง", "คำขอ"]
     kind = S.get("kind", "คำร้อง")
     who = {"คำร้อง": "ผู้ร้อง", "คำแถลง": "ผู้แถลง", "คำขอ": "ผู้ขอ"}
     f = with_default(S["filer"])
     pg = Page("first")
-    t = header(pg, S, "(๗)", choose(kinds, kind))
+    sub = request_subject(S)
+    t = header(pg, S, "(๗)", choose(kinds, kind),
+               title2=esc(sub[0]) if sub else None,
+               title3=("&nbsp;" * 3 + esc(sub[1])) if len(sub) > 1 else None)
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", (f["name"] + " " + f.get("role_text", "")).strip(), None, "ข้าพเจ้า")],
                left=168)); t += ROW
     t = person_rows(pg, t, f, "ผู้ยื่น", "request")
@@ -1189,6 +1214,12 @@ def _sig(label, name=None):
     return "".join(out)
 
 
+def _sig2(labels, blank=2):
+    a, b = (list(labels) + ["", ""])[:2]
+    dots = "................................"
+    return _p() * int(blank) + _p(f"ลงชื่อ {dots} {a}        ลงชื่อ {dots} {b}", "center")
+
+
 def _tbl(rows, widths, head=True):
     """ตารางใน .docx — rows[0] เป็นหัวตารางถ้า head=True · widths หน่วย twip"""
     out = ['<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/>'
@@ -1245,12 +1276,16 @@ def docx_body(S, title):
             if "text" in item:
                 al = {"center": "center", "right": "right", "none": "both"}.get(item.get("align", ""), "both")
                 ps.append(_p(item["text"], al, indent=0 if item.get("align") else int(TW * 2.54)))
+            elif "sign2" in item:
+                ps.append(_sig2(item["sign2"], item.get("blank", 2)))
             elif "sign" in item:
                 ps.append(_sig(item["sign"], item.get("name")))
             elif "keep" in item:
                 for k in item["keep"]:
                     if isinstance(k, str):
                         ps.append(_p(k, indent=int(TW * 2.54)))
+                    elif "sign2" in k:
+                        ps.append(_sig2(k["sign2"], k.get("blank", 2)))
                     elif "sign" in k:
                         ps.append(_sig(k["sign"], k.get("name")))
                     elif "text" in k:
@@ -1301,6 +1336,8 @@ DOC_TITLES = {
 
 def docx_title(S):
     form = S.get("form", "complaint")
+    if form == "request":
+        return " ".join([S.get("kind", "คำร้อง"), "".join(request_subject(S))]).strip()
     return DOC_TITLES.get(form) or S.get("kind", "คำร้อง")
 
 
