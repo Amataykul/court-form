@@ -10,6 +10,8 @@
 - เนื้อความยาวไหลต่อหน้า ๒ และใบต่อ (๔๐ ก.) อัตโนมัติ ทุกบรรทัดลงเส้นบรรทัดพอดี
 - คู่ความหลายคน: หัวแบบเขียน "… กับพวกรวม … คน" และทำใบต่อรายละเอียดชื่อและที่อยู่
 - ช่องใดข้อความยาวเกินช่อง สคริปต์แจ้งชื่อช่องและคืนค่า 2 ห้ามส่งไฟล์นั้นให้ผู้ใช้จนกว่าจะแก้
+- ตัวเลขทุกตัวเป็นเลขไทยเท่านั้น: เลขอารบิกใน spec ถูกแปลงเป็นเลขไทยทุกช่องก่อนลงแบบ (เว้นอีเมลและที่อยู่เว็บ)
+  และตรวจผลทั้ง PDF และ Word อีกชั้น พบเลขอารบิกเหลืออยู่คืนค่า 2
 """
 import json, sys, os, html, re, base64, argparse, subprocess, tarfile, glob, shutil
 
@@ -73,6 +75,45 @@ BOTTOM = 797.0                # ขอบล่างของพื้นที
 ROW = 25                      # ระยะแถวหัวแบบ
 
 TH_DIG = str.maketrans("0123456789", "๐๑๒๓๔๕๖๗๘๙")
+# เลขไทยเท่านั้น (ผู้ใช้กำหนด 11 ธ.ค. 2569): ข้อความทุกช่องใน spec ถูกแปลงเลขอารบิกเป็นเลขไทยก่อนลงแบบ
+# เว้นเฉพาะที่อยู่อีเมลและที่อยู่เว็บ ซึ่งแปลงแล้วใช้งานไม่ได้
+KEEP_ARABIC = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+"
+                         r"|(?:https?://|www\.)[^\s<>\"'ก-๛]+")
+AR_DIGIT = re.compile(r"[0-9]")
+# คีย์ที่ค่าตัวเลขใช้คุมการจัดหน้า/ตรรกะ ไม่ใช่ข้อความในแบบ
+NUM_CONTROL = {"line_pitch_pt", "row_pitch_pt", "pitch", "blank", "appointer_signatures", "answering_nos",
+               "left", "right", "n"}
+
+
+def th_text(s):
+    """แปลงเลขอารบิกในข้อความเป็นเลขไทย เว้นอีเมลและที่อยู่เว็บ"""
+    s = str(s)
+    if not AR_DIGIT.search(s):
+        return s
+    out, i = [], 0
+    for m in KEEP_ARABIC.finditer(s):
+        out.append(s[i:m.start()].translate(TH_DIG)); out.append(m.group(0)); i = m.end()
+    out.append(s[i:].translate(TH_DIG))
+    return "".join(out)
+
+
+def thai_spec(x, key=None):
+    """แปลงเลขในค่าของ spec ทั้งก้อนเป็นเลขไทย (ไม่แตะคีย์ ค่าตรรกะ และค่าตัวเลขที่ใช้คุมการจัดหน้า)"""
+    if isinstance(x, dict):
+        return {k: thai_spec(v, k) for k, v in x.items()}
+    if isinstance(x, list):
+        return [thai_spec(v, key) for v in x]
+    if isinstance(x, str):
+        return x if key == "email" else th_text(x)
+    if isinstance(x, (int, float)) and not isinstance(x, bool) and key not in NUM_CONTROL:
+        return str(x).translate(TH_DIG)      # ค่าตัวเลขที่ลงแบบตรง ๆ เช่น อายุ จำนวนเงิน
+    return x
+
+
+def arabic_left(text):
+    """ตัวอย่างข้อความที่ยังมีเลขอารบิก (นอกอีเมลและที่อยู่เว็บ) — ใช้ตรวจผลก่อนส่งไฟล์"""
+    t = KEEP_ARABIC.sub("", text)
+    return [t[max(0, m.start() - 15):m.end() + 15].replace("\n", " ").strip() for m in AR_DIGIT.finditer(t)][:8]
 TH_WORD = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า", "สิบ",
            "สิบเอ็ด", "สิบสอง", "สิบสาม", "สิบสี่", "สิบห้า", "สิบหก", "สิบเจ็ด", "สิบแปด", "สิบเก้า", "ยี่สิบ"]
 
@@ -239,7 +280,7 @@ def id_boxes(num):
     out, i = ['<span class="ids">'], 0
     for gi, g in enumerate([1, 4, 5, 2, 1]):
         for _ in range(g):
-            out.append(f'<span class="box">{esc(d[i].strip())}</span>')
+            out.append(f'<span class="box">{esc(th(d[i].strip()))}</span>')
             i += 1
         if gi < 4:
             out.append('<span class="dash">-</span>')
@@ -1520,7 +1561,7 @@ def chunk(info, start, cap):
 
 def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
-    S = json.load(open(spec_path, encoding="utf-8"))
+    S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
     P = float(S.get("line_pitch_pt", 32))
     flows, seq = assemble(S)
     if out_docx:
@@ -1624,10 +1665,18 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
           document.querySelectorAll('.f').forEach(f => { const v = f.querySelector('.v');
              if (v && v.offsetWidth > f.clientWidth + 1) bad.push((f.dataset.name || 'ช่อง') + ' = "' + v.textContent + '"'); });
           return bad; }""")
+        for a in arabic_left(pg.evaluate("document.body.innerText")):
+            errors.append(f"พบเลขอารบิกในแบบ (ต้องเป็นเลขไทยเท่านั้น): …{a}…")
         if out_html:
             open(out_html, "w", encoding="utf-8").write(pg.content())
         pg.pdf(path=out_pdf, prefer_css_page_size=True, print_background=True)
         br.close()
+    if out_docx:
+        import zipfile
+        with zipfile.ZipFile(out_docx) as z:
+            dx = "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", z.read("word/document.xml").decode("utf-8")))
+        for a in arabic_left(html.unescape(dx)):
+            errors.append(f"พบเลขอารบิกในไฟล์ Word (ต้องเป็นเลขไทยเท่านั้น): …{a}…")
     if bad or errors:
         print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
         for b in bad:
