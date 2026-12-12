@@ -95,7 +95,7 @@ KEPT = []
 
 def _keep(m):
     KEPT.append(m.group(1))
-    return "[[" + m.group(1).translate(PUA_DIG) + "]]"
+    return m.group(1).translate(PUA_DIG)   # ไม่ครอบ [[…]] — ช่องบรรทัดเดียวไม่อ่านมาร์กอัป จะเหลือวงเล็บในผล
 
 
 def th_text(s):
