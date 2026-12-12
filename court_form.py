@@ -85,9 +85,24 @@ NUM_CONTROL = {"line_pitch_pt", "row_pitch_pt", "pitch", "blank", "appointer_sig
                "left", "right", "n"}
 
 
+# [[…]] = คงข้อความในวงเล็บตามที่พิมพ์ (ใช้กับชื่อบัญชีผู้ใช้อักษรละติน เช่น ไลน์ไอดี ที่แปลงเลขแล้วไม่ตรงบัญชีจริง)
+# ระหว่างทำงานเก็บเลขในส่วนนี้เป็นอักขระพิเศษ แล้วคืนเป็นเลขเดิมตอนเขียน HTML และ Word
+KEEP_MARK = re.compile(r"\[\[(.+?)\]\]")
+PUA_DIG = str.maketrans("0123456789", "".join(chr(0xE000 + i) for i in range(10)))
+UNPUA = str.maketrans("".join(chr(0xE000 + i) for i in range(10)), "0123456789")
+KEPT = []
+
+
+def _keep(m):
+    KEPT.append(m.group(1))
+    return m.group(1).translate(PUA_DIG)
+
+
 def th_text(s):
-    """แปลงเลขอารบิกในข้อความเป็นเลขไทย เว้นอีเมลและที่อยู่เว็บ"""
+    """แปลงเลขอารบิกในข้อความเป็นเลขไทย เว้นอีเมล ที่อยู่เว็บ และข้อความใน [[…]]"""
     s = str(s)
+    if "[[" in s:
+        s = KEEP_MARK.sub(_keep, s)
     if not AR_DIGIT.search(s):
         return s
     out, i = [], 0
@@ -113,6 +128,8 @@ def thai_spec(x, key=None):
 def arabic_left(text):
     """ตัวอย่างข้อความที่ยังมีเลขอารบิก (นอกอีเมลและที่อยู่เว็บ) — ใช้ตรวจผลก่อนส่งไฟล์"""
     t = KEEP_ARABIC.sub("", text)
+    for k in sorted(set(KEPT), key=len, reverse=True):
+        t = t.replace(k, "")
     return [t[max(0, m.start() - 15):m.end() + 15].replace("\n", " ").strip() for m in AR_DIGIT.finditer(t)][:8]
 TH_WORD = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า", "สิบ",
            "สิบเอ็ด", "สิบสอง", "สิบสาม", "สิบสี่", "สิบห้า", "สิบหก", "สิบเจ็ด", "สิบแปด", "สิบเก้า", "ยี่สิบ"]
@@ -1388,7 +1405,7 @@ def write_docx(S, path, title):
             f' w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>')
     doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-           f'<w:body>{docx_body(S, title)}{sect}</w:body></w:document>')
+           f'<w:body>{docx_body(S, title)}{sect}</w:body></w:document>').translate(UNPUA)
     zi = lambda n: zipfile.ZipInfo(n, date_time=time.localtime()[:6])
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(zi("[Content_Types].xml"), DOCX_CT)
@@ -1587,7 +1604,7 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
 
     def doc(inner):
         return (f'<!doctype html><html lang="th"><head><meta charset="utf-8"><style>{css}</style></head>'
-                f'<body>{inner}</body></html>')
+                f'<body>{inner}</body></html>').translate(UNPUA)
 
     errors = []
     with sync_playwright() as pw:
