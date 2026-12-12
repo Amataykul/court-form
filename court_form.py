@@ -85,9 +85,9 @@ NUM_CONTROL = {"line_pitch_pt", "row_pitch_pt", "pitch", "blank", "appointer_sig
                "left", "right", "n"}
 
 
-# [[…]] = คงข้อความในวงเล็บตามที่พิมพ์ (ใช้กับชื่อบัญชีผู้ใช้อักษรละติน เช่น ไลน์ไอดี ที่แปลงเลขแล้วไม่ตรงบัญชีจริง)
+# {=…=} = คงข้อความในวงเล็บตามที่พิมพ์และไม่ตัดบรรทัด (ใช้กับชื่อบัญชีผู้ใช้อักษรละติน เช่น ไลน์ไอดี ที่แปลงเลขแล้วไม่ตรงบัญชีจริง)
 # ระหว่างทำงานเก็บเลขในส่วนนี้เป็นอักขระพิเศษ แล้วคืนเป็นเลขเดิมตอนเขียน HTML และ Word
-KEEP_MARK = re.compile(r"\[\[(.+?)\]\]")
+KEEP_MARK = re.compile(r"\{=(.+?)=\}")
 PUA_DIG = str.maketrans("0123456789", "".join(chr(0xE000 + i) for i in range(10)))
 UNPUA = str.maketrans("".join(chr(0xE000 + i) for i in range(10)), "0123456789")
 KEPT = []
@@ -95,13 +95,13 @@ KEPT = []
 
 def _keep(m):
     KEPT.append(m.group(1))
-    return m.group(1).translate(PUA_DIG)
+    return "[[" + m.group(1).translate(PUA_DIG) + "]]"
 
 
 def th_text(s):
-    """แปลงเลขอารบิกในข้อความเป็นเลขไทย เว้นอีเมล ที่อยู่เว็บ และข้อความใน [[…]]"""
+    """แปลงเลขอารบิกในข้อความเป็นเลขไทย เว้นอีเมล ที่อยู่เว็บ และข้อความใน {=…=}"""
     s = str(s)
-    if "[[" in s:
+    if "{=" in s:
         s = KEEP_MARK.sub(_keep, s)
     if not AR_DIGIT.search(s):
         return s
