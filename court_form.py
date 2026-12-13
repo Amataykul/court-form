@@ -147,6 +147,7 @@ FORMS = {
     "lawyer_appointment": "ใบแต่งทนายความ (แบบใหม่ E-Filing)",
     "property_list": "(๘) บัญชีทรัพย์",
     "witness_statement": "(๒๑ ทวิ) บันทึกถ้อยคำแทนการซักถามพยาน",
+    "ipitc_affidavit": "แบบศาลทรัพย์สินทางปัญญาฯ กลาง: บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล",
     "settlement": "(๒๙) สัญญาประนีประนอมยอมความ",
     "bail_request": "(๕๗) คำร้องขอปล่อยชั่วคราว + หน้าคำสั่งศาล",
     "bail_contract": "(๕๘) สัญญาประกัน + หน้าคำสั่งศาล",
@@ -344,9 +345,10 @@ def sigline(top, left, right, label, name=None, prefix="ลงชื่อ"):
     return h
 
 
-def window(fid, top, start, cap, used, P, left=LM, right=RM, rule="solid", cols=None):
-    rl = "".join(f'<div class="rl" style="top:{(i + 1) * P - 1}pt;border-top-style:{rule}"></div>' for i in range(cap)) \
-        if rule else ""
+def window(fid, top, start, cap, used, P, left=LM, right=RM, rule="solid", cols=None, mask=None):
+    """mask(i) = เส้นบรรทัดที่ i ของหน้าต่างนี้ขีดหรือไม่ (ไม่ระบุ = ขีดทุกบรรทัด)"""
+    rl = "".join(f'<div class="rl" style="top:{(i + 1) * P - 1}pt;border-top-style:{rule}"></div>' for i in range(cap)
+                 if mask is None or mask(i)) if rule else ""
     if cols:
         x = 0
         for w in cols[:-1]:
@@ -1015,6 +1017,113 @@ def form_witness_statement(S, flows, seq):
     S["_docx_body"] = body
     flows["body"] = body_flow(body)
     pg.flow = ("body", t + 3, BOTTOM)
+    seq += [pg, ("cont", "body", "p2")]
+
+
+IPITC_COURT = "ทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง"
+IPITC_URL = "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/361283"
+
+
+def form_ipitc_affidavit(S, flows, seq):
+    """แบบของศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง (เว็บศาล · ไม่มีเลขแบบ ไม่มีตราครุฑ)
+    บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล — ผังและถ้อยคำคัดตามต้นฉบับของศาล
+    หน้า ๒ ขึ้น -๒- ตามแบบ · หน้า ๓ เป็นต้นไป (๔๐ ก.) ตามกติกาของผู้ใช้ · ผู้ให้ถ้อยคำลงชื่อเฉพาะหน้าสุดท้าย (หมายเหตุของศาล)"""
+    w = P_(S["witness"]) if S.get("witness") else {"name": ""}
+    S["court"] = re.sub(r"^ศาล", "", S.get("court") or IPITC_COURT)
+    S["_p2_dash"] = True
+    d = S.get("date", {})
+    when_made = f'{d.get("day", "")} {d.get("month", "")} พ.ศ. ๒๕{yy(d.get("year", ""))}'.strip() if d.get("day") else ""
+    caseno = lambda no, y: (f"{no}/๒๕{yy(y)}" if y else str(no)) if no else ""
+    it = S.get("interpreter")              # dict = มีล่าม · False = ไม่ใช้ล่าม (ใส่ขีด) · ไม่ระบุ = เว้นว่าง
+    it = it if isinstance(it, dict) else ({"language": "-", "name": "-"} if it is False else {})
+    pg = Page("first")
+    ctr = f"width:{PT_W}pt;text-align:center"
+    pg.add(text_at(40, 0, "<b>บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล</b>", ctr))
+    pg.add(row(72, [("t", "คู่ความผู้ส่ง"), ("f", S.get("submitted_by", ""), None, "คู่ความผู้ส่ง")], right=338))
+    pg.add(row(72, [("t", "คดีหมายเลขดำที่"), ("f", caseno(S.get("black_no"), S.get("black_year")), None, "คดีหมายเลขดำ")],
+               left=352))
+    pg.add(row(97, [("t", "คำสั่งอนุญาตของศาลวันที่"), ("f", S.get("permit_date", ""), None, "วันที่ศาลมีคำสั่งอนุญาต")],
+               right=338))
+    pg.add(row(97, [("t", "คดีหมายเลขแดงที่"), ("f", caseno(S.get("red_no"), S.get("red_year")), None, "คดีหมายเลขแดง")],
+               left=352))
+    pg.add(text_at(124, 0, f'<b>ศาล{esc(S["court"])}</b>', ctr))
+    pg.add(row(150, [("t", "ความ"), ("f", S.get("case_kind", ""), 120, "ความ")], left=238, right=420))
+    pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
+    df = [P_(x) for x in S.get("defendants", [])] or [{"name": ""}]
+    lab = S.get("side_labels", ["โจทก์", "จำเลย"])
+    pg.add(text_at(200, LM + 10, "ระหว่าง"))
+    pg.add('<svg class="brace" style="top:174pt;left:146pt" width="20pt" height="76pt" viewBox="0 0 20 92" '
+           'preserveAspectRatio="none"><path d="M17 1 C8 1 9 6 9 14 L9 38 C9 44 6 46 2 46 C6 46 9 48 9 54 L9 78 '
+           'C9 86 8 91 17 91" fill="none" stroke="#000" stroke-width="1"/></svg>')
+    pg.add(row(176, [("f", side_name(pl), None, "ชื่อฝ่ายโจทก์"), ("sp", 8), ("t", lab[0])], left=168))
+    pg.add(row(226, [("f", side_name(df), None, "ชื่อฝ่ายจำเลย"), ("sp", 8), ("t", lab[1])], left=168))
+    # ตั้งแต่สถานที่ทำบันทึกลงไปอยู่ในเนื้อความบนเส้นไข่ปลา ค่ายาว (ที่อยู่ สถานที่) จึงขึ้นบรรทัดใหม่ได้เหมือนแบบที่เขียนมือ
+    val = lambda x, wd: ("V", str(x)) if x else ("S", wd)
+    head = dsl_html([
+        ("p", ["สถานที่ที่ทำบันทึกถ้อยคำ ", val(S.get("place"), 230)]),
+        ("p", ["วัน เดือน ปี ที่ทำบันทึก ", val(when_made, 230)]),
+        ("p", ["๑.ชื่อและสกุลผู้ให้ถ้อยคำ ", val(w.get("name"), 300)], "noind"),
+        ("p", ["๒.อายุ ", val(w.get("age"), 50), " ปี ", val(w.get("age_months"), 40), " เดือน  อาชีพ ",
+               val(w.get("occupation"), 200)], "noind"),
+        ("p", ["๓.ที่อยู่ ", val(w.get("address", w.get("domicile")), 380)], "noind"),
+        ("p", ["๔. เกี่ยวพันกับคู่ความ ", val(w.get("relation"), 300)], "noind"),
+        ("p", ["ขอให้ถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นผ่านล่ามภาษา ", val(it.get("language"), 60), " ชื่อ ",
+               val(it.get("name"), 60)])])
+    t = 262
+
+    body = list(S.get("body") or [])
+    lead = " " * 5 + "ต่อไปว่า"
+    if body:
+        b0 = body[0] if isinstance(body[0], str) else body[0].get("text", "")
+        items = [{"text": lead + " " + b0, "align": "none"}] + body[1:]
+    else:
+        items = [{"text": lead, "align": "none"}]
+
+    def signb(label, name=None, extra=()):
+        nm = esc(name) if name else '<span class="sgl" style="width:130pt;margin-bottom:6pt"></span>'
+        col = "margin-left:210pt;width:258pt;height:var(--P);text-align:center"
+        h = (f'<div class="sg" style="justify-content:center;padding:0;margin-left:210pt;width:258pt">'
+             f'<span>ลงชื่อ</span><span class="sgl"></span></div>'
+             f'<div style="{col}">({nm})</div>')
+        h += "".join(f'<div style="{col}">{esc(x)}</div>' for x in ([label] if label else []) + list(extra))
+        return h
+
+    sg = S.get("signers", {})
+    of = sg.get("offeror_role")
+    contact = lambda k, lb: (f'<div style="height:var(--P);margin-left:210pt">* {lb} '
+                             + (esc(w[k]) if w.get(k) else '<span class="fb" style="width:170pt"></span>') + '</div>')
+    tail = ('<div class="blank"></div>' + signb("ผู้ให้ถ้อยคำ", sg.get("witness_name", w.get("name")))
+            + contact("phone", "โทร") + contact("email", "อีเมล") + '<div class="blank"></div>'
+            + signb("คู่ความฝ่ายที่เสนอบันทึกถ้อยคำ", sg.get("offeror_name"),
+                    [of] if of else ["(เช่น โจทก์หรือทนายโจทก์ จำเลยหรือทนายจำเลย)"]))
+    if S.get("interpreter") is not False:
+        tail += signb("ล่าม", sg.get("interpreter_name", it.get("name") if it.get("name") not in (None, "-") else None))
+    tail += '<div class="noind" style="height:var(--P)">* ไม่บังคับ</div>'
+    # ย่อหน้าสุดท้ายไปกับส่วนลงชื่อเสมอ ไม่ให้มีหน้าที่มีแต่ลายมือชื่อแยกจากเนื้อความ
+    flows["body"] = (head + body_flow(items[:-1]) + '<div class="keep">' + body_flow(items[-1:])
+                     + tail + "</div>")
+    tl = tail.count("height:var(--P)") + tail.count('class="blank"') + tail.count('class="sg"')
+    pg.flow = ("body", t + 2, BOTTOM, {"rule": "dotted", "tail_norule": tl})
+    S["_cont_opts"] = {"body": {"rule": "dotted", "tail_norule": tl}}
+
+    head = [f'คู่ความผู้ส่ง {S.get("submitted_by", "")}'.strip(),
+            f'คำสั่งอนุญาตของศาลวันที่ {S.get("permit_date", "")}'.strip(),
+            f'สถานที่ที่ทำบันทึกถ้อยคำ {S.get("place", "")}'.strip(),
+            f"วัน เดือน ปี ที่ทำบันทึก {when_made}".strip(),
+            f'๑. ชื่อและสกุลผู้ให้ถ้อยคำ {w.get("name", "")}'.strip(),
+            f'๒. อายุ {w.get("age", "…")} ปี {w.get("age_months", "…")} เดือน อาชีพ {w.get("occupation", "")}'.strip(),
+            f'๓. ที่อยู่ {w.get("address", w.get("domicile", ""))}'.strip(),
+            f'๔. เกี่ยวพันกับคู่ความ {w.get("relation", "")}'.strip(),
+            f'ขอให้ถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นผ่านล่ามภาษา {it.get("language", "…")} ชื่อ {it.get("name", "…")}']
+    dsign = [{"blank": 1}, {"sign": "ผู้ให้ถ้อยคำ", "name": sg.get("witness_name", w.get("name"))},
+             {"text": f'* โทร {w.get("phone", "")}', "align": "right"},
+             {"text": f'* อีเมล {w.get("email", "")}', "align": "right"},
+             {"sign": "คู่ความฝ่ายที่เสนอบันทึกถ้อยคำ", "name": sg.get("offeror_name")},
+             {"text": of or "(เช่น โจทก์หรือทนายโจทก์ จำเลยหรือทนายจำเลย)", "align": "right"}]
+    if S.get("interpreter") is not False:
+        dsign.append({"sign": "ล่าม", "name": sg.get("interpreter_name")})
+    S["_docx_body"] = ([{"text": x, "align": "none"} for x in head] + [{"text": "ต่อไปว่า", "align": "none"}]
+                       + list(S.get("body") or []) + dsign + [{"text": "* ไม่บังคับ", "align": "none"}])
     seq += [pg, ("cont", "body", "p2")]
 
 
@@ -2027,7 +2136,7 @@ def docx_body(S, title):
         hd.append(f'คดีหมายเลขดำที่ {S["black_no"]}/๒๕{yy(S.get("black_year", ""))}')
     if S.get("red_no"):
         hd.append(f'คดีหมายเลขแดงที่ {S["red_no"]}/๒๕{yy(S.get("red_year", ""))}')
-    if d.get("day"):
+    if d.get("day") and S.get("form") != "ipitc_affidavit":     # แบบศาล ทป. ใช้วันที่เป็นวันทำบันทึก (อยู่ในเนื้อความ)
         hd.append(f'วันที่ {d.get("day","")} เดือน{d.get("month","")} พุทธศักราช ๒๕{yy(d.get("year",""))}')
     if S.get("case_kind"):
         hd.append(f'ความ{S["case_kind"]}')
@@ -2105,7 +2214,8 @@ DOC_TITLES = {
     "complaint": "คำฟ้อง", "request": None, "answer": "คำให้การจำเลย", "appeal": "อุทธรณ์",
     "appeal_reply": "คำแก้อุทธรณ์", "dika": "ฎีกา", "dika_reply": "คำแก้ฎีกา", "proxy": "ใบมอบฉันทะ",
     "witness_list": "บัญชีระบุพยาน", "lawyer_appointment": "ใบแต่งทนายความ", "property_list": "บัญชีทรัพย์",
-    "witness_statement": "บันทึกถ้อยคำแทนการซักถามพยาน", "settlement": "สัญญาประนีประนอมยอมความ",
+    "witness_statement": "บันทึกถ้อยคำแทนการซักถามพยาน",
+    "ipitc_affidavit": "บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล", "settlement": "สัญญาประนีประนอมยอมความ",
     "bail_request": "คำร้องขอปล่อยชั่วคราว", "bail_contract": "สัญญาประกัน",
     "summons_minor": "หมายเรียกคดีมโนสาเร่หรือคดีไม่มีข้อยุ่งยาก", "summons_civil": "หมายเรียกคดีแพ่งสามัญ",
     "summons_criminal": "หมายเรียกคดีอาญา", "witness_summons": "หมายเรียกพยานบุคคล",
@@ -2302,6 +2412,8 @@ def assemble(S):
         form_property_list(S, flows, seq)
     elif form == "witness_statement":
         form_witness_statement(S, flows, seq)
+    elif form == "ipitc_affidavit":
+        form_ipitc_affidavit(S, flows, seq)
     elif form == "settlement":
         form_settlement(S, flows, seq)
     elif form == "bail_request":
@@ -2377,8 +2489,14 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
             n = chunk(info[fid], st, cap) if st < info[fid]["n"] else 0
             if o.get("strict") and info[fid]["n"] > cap:
                 errors.append(f'{o["strict"]} (ยาว {info[fid]["n"]} บรรทัด รับได้ {cap})')
+            mask = None
+            if o.get("tail_norule"):
+                # ไม่ขีดเส้นใต้ส่วนลงชื่อท้ายเรื่อง และใต้ที่ว่างหลังจบเรื่องในหน้าสุดท้าย (ตามแบบของศาล ทป.)
+                tot, tl = info[fid]["n"], int(o["tail_norule"])
+                last = st + n >= tot
+                mask = lambda i: (st + i) < tot - tl if (i < n or last) else True
             page.add(window(fid, top, st, cap, n, Pp, o.get("left", LM), o.get("right", RM),
-                            o.get("rule", "solid"), o.get("cols")))
+                            o.get("rule", "solid"), o.get("cols"), mask))
             if o.get("frame"):
                 page.add(f'<div class="frame" style="top:{top}pt;left:{LM}pt;width:{RM-LM}pt;height:{cap*Pp}pt"></div>')
             used[fid] = st + n
@@ -2401,7 +2519,8 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
                 px = Page("p40")
                 o = {}
                 if style == "p2" and pageno == 2:
-                    px.add(f'<div class="hd" style="top:38pt;left:0;width:{PT_W}pt;text-align:center">{th(pageno)}</div>')
+                    pn = f"-{th(pageno)}-" if S.get("_p2_dash") else th(pageno)
+                    px.add(f'<div class="hd" style="top:38pt;left:0;width:{PT_W}pt;text-align:center">{pn}</div>')
                     top, bot = 72, BOTTOM
                 elif style == "wit15":
                     px.add(circle(45, 72) + text_at(38, 100, "(๑๕ ทวิ)") + text_at(60, 100, "บัญชีพยาน"))
