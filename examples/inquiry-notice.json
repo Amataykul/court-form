@@ -1,0 +1,31 @@
+{
+ "form": "inquiry_notice",
+ "court": "อาญา",
+ "date": {
+  "day": "๑๕",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙"
+ },
+ "black_no": "อ.๕๖๗",
+ "black_year": "๖๙",
+ "plaintiffs": [
+  "นายสมมุติ ทดสอบดี"
+ ],
+ "defendants": [
+  {
+   "name": "นายตัวอย่าง ใจดี",
+   "house_no": "๙๙/๙",
+   "road": "ตัวอย่าง",
+   "subdistrict": "ตัวอย่าง",
+   "district": "ตัวอย่าง",
+   "province": "นนทบุรี",
+   "postcode": "๑๑๐๐๐"
+  }
+ ],
+ "hearing": {
+  "day": "๒๐",
+  "month": "มกราคม",
+  "year": "๒๕๗๐",
+  "time": "๐๙.๐๐"
+ }
+}

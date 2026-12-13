@@ -1,0 +1,42 @@
+{
+ "form": "child_bond",
+ "court": "อาญา",
+ "date": {
+  "day": "๑๕",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙"
+ },
+ "black_no": "อ.๕๖๗",
+ "black_year": "๖๙",
+ "plaintiffs": [
+  "พนักงานอัยการจังหวัดนนทบุรี"
+ ],
+ "defendants": [
+  "เด็กชายสมมุติ ตัวอย่าง"
+ ],
+ "guardian": {
+  "name": "นางมารดา ตัวอย่าง",
+  "id": "๓๑๐๐๑๐๐๑๒๓๔๕๖",
+  "race": "ไทย",
+  "nationality": "ไทย",
+  "occupation": "ค้าขาย",
+  "age": "๔๒",
+  "house_no": "๙๙/๙",
+  "road": "ตัวอย่าง",
+  "subdistrict": "ตัวอย่าง",
+  "district": "ตัวอย่าง",
+  "province": "นนทบุรี",
+  "postcode": "๑๑๐๐๐"
+ },
+ "child_name": "เด็กชายสมมุติ ตัวอย่าง",
+ "relation": "มารดา",
+ "offence": "ทำร้ายร่างกาย",
+ "years": "๑",
+ "start": {
+  "day": "๑๕",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙"
+ },
+ "fine_baht": "๕,๐๐๐",
+ "fine_text": "ห้าพันบาทถ้วน"
+}

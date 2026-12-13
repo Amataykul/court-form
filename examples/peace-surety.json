@@ -1,0 +1,42 @@
+{
+ "form": "peace_surety",
+ "court": "อาญา",
+ "date": {
+  "day": "๑๕",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙"
+ },
+ "black_no": "อ.๕๖๗",
+ "black_year": "๖๙",
+ "plaintiffs": [
+  "พนักงานอัยการจังหวัดนนทบุรี"
+ ],
+ "defendants": [
+  {
+   "name": "นายตัวอย่าง ใจดี",
+   "house_no": "๙๙/๙",
+   "road": "ตัวอย่าง",
+   "subdistrict": "ตัวอย่าง",
+   "district": "ตัวอย่าง",
+   "province": "นนทบุรี",
+   "postcode": "๑๑๐๐๐"
+  }
+ ],
+ "surety": {
+  "name": "นางผู้ประกัน มั่นคง",
+  "race": "ไทย",
+  "nationality": "ไทย",
+  "occupation": "ค้าขาย",
+  "age": "๕๕",
+  "house_no": "๑๐",
+  "road": "ตัวอย่าง",
+  "subdistrict": "ตัวอย่าง",
+  "district": "ตัวอย่าง",
+  "province": "นนทบุรี",
+  "postcode": "๑๑๐๐๐"
+ },
+ "bond_maker": "นายตัวอย่าง ใจดี จำเลย",
+ "amount_baht": "๑๐,๐๐๐",
+ "amount_text": "หนึ่งหมื่นบาทถ้วน",
+ "ownership": "แต่ผู้เดียว"
+}

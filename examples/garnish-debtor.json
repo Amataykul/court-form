@@ -1,0 +1,47 @@
+{
+ "form": "garnish_debtor",
+ "court": "แพ่ง",
+ "date": {
+  "day": "๑๕",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙"
+ },
+ "black_no": "พ.๑๒๓๔",
+ "black_year": "๖๙",
+ "plaintiffs": [
+  "นายสมมุติ ทดสอบดี"
+ ],
+ "defendants": [
+  {
+   "name": "นายตัวอย่าง ใจดี",
+   "house_no": "๙๙/๙",
+   "moo": "๓",
+   "road": "ตัวอย่าง",
+   "soi": "สมมุติ ๒",
+   "subdistrict": "ตัวอย่าง",
+   "district": "ตัวอย่าง",
+   "province": "กรุงเทพมหานคร",
+   "postcode": "๑๐๒๑๐",
+   "phone": "๐๘๑ ๒๓๔ ๕๖๗๘"
+  }
+ ],
+ "to": {
+  "name": "บริษัท ลูกหนี้สมมุติ จำกัด",
+  "house_no": "๗",
+  "road": "สมมุติ",
+  "subdistrict": "ตัวอย่าง",
+  "district": "ตัวอย่าง",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๑๑๐"
+ },
+ "third_party": "บริษัท ลูกหนี้สมมุติ จำกัด",
+ "debt_baht": "๕๐,๐๐๐",
+ "debt_satang": "๐๐",
+ "contract": "จ้างทำของ",
+ "contract_date": {
+  "day": "๑",
+  "month": "กันยายน",
+  "year": "๒๕๖๙"
+ },
+ "pay_to": "เจ้าพนักงานบังคับคดี"
+}
