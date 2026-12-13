@@ -1,15 +1,55 @@
 {
   "form": "bail_request",
   "court": "จังหวัดนครราชสีมา",
-  "date": {"day": "๒", "month": "ธันวาคม", "year": "๒๕๖๙"},
-  "black_no": "อ.๗๘๙", "black_year": "๖๙",
-  "plaintiffs": ["พนักงานอัยการจังหวัดนครราชสีมา"],
-  "defendants": ["นางสาวทดสอบ ยื่นประกัน"],
-  "filer": {"name": "นางสาวทดสอบ ยื่นประกัน"},
+  "date": {
+    "day": "๒",
+    "month": "ธันวาคม",
+    "year": "๒๕๖๙"
+  },
+  "black_no": "อ.๗๘๙",
+  "black_year": "๖๙",
+  "plaintiffs": [
+    "พนักงานอัยการจังหวัดนครราชสีมา"
+  ],
+  "defendants": [
+    "นางสาวทดสอบ ยื่นประกัน"
+  ],
+  "filer": {
+    "name": "นางสาวทดสอบ ยื่นประกัน",
+    "id": "",
+    "phone": "๐๘๙-๙๙๙-๙๙๙๙",
+    "line": "",
+    "house_no": "๑๒",
+    "moo": "๓",
+    "soi": "",
+    "road": "มิตรภาพ",
+    "subdistrict": "ในเมือง",
+    "district": "เมืองนครราชสีมา",
+    "province": "นครราชสีมา",
+    "postcode": "๓๐๐๐๐",
+    "reg_address": {
+      "house_no": "๔๕",
+      "moo": "๖",
+      "subdistrict": "โพธิ์กลาง",
+      "district": "เมืองนครราชสีมา",
+      "province": "นครราชสีมา",
+      "postcode": "๓๐๐๐๐"
+    },
+    "education": "ปริญญาตรี",
+    "occupation": "ค้าขาย"
+  },
   "stage": "พิจารณา",
   "relatives": [
-    {"name": "นายประกัน มั่นคง", "relation": "บิดา", "phone": "๐๘๑-๑๑๑-๑๑๑๑"},
-    {"name": "นางมารดา มั่นคง", "relation": "มารดา", "phone": "๐๘๑-๒๒๒-๒๒๒๒"}
+    {
+      "name": "นายประกัน มั่นคง",
+      "relation": "บิดา",
+      "phone": "๐๘๑-๑๑๑-๑๑๑๑"
+    },
+    {
+      "name": "นางมารดา มั่นคง",
+      "relation": "มารดา",
+      "phone": "๐๘๑-๒๒๒-๒๒๒๒"
+    }
   ],
   "agree_conditions": true,
   "agree_em": true,

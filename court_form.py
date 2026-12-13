@@ -204,7 +204,7 @@ KEEP_WORDS = """
 ทุนทรัพย์ เบี้ยปรับ มัดจำ เช่าซื้อ ขายฝาก ซื้อขาย จำนอง จำนำ กู้ยืม ผู้จัดการมรดก พินัยกรรม
 ทายาทโดยธรรม สินสมรส ค่าอุปการะเลี้ยงดู ค่าชดเชย สินจ้างแทนการบอกกล่าวล่วงหน้า เลิกจ้าง
 ประทับตรา ลายมือชื่อ ผู้มีอำนาจกระทำการแทน ตามกฎหมาย หมิ่นประมาท ฉ้อโกง ยักยอก ขายทอดตลาด
-ผู้เรียงและพิมพ์ ผู้เขียนหรือพิมพ์ ควรมิควรแล้วแต่จะโปรด ทนายความโจทก์ ทนายความจำเลย ใบเสร็จรับเงิน ใบแต่งทนายความ ใบมอบฉันทะ บัญชีระบุพยาน ลงวันที่ เอกสารท้าย ฟ้องแย้ง ประเด็นข้อพิพาท อายุความ ขาดอายุความ ฟ้องซ้อน ฟ้องซ้ำ ดำเนินกระบวนพิจารณา
+ผู้เรียงและพิมพ์ ผู้เขียนหรือพิมพ์ ผู้เขียนหรือผู้พิมพ์ ควรมิควรแล้วแต่จะโปรด ทนายความโจทก์ ทนายความจำเลย ใบเสร็จรับเงิน ใบแต่งทนายความ ใบมอบฉันทะ บัญชีระบุพยาน ลงวันที่ เอกสารท้าย ฟ้องแย้ง ประเด็นข้อพิพาท อายุความ ขาดอายุความ ฟ้องซ้อน ฟ้องซ้ำ ดำเนินกระบวนพิจารณา
 """.split()
 PROTECT = [
     re.compile(rf"(?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|ผู้ร้องสอด|ผู้ถูกกล่าวหา)?ที่\s?{D}+(?:\s?(?:และ|ถึง)\s?(?:ที่\s?)?{D}+)?"),
@@ -418,6 +418,39 @@ def address_html(p):
     return " ".join(f'<span class="nb">{esc(x)}</span>' for x in bits)
 
 
+def person_text(p, role=""):
+    """รายละเอียดบุคคลเป็นข้อความต่อเนื่อง สำหรับร่าง Word — พิมพ์เฉพาะช่องที่มีค่า ไม่เติมเอง"""
+    p = P_(p)
+    jur = is_juristic(p)
+    bits = [(p.get("name", "") + " " + p.get("role_text", "")).strip()]
+    if role:
+        bits.append(role)
+    if p.get("id"):
+        bits.append(("ทะเบียนนิติบุคคลเลขที่ " if jur else "เลขประจำตัวประชาชน ") + p["id"])
+    for k, lb in (("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ")):
+        if p.get(k) and not jur:
+            bits.append(f"{lb} {p[k]}")
+    if p.get("birth_day") or p.get("birth_year"):
+        bits.append(f'เกิดวันที่ {p.get("birth_day", "")} เดือน{p.get("birth_month", "")} พ.ศ. {p.get("birth_year", "")}')
+    if p.get("age") and not jur:
+        bits.append(f'อายุ {p["age"]} ปี')
+    if p.get("extra"):
+        bits.append(p["extra"])
+    al = re.sub(r"<[^>]+>", "", address_html(p))
+    if al:
+        bits.append(al)
+    for k, lb in (("phone", "โทรศัพท์"), ("fax", "โทรสาร"), ("email", "ไปรษณีย์อิเล็กทรอนิกส์")):
+        if p.get(k):
+            bits.append(f"{lb} {p[k]}")
+    return " ".join(x for x in bits if x)
+
+
+def party_list_docx(parties, role, nos=None):
+    nos = nos or list(range(1, len(parties) + 1))
+    return ([{"text": f"รายละเอียดชื่อและที่อยู่ของ{role}", "align": "center"}]
+            + [{"text": f"{role}ที่ {th(i)} {person_text(x)}"} for i, x in zip(nos, parties)])
+
+
 def party_list_flow(parties, role, nos=None):
     """ใบต่อ รายละเอียดชื่อและที่อยู่ของ… (แต่ละคนเป็นก้อนเดียว ไม่แยกข้ามหน้า) · nos = เลขลำดับจริงของคู่ความ"""
     h = [f'<div class="ctr">รายละเอียดชื่อและที่อยู่ของ{esc(role)}</div>']
@@ -575,8 +608,8 @@ def person_rows(pg, t, p, pre, style="complaint", role=""):
     return t
 
 
-def drafter_block(pg, t, doc, dr, ty, with_id=True):
-    """ผู้เรียง / ผู้เขียนหรือพิมพ์ (หลังแบบคำฟ้อง และแบบท้ายอุทธรณ์ ท้ายฎีกา)"""
+def drafter_block(pg, t, doc, dr, ty, with_id=True, typist_label="ผู้เขียนหรือพิมพ์"):
+    """ผู้เรียง / ผู้เขียนหรือพิมพ์ (หลังแบบคำฟ้อง (๕)(๖)) · แบบท้ายอุทธรณ์ ท้ายฎีกา (๓๓)–(๓๙) พิมพ์ "ผู้เขียนหรือผู้พิมพ์" """
     g = lambda d, k: d.get(k, "")
     pg.add(row(t, [("t", f"{doc}ฉบับนี้ข้าพเจ้า"), ("f", g(dr, "name"), None, "ผู้เรียง")], left=102)); t += ROW
     if with_id:
@@ -604,8 +637,8 @@ def drafter_block(pg, t, doc, dr, ty, with_id=True):
                    ("f", g(ty, "province"), 115, "ผู้พิมพ์.จังหวัด"), ("t", "รหัสไปรษณีย์"),
                    ("f", g(ty, "postcode"), None, "ผู้พิมพ์.รหัส")])); t += ROW
     pg.add(row(t, [("t", "โทรศัพท์"), ("f", g(ty, "phone"), 190, "ผู้พิมพ์.โทรศัพท์"),
-                   ("t", " เป็นผู้เขียนหรือพิมพ์")])); t += ROW
-    pg.add(sigline(t + 55, 330, 470, "ผู้เขียนหรือพิมพ์", prefix=None))
+                   ("t", f" เป็น{typist_label}")])); t += ROW
+    pg.add(sigline(t + 55, 330, 470, typist_label, prefix=None))
     return t + 80
 
 
@@ -617,6 +650,37 @@ def lawyer(S, key):
     if v == "default":
         raise SystemExit(NO_DEFAULT)
     return P_(v) if v else {}
+
+
+def _dv(v, n=12):
+    """ช่องว่างในร่าง Word เป็นจุดไข่ปลา"""
+    return v if str(v or "").strip() else "." * n
+
+
+def claim_head(S):
+    return [f'ข้อหาหรือฐานความผิด {_dv(S.get("charge"), 40)}',
+            f'จำนวนทุนทรัพย์ {_dv(S.get("claim_baht"), 20)} บาท {_dv(S.get("claim_satang"), 6)} สตางค์']
+
+
+def drafter_docx(S, doc, typist_label="ผู้เขียนหรือพิมพ์", with_id=True):
+    """บล็อกผู้เรียง / ผู้เขียนหรือพิมพ์ ในร่าง Word ให้ครบเท่าหลังแบบ (๕)(๖) และท้ายอุทธรณ์ ท้ายฎีกา"""
+    dots = "." * 40
+    dr, ty = lawyer(S, "drafter"), lawyer(S, "typist")
+
+    def adr(d):
+        al = re.sub(r"<[^>]+>", "", address_html(d))
+        return al
+    a = [f'{doc}ฉบับนี้ ข้าพเจ้า {dr.get("name") or dots}']
+    if with_id and dr.get("id"):
+        a.append(f'เลขประจำตัวประชาชน {dr["id"]}')
+    if dr.get("license"):
+        a.append(f'ทนายความใบอนุญาตที่ {dr["license"]}')
+    a += [adr(dr)] + [f"{lb} {dr[k]}" for k, lb in (("phone", "โทรศัพท์"), ("fax", "โทรสาร"),
+                                                    ("email", "ไปรษณีย์อิเล็กทรอนิกส์")) if dr.get(k)]
+    b = [f'{doc}ฉบับนี้ ข้าพเจ้า {ty.get("name") or dots}', adr(ty)] + ([f'โทรศัพท์ {ty["phone"]}'] if ty.get("phone") else [])
+    return [{"keep": [{"text": " ".join(x for x in a if x) + " เป็นผู้เรียง"}, {"sign": "ผู้เรียง", "name": dr.get("name") or None}]},
+            {"keep": [{"text": " ".join(x for x in b if x) + f" เป็น{typist_label}"},
+                      {"sign": typist_label, "name": ty.get("name") or None}]}]
 
 
 def std_closing(S, doc_word, signer_label, signer_name):
@@ -671,15 +735,28 @@ def form_complaint(S, flows, seq):
                  f'ตามกฎหมาย และขอให้ศาลสั่งและบังคับจำเลยตามคำขอต่อไปนี้</div>']
     else:
         intro = ['<div class="par">เพราะฉะนั้น ขอศาลออกหมายเรียกตัวจำเลยมาพิจารณาพิพากษา และบังคับจำเลยตามคำขอต่อไปนี้</div>']
-    S["_docx_body"] = (list(S["body"]) + [{"text": "คำขอท้ายคำฟ้อง", "align": "center"}]
-                       + [{"text": x} for x in pr["items"]]
-                       + [{"sign": pr.get("signer_label", "โจทก์"), "name": pr.get("signer_name")}])
+    S["_docx_head"] = claim_head(S)
+    S["_docx_lead"] = [f'ข้าพเจ้า {person_text(pl[0], "โจทก์ที่ ๑" if len(pl) > 1 else "โจทก์")}',
+                       f'ขอยื่นฟ้อง {person_text(df[0], "จำเลยที่ ๑" if len(df) > 1 else "จำเลย")}',
+                       "มีข้อความตามที่จะกล่าวต่อไปนี้"]
+    lists = []
+    for role, lst in (("โจทก์", pl), ("จำเลย", df)):
+        if len(lst) > 1:
+            lists += party_list_docx(lst, role)
+    intro = [re.sub(r"<[^>]+>", "", x) for x in intro]
+    S["_docx_body"] = (list(S["body"]) + lists
+                       + [{"text": "คำขอท้ายคำฟ้องอาญา" if crim else "คำขอท้ายคำฟ้องแพ่ง", "align": "center"}]
+                       + [{"text": x} for x in intro] + [{"text": x} for x in pr["items"]]
+                       + [{"text": f'ข้าพเจ้าได้ยื่นสำเนาคำฟ้อง โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย '
+                                   f'{pr.get("copies") or th_word(len(df))} ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว'},
+                          {"sign": pr.get("signer_label", "โจทก์"), "name": pr.get("signer_name")}]
+                       + drafter_docx(S, "คำฟ้อง"))
     flows["prayer"] = "".join(intro) + "".join(f'<div class="par">{rich(x)}</div>' for x in pr["items"])
     p5.flow = ("prayer", 128, 520, {"strict": "คำขอท้ายฟ้องยาวเกินช่องในแบบ — ย่อคำขอ หรือย้ายรายละเอียดไปไว้ในเนื้อคำฟ้อง"})
     p5.add(f'<div class="tx" style="top:536pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
            f'ข้าพเจ้าได้ยื่นสำเนาคำฟ้อง โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
     copies = pr.get("copies") or th_word(len(df))
-    p5.add(row(560, [("f", copies, 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ หากไม่รอถือว่าทราบแล้ว")],
+    p5.add(row(560, [("f", copies, 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
                right=LM + 330))
     p5.add(sigline(650, 360, 505, pr.get("signer_label", "โจทก์"), pr.get("signer_name")))
     p5.add(text_at(745, 515, "(พลิก)"))
@@ -689,9 +766,10 @@ def form_complaint(S, flows, seq):
     seq.append(bk)
 
 
-def first_page_footer(pg, note_signer_html, extra=None, top=706, dashed=False):
+def first_page_footer(pg, note_signer_html, extra=None, top=706, dashed=False, note="ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว"):
+    """note: ถ้อยคำตามแบบ — (๗)(๑๑) มี "ให้" · (๕๗) ฉบับปรับปรุงพิมพ์ "ถ้าไม่รอถือว่าทราบแล้ว" """
     pg.add(hline(top, style="dashed" if dashed else "solid"))
-    pg.add(text_at(top + 6, LM, '<u>หมายเหตุ</u>&nbsp;&nbsp;&nbsp;ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว'))
+    pg.add(text_at(top + 6, LM, f'<u>หมายเหตุ</u>&nbsp;&nbsp;&nbsp;{esc(note)}'))
     pg.add(f'<div class="sig" style="top:{top + 52}pt;left:330pt;width:140pt"></div>'
            + text_at(top + 35, 473, note_signer_html))
     if extra:
@@ -725,6 +803,7 @@ def form_request(S, flows, seq):
     pg.add(text_at(t + 3, LM, f"ขอยื่น{choose(kinds, kind)} มีข้อความตามที่จะกล่าวต่อไปนี้"))
     first_page_footer(pg, choose([who[k] for k in kinds], who[kind]))
     body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f["name"]))
+    S["_docx_lead"] = [f"ข้าพเจ้า {person_text(f)} ขอยื่น{kind} มีข้อความตามที่จะกล่าวต่อไปนี้"]
     S["_docx_body"] = body
     flows["body"] = body_flow(body)
     pg.flow = ("body", t + 25, 700)
@@ -755,7 +834,9 @@ def form_answer(S, flows, seq):
     signer = S.get("signer_label", role)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
     body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
-    S["_docx_body"] = body
+    S["_docx_lead"] = [f"ข้าพเจ้า {person_text(ans[0], role) if len(ans) == 1 else nm + ' ' + role} "
+                       "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"]
+    S["_docx_body"] = body + (party_list_docx(ans, "จำเลย", nos or None) if len(ans) > 1 else [])
     flows["body"] = body_flow(body)
     pg.flow = ("body", t + 25, 700)
     seq += [pg, ("cont", "body", "p2")]
@@ -811,6 +892,24 @@ def form_appeal(S, flows, seq, kind):
     flows["body"] = body_flow(S["body"])
     pg.flow = ("body", t + 3, BOTTOM)
     seq += [pg, ("cont", "body", "p2")]
+    dt = lambda d: f'{_dv(d.get("day"), 6)} เดือน{_dv(d.get("month"), 15)} พ.ศ. ๒๕{_dv(yy(d.get("year", "")), 4)}'
+    if kind in ("appeal", "dika"):
+        S["_docx_head"] = claim_head(S)
+    who = f'ข้าพเจ้า {S.get("filer_line", "")} {S.get("filer_line2", "")}'.strip()
+    lead = {"appeal": f'{who} ขอยื่นอุทธรณ์คัดค้าน{_dv(S.get("against"), 30)} ลงวันที่ {dt(jd)} ที่ได้อ่านเมื่อวันที่ {dt(rd)} '
+                      'มีข้อความตามที่จะกล่าวต่อไปนี้',
+            "dika": f'{who} ขอยื่นฎีกาคัดค้าน{_dv(S.get("against"), 30)} ศาลอุทธรณ์ลงวันที่ {dt(jd)} ที่ได้อ่าน {_dv(S.get("read_at"), 20)} '
+                    f'เมื่อวันที่ {dt(rd)} มีข้อความตามที่จะกล่าวต่อไปนี้',
+            "appeal_reply": f'{who} ได้รับสำเนาอุทธรณ์ ของ{_dv(S.get("of_whom"), 30)} แล้ว ขอทำคำแก้อุทธรณ์ยื่นต่อศาล '
+                            'มีข้อความตามที่จะกล่าวต่อไปนี้',
+            "dika_reply": f'{who} ได้รับสำเนาฎีกา ของ{_dv(S.get("of_whom"), 30)} แล้ว ขอทำคำแก้ฎีกายื่นต่อศาล '
+                          'มีข้อความตามที่จะกล่าวต่อไปนี้'}[kind]
+    S["_docx_lead"] = [lead]
+    S["_docx_body"] = (list(S["body"]) + [{"text": c["tail"], "align": "center"},
+                       {"text": f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย {_dv(S.get("copies"), 10)} ฉบับ '
+                                'และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว'},
+                       {"sign": S.get("signer_label", c["signer"]), "name": S.get("signer_name")}]
+                       + drafter_docx(S, c["doc"], "ผู้เขียนหรือผู้พิมพ์", with_id=False))
     tl = Page("tail")
     tl.add(circle(52, 72) + text_at(45, 100, c["tail_no"]) + text_at(67, 100, c["tail"]))
     tl.add(f'<div class="tx" style="top:100pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
@@ -818,7 +917,8 @@ def form_appeal(S, flows, seq, kind):
     tl.add(row(124, [("f", S.get("copies", ""), 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
                right=LM + 340))
     tl.add(sigline(195, 330, 470, S.get("signer_label", c["signer"]), S.get("signer_name")))
-    drafter_block(tl, 250, c["doc"], lawyer(S, "drafter"), lawyer(S, "typist"), with_id=False)
+    drafter_block(tl, 250, c["doc"], lawyer(S, "drafter"), lawyer(S, "typist"), with_id=False,
+                  typist_label="ผู้เขียนหรือผู้พิมพ์")
     seq.append(tl)
 
 
@@ -834,7 +934,7 @@ def form_proxy(S, flows, seq):
     pg.add(text_at(t + 3, LM, "ทำการแทน โดยข้าพเจ้ายอมรับผิดชอบในการที่ผู้รับมอบฉันทะของข้าพเจ้าได้ทำการไปนั้นทุกประการ")); t += ROW
     pg.add(text_at(t + 3, LM, "ในกิจการดังที่จะกล่าวต่อไปนี้")); t += ROW
     flows["tasks"] = body_flow(S["tasks"])
-    S["_docx_body"] = ([{"text": f'ข้าพเจ้า {(g["name"] + " " + g.get("role_text", "")).strip()} ขอมอบฉันทะให้ {r["name"]} '
+    S["_docx_body"] = ([{"text": f'ข้าพเจ้า {person_text(g)} ขอมอบฉันทะให้ {person_text(r)} '
                                  'ทำการแทน โดยข้าพเจ้ายอมรับผิดชอบในการที่ผู้รับมอบฉันทะของข้าพเจ้าได้ทำการไปนั้นทุกประการ ในกิจการดังที่จะกล่าวต่อไปนี้'}]
                        + [{"text": x} for x in S["tasks"]]
                        + [{"sign": "ผู้มอบฉันทะ", "name": g["name"]}, {"sign": "ผู้รับมอบฉันทะ", "name": r["name"]},
@@ -929,9 +1029,9 @@ def form_lawyer_appointment(S, flows, seq):
     pg.add(row(t, [("t", "ขอแต่งให้"), ("f", S.get("lawyer_name", lw.get("name", "")), None, "ทนายความ")], left=72, cls=dot)); t += ROW
     pg.add(row(t, [("t", "ใบอนุญาตว่าความเลขที่"), ("f", S.get("license", lw.get("license", "")), None, "ใบอนุญาต")],
                left=72, cls=dot)); t += ROW
-    powers = S.get("powers", "ดำเนินกระบวนพิจารณาใดๆ ไปในทางจำหน่ายสิทธิของข้าพเจ้าได้ด้วย เช่น การยอมรับตามที่คู่ความ"
-                             "อีกฝ่ายหนึ่งเรียกร้อง การถอนฟ้อง การประนีประนอมยอมความ การสละสิทธิหรือใช้สิทธิในการอุทธรณ์"
-                             "หรือฎีกา หรือขอให้พิจารณาคดีใหม่")
+    powers = S.get("powers", "ดำเนินกระบวนพิจารณาใด ๆ ไปในทางจำหน่ายสิทธิของข้าพเจ้าได้ด้วย เช่น การยอมรับตามที่คู่ความ"
+                             "อีกฝ่ายหนึ่งเรียกร้อง การถอนฟ้อง การประนีประนอมยอมความ การสละสิทธิ หรือใช้สิทธิในการอุทธรณ์"
+                             "หรือฎีกา หรือในการขอให้พิจารณาคดีใหม่")
     flows["pw"] = (f'<div class="noind">เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ <sup>*</sup> '
                    f'{rich(powers)}</div>')
     nsig = max(1, int(S.get("appointer_signatures", 1)))
@@ -984,6 +1084,8 @@ def form_settlement(S, flows, seq):
                            {"text": "คู่ความได้ลงชื่อต่อหน้าข้าพเจ้า", "align": "none"},
                            {"sign": "ผู้พิพากษา", "name": sg.get("judge1")},
                            {"sign": "ผู้พิพากษา", "name": sg.get("judge2")}]}]
+    S["_docx_lead"] = [f'เรื่อง {S.get("subject", "")}',
+                       f'ข้าพเจ้า {S.get("declarant", "")} ขอทำสัญญาประนีประนอมยอมความต่อหน้าศาลมีข้อความตามที่จะกล่าวต่อไปนี้']
     S["_docx_body"] = body
     flows["body"] = body_flow(body)
     pg.flow = ("body", t + 3, BOTTOM)
@@ -1014,6 +1116,12 @@ def form_witness_statement(S, flows, seq):
                            {"sign": "พยาน", "name": sg.get("witness_name", w.get("name"))},
                            {"sign": S.get("side_labels", ["โจทก์", "จำเลย"])[0], "name": sg.get("plaintiff_name")},
                            {"sign": S.get("side_labels", ["โจทก์", "จำเลย"])[1], "name": sg.get("defendant_name")}]}]
+    S["_docx_lead"] = ([f'๑. ข้าพเจ้าชื่อ {w.get("name", "")}',
+                        f'๒. เกิดวันที่ {w.get("birth_day", "")} เดือน{w.get("birth_month", "")} พ.ศ. {w.get("birth_year", "")} '
+                        f'อายุ {w.get("age", "")} ปี',
+                        f'๓. ตำแหน่งหรืออาชีพ {w.get("occupation", "")}', f'๔. ภูมิลำเนา {w.get("domicile", "")}',
+                        f'๕. เกี่ยวพันกับคู่ความ {w.get("relation", "")}']
+                       + ([f'ทำบันทึกถ้อยคำนี้ที่ {S["place"]}'] if S.get("place") else []))
     S["_docx_body"] = body
     flows["body"] = body_flow(body)
     pg.flow = ("body", t + 3, BOTTOM)
@@ -1145,13 +1253,14 @@ def form_bail_contract(S, flows, seq):
         f'โดยจะมารายงานตัวตามนัดหรือหมายเรียกของศาลทุกครั้ง มิฉะนั้น ข้าพเจ้ายอมรับผิดใช้เงินจำนวน '
         f'[[{g("penalty_baht")}]] บาท ([[{g("penalty_text")}]]) ให้แก่ศาลจนครบ',
         f'ข้อ ๓. ข้าพเจ้าขอวาง {g("collateral")}'
-        + (f' และ/หรือเงินสด [[{g("cash_baht")}]] บาท ([[{g("cash_text")}]])' if g("cash_baht") else "")
+        + (f' และ/หรือเงินสด [[{g("cash_baht") or "." * 16}]] บาท ([[{g("cash_text") or "." * 30}]])')
         + ' ไว้เป็นหลักประกันต่อศาล',
         'ข้อ ๔. ข้าพเจ้าจะมาศาลตามนัดทุกนัด ถ้าไม่มาให้ถือว่าทราบคำสั่งของศาลในแต่ละนัดแล้ว',
         'ข้อ ๕. หากข้าพเจ้าผิดสัญญา ศาลมีอำนาจบังคับข้าพเจ้าให้ใช้เบี้ยปรับเต็มตามจำนวนในสัญญานี้ '
         'แล้วบังคับคดีเอาแก่ทรัพย์สินทั้งหลายของข้าพเจ้าใช้เบี้ยปรับนั้น ตลอดจนค่าฤชาธรรมเนียมและค่าเสียหายทั้งปวงอันเกี่ยวแก่การนี้',
     ]
     body = [{"text": x} for x in items] + list(S.get("extra_body", []))
+    S["_docx_lead"] = [f'ข้าพเจ้า {person_text(su, "ผู้ประกัน")} ขอทำสัญญาประกันให้ไว้ต่อศาล ดังนี้']
     body += [{"keep": [{"sign": "ผู้ประกัน", "name": S.get("signer_name", su.get("name"))},
                        {"sign": "พยาน", "name": S.get("witness1")},
                        {"sign": "พยาน", "name": S.get("witness2")}]}]
@@ -1228,6 +1337,8 @@ def form_bail_request(S, flows, seq):
     dx += body + [{"text": "ขอประทานศาลได้โปรดพิจารณาคำร้องนี้ด้วย"},
                   {"text": "ควรมิควรแล้วแต่จะโปรด", "align": "center"},
                   {"sign": S.get("signer_label", lab), "name": S.get("signer_name")}]
+    if S.get("data_sheet", True):
+        dx += bail_data_docx(S, lab)
     S["_docx_body"] = dx
     flows["body"] = body_flow(body) if body else ""
     if body:
@@ -1236,54 +1347,171 @@ def form_bail_request(S, flows, seq):
     pg.add(text_at(t + 10, LM, "ขอประทานศาลได้โปรดพิจารณาคำร้องนี้ด้วย", "text-indent:72pt"))
     pg.add(text_at(t + 38, 0, "ควรมิควรแล้วแต่จะโปรด", f"width:{PT_W}pt;text-align:center"))
     pg.add(sigline(t + 70, 300, 470, S.get("signer_label", lab), S.get("signer_name"), prefix="ลงชื่อ"))
-    first_page_footer(pg, esc(lab), top=690, dashed=True)
+    first_page_footer(pg, esc(lab), top=690, dashed=True, note="ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอถือว่าทราบแล้ว")
     seq.append(pg)
     if body:
         seq.append(("cont", "body", "p2"))
     if S.get("court_order_page", True):
         seq.append(bail_order_sheet(S))
+    if S.get("data_sheet", True):
+        seq.append(bail_data_sheet(S))
+
+
+def _jl(top, left, right, html, extra=""):
+    """บรรทัดถ้อยคำแบบที่ตัดบรรทัดตามต้นฉบับ — กระจายเต็มบรรทัด"""
+    return (f'<div class="tx jl" style="top:{top}pt;left:{left}pt;width:{right - left}pt;{extra}">{html}</div>')
 
 
 def bail_order_sheet(S):
-    """หน้า ๒ ของแบบ (๕๗) — คำสั่งปล่อยชั่วคราวของผู้ต้องหา/จำเลย (ศาลกรอก)"""
-    pg = Page("order")
-    lab = S.get("filer_label", "ผู้ต้องหา/จำเลย")
-    pg.add(text_at(40, 0, f"<b>คำสั่งปล่อยชั่วคราวของ{esc(lab)}</b>", f"width:{PT_W}pt;text-align:center"))
-    t = 64
-    pg.add(row(t, [("h", cb(False, 11)), ("sp", 4),
-                   ("h", "พิเคราะห์แล้ว อนุญาตให้ปล่อยชั่วคราวระหว่างสอบสวน/พิจารณา/อุทธรณ์/ฎีกา โดย")], left=72)); t += 24
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("h", f"<b>ไม่มีประกัน</b> ให้{esc(lab)} สาบาน/ปฏิญาณตนว่าจะมาศาลตามนัดหรือหมายเรียก")],
-               left=100)); t += 24
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("h", f"<b>กำหนดเงื่อนไขให้{esc(lab)}</b> ปฏิบัติในระหว่างปล่อยชั่วคราว ดังนี้")],
-               left=100)); t += 30
+    """หน้า ๒ ของแบบ (๕๗) ฉบับปรับปรุง — คำสั่งปล่อยชั่วคราวของผู้ต้องหา/จำเลย (ศาลกรอก พิมพ์เปล่าเสมอ)
+    ถ้อยคำและการตัดบรรทัดตามแบบของสำนักงานศาลยุติธรรม · ตัวอักษร ๑๔ pt เพราะแบบหน้าเดียวยาว"""
+    pg = Page("order sm")
+    lab = esc(S.get("filer_label", "ผู้ต้องหา/จำเลย"))
+    R, L0, L1, L2, RR = 18.5, 72, 92, 150, RM
+    pg.add(text_at(30, 0, f"<b>คำสั่งปล่อยชั่วคราวของ{lab}</b>", f"width:{PT_W}pt;text-align:center"))
+    t = 50
+    box = lambda: ("h", cb(False, 10))
+    pg.add(row(t, [box(), ("sp", 4), ("h", "พิเคราะห์แล้ว อนุญาตให้ปล่อยชั่วคราวระหว่างสอบสวน/พิจารณา/อุทธรณ์/ฎีกา โดย")], left=L0)); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", f"<b>ไม่มีประกัน</b> ให้{lab} สาบาน/ปฏิญาณตนว่าจะมาศาลตามนัดหรือหมายเรียก")], left=L1)); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", f"<b>กำหนดเงื่อนไข</b>ให้{lab} ปฏิบัติในระหว่างปล่อยชั่วคราว ดังนี้")], left=L1)); t += R
     for i in range(3):
-        pg.add(row(t, [("t", f"{th(i + 1)}."), ("f", "", None, "")], left=150)); t += 28
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("t", "ให้แต่งตั้ง"), ("f", "", 230, ""),
-                   ("h", "<b>เป็นผู้กำกับดูแลผู้ถูกปล่อยชั่วคราว*</b> โดยให้")], left=100)); t += 24
-    pg.add(text_at(t, 72, "มีหน้าที่ดังต่อไปนี้")); t += 28
-    for s in ("(   ) สอดส่องดูแลให้ปฏิบัติตามคำสั่งหรือเงื่อนไขที่ศาลกำหนด",
-              f"(   ) รับรายงานตัวแทนศาล โดยให้{lab} ไปรายงานตัวต่อผู้กำกับดูแลผู้ถูกปล่อยชั่วคราว",
-              "(   ) ให้คำปรึกษา และมีหนังสือแจ้งคำสั่งให้ผู้กำกับดูแลผู้ถูกปล่อยชั่วคราวทราบ"):
-        pg.add(text_at(t, 150, esc(s), "font-size:15pt")); t += 22
-    t += 6
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("h", "<b>มีประกันแต่ไม่ต้องวางหลักประกัน</b> ให้"), ("f", "", 150, ""),
-                   ("h", "ทำสัญญาประกันในวงเงิน"), ("f", "", None, ""), ("t", "บาท")], left=100)); t += 26
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("h", "<b>ติดอุปกรณ์อิเล็กทรอนิกส์สำหรับติดตามตัว (EM)</b> โดยกำหนดเงื่อนไข"),
-                   ("f", "", None, "")], left=100)); t += 30
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("h", "<b>มีประกันและมีเหตุจำเป็นให้เรียกหลักประกัน</b> ตีราคาประกันในวงเงิน"),
-                   ("f", "", None, ""), ("t", "บาท")], left=100)); t += 26
-    pg.add(text_at(t, 72, "และวางหลักประกันตามที่ศาลกำหนดก่อนปล่อยตัว")); t += 30
-    pg.add(row(t, [("h", cb()), ("sp", 4), ("h", "<b>ไม่อนุญาตให้ปล่อยชั่วคราว</b> เนื่องจาก"), ("f", "", None, "")],
-               left=100)); t += 26
-    pg.add(hline(t, 72, RM, "dotted")); t += 30
-    pg.add(text_at(t, 72, f"<b>ให้ยกคำร้องขอปล่อยชั่วคราว หมายขัง</b> แจ้งคำสั่งพร้อมเหตุผลเป็นหนังสือให้{esc(lab)}/"
-                          "ผู้ร้องขอประกัน ทราบโดยเร็ว")); t += 40
-    pg.add(f'<div class="frame" style="top:{t}pt;left:72pt;width:230pt;height:90pt;border-top:.6pt solid #000"></div>')
-    pg.add(text_at(t + 6, 84, "ทราบคำสั่งแล้ว", "font-size:15pt"))
-    pg.add(sigline(t + 46, 100, 240, "ผู้ร้องขอประกัน", prefix=None))
-    pg.add(sigline(t + 74, 100, 240, S.get("filer_label", "ผู้ต้องหา/จำเลย"), prefix=None))
-    pg.add(sigline(t + 46, 350, 500, "ผู้พิพากษา", prefix=None))
-    pg.add(text_at(t + 110, 72, "*ถ้ายังไม่ได้กำหนดตัวผู้กำกับดูแลผู้ถูกปล่อยชั่วคราว ให้ระบุในภายหลัง", "font-size:15pt"))
+        pg.add(row(t, [("t", f"{th(i + 1)}."), ("f", "", None, "")], left=L2 - 20, cls="dot")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", "<b>ให้แต่งตั้ง</b>"), ("f", "", 150, ""),
+                   ("h", "<b>เป็นผู้กำกับดูแลผู้ถูกปล่อยชั่วคราว</b>* โดยให้")], left=L1, cls="dot")); t += R
+    pg.add(text_at(t, L0, "มีหน้าที่ดังต่อไปนี้")); t += R
+    pg.add(text_at(t, L2, "(&nbsp;&nbsp;&nbsp;) สอดส่องดูแลให้ปฏิบัติตามคำสั่งหรือเงื่อนไขที่ศาลกำหนด")); t += R
+    pg.add(_jl(t, L2, RR, f"(&nbsp;&nbsp;&nbsp;) รับรายงานตัวแทนศาล โดยให้{lab} ไปรายงานตัวต่อผู้กำกับดูแลผู้ถูกปล่อยชั่วคราวทุก")); t += R
+    pg.add(row(t, [("f", "", 40, ""), ("t", "วัน และให้มารายงานตัวต่อศาลในวันครบกำหนดฝากขังครั้งสุดท้าย หรือในวันที่"),
+                   ("f", "", None, "")], left=L0, cls="dot")); t += R
+    pg.add(text_at(t, L2, "(&nbsp;&nbsp;&nbsp;) ให้คำปรึกษา")); t += R
+    pg.add(text_at(t, L2 + 20, "มีหนังสือแจ้งคำสั่งให้ผู้กำกับดูแลผู้ถูกปล่อยชั่วคราวทราบ")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", "<b>มีประกันแต่ไม่ต้องวางหลักประกัน</b> ให้"), ("f", "", 110, ""),
+                   ("t", "ทำสัญญาประกันในวงเงิน"), ("f", "", None, ""), ("t", "บาท")], left=L1, cls="dot")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", "<b>ติดอุปกรณ์อิเล็กทรอนิกส์สำหรับติดตามตัว (EM)</b> โดยกำหนดเงื่อนไข"),
+                   ("f", "", None, "")], left=L1, cls="dot")); t += R
+    pg.add(row(t, [("f", "", None, "")], left=L0, cls="dot")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", "<b>มีประกันและมีเหตุจำเป็นให้เรียกหลักประกัน</b> ตีราคาประกันในวงเงิน"),
+                   ("f", "", None, ""), ("t", "บาท และ")], left=L1, cls="dot")); t += R
+    pg.add(row(t, [("t", "วางหลักประกัน เต็มวงเงินประกัน/บางส่วนของวงเงินประกันเป็นเงิน"), ("f", "", None, ""),
+                   ("t", "บาท ให้ทำสัญญาประกัน")], left=L0, cls="dot")); t += R
+    pg.add(text_at(t, L0, "และวางหลักประกันตามคำสั่งศาลก่อนปล่อยตัว หากไม่ดำเนินการ ให้หมายขัง")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", "<b>มีประกันและมีเหตุจำเป็นให้เรียกหลักประกัน</b> ตีราคาประกันในวงเงิน"),
+                   ("f", "", None, ""), ("t", "บาท แต่ตาม")], left=L1, cls="dot")); t += R
+    pg.add(row(t, [("h", f"คำร้องปรากฏว่า {lab} ไม่สามารถเสนอหลักประกันได้ทันในวันนี้ / {lab} มี"), ("f", "", None, ""),
+                   ("t", "เป็น")], left=L0, cls="dot")); t += R
+    pg.add(row(t, [("t", "หลักประกันในวันนี้เพียง"), ("f", "", None, ""),
+                   ("t", "บาท จึงให้ทำสัญญาประกันและยึดหลักประกันดังกล่าวไว้ แต่หลักประกันที่ขาด")], left=L0, cls="dot")); t += R
+    pg.add(_jl(t, L0, RR, f"อยู่มีจำนวนไม่มากและ{lab} ไม่มีพฤติการณ์หลบหนี จึงอนุญาตให้ปล่อยชั่วคราวไปพลางก่อน ให้{lab}")); t += R
+    pg.add(row(t, [("t", "นำหลักประกันส่วนที่เหลือมาวางศาลให้ครบภายใน"), ("f", "", 50, ""),
+                   ("t", "วัน นับแต่วันนี้ มิฉะนั้นถือว่าผิดสัญญาประกัน")], left=L0, cls="dot")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("h", f"{lab} เป็นชาวต่างประเทศและยินยอมส่งมอบหนังสือเดินทางหรือเอกสารใช้แทนหนังสือเดินทาง")],
+               left=L1)); t += R
+    pg.add(_jl(t, L0, RR, f"ไว้ต่อศาล จึงให้มอบสำเนาหนังสือเดินทางหรือเอกสารใช้แทนหนังสือเดินทางแก่{lab} ไว้แทนและกำหนด")); t += R
+    pg.add(_jl(t, L0, RR, "เงื่อนไขห้ามเดินทางออกนอกราชอาณาจักร เว้นแต่ได้รับอนุญาตจากศาล ก่อนปล่อยตัวให้มีหนังสือแจ้งสำนักงานตรวจ")); t += R
+    pg.add(text_at(t, L0, "คนเข้าเมืองทราบ")); t += R
+    pg.add(row(t, [box(), ("sp", 4), ("t", "อื่น ๆ (ระบุ)"), ("f", "", None, "")], left=L1, cls="dot")); t += R + 4
+    pg.add(row(t, [("h", cb(False, 11)), ("sp", 4), ("h", "<b>ไม่อนุญาตให้ปล่อยชั่วคราว</b> เนื่องจาก"), ("f", "", None, "")],
+               left=L1, cls="dot")); t += R
+    for _ in range(2):
+        pg.add(row(t, [("f", "", None, "")], left=L0, cls="dot")); t += R
+    pg.add(_jl(t, L0, RR, f"<b>ให้ยกคำร้องขอปล่อยชั่วคราว หมายขัง</b> แจ้งคำสั่งพร้อมเหตุผลเป็นหนังสือให้{lab}/ผู้ร้องขอประกัน ทราบ")); t += R
+    pg.add(text_at(t, L0, "โดยเร็ว")); t += R + 10
+    pg.add(f'<div class="frame" style="top:{t}pt;left:{L0}pt;width:200pt;height:78pt;border-top:.6pt solid #000"></div>')
+    pg.add(text_at(t + 2, L0 + 12, "ทราบคำสั่งแล้ว"))
+    pg.add(sigline(t + 40, L0 + 26, L0 + 120, "ผู้ร้องขอประกัน", prefix=None))
+    pg.add(sigline(t + 62, L0 + 26, L0 + 120, S.get("filer_label", "ผู้ต้องหา/จำเลย"), prefix=None))
+    pg.add(sigline(t + 40, 360, 490, "ผู้พิพากษา", prefix=None))
+    pg.add(text_at(t + 84, L0, "*ถ้ายังไม่ได้กำหนดตัวผู้กำกับดูแลผู้ถูกปล่อยชั่วคราว ให้ระบุในภายหลัง"))
+    return pg
+
+
+BAIL_TITLES = ("นาย", "นาง", "นางสาว")
+
+
+def _title_name(name):
+    """แยกคำนำหน้า นาย/นาง/นางสาว ออกจากชื่อ — คืน (html ป้ายที่ขีดฆ่าคำนำหน้าที่ไม่ใช้, ชื่อที่เหลือ)"""
+    name = (name or "").strip()
+    used = next((x for x in ("นางสาว", "นาย", "นาง") if name.startswith(x)), None)
+    if not used:
+        return "นาย/นาง/นางสาว", name
+    parts = [x if x == used else f"<s>{x}</s>" for x in BAIL_TITLES]
+    return "/".join(parts), name[len(used):].strip()
+
+
+def bail_data_docx(S, lab):
+    """แบบกรอกข้อมูล (หน้า ๓ ของ (๕๗)) ในร่าง Word — ช่องที่ไม่มีค่าเป็นจุดไข่ปลา"""
+    d = lambda v, n=20: v if str(v or "").strip() else "." * n
+
+    def adr(p, head):
+        p = p or {}
+        return [{"text": f'{head}เลขที่ {d(p.get("house_no"), 10)} หมู่ที่ {d(p.get("moo"), 6)} ซอย {d(p.get("soi"))} '
+                         f'ถนน {d(p.get("road"))}', "align": "left"},
+                {"text": f'ตำบล/แขวง {d(p.get("subdistrict"))} อำเภอ/เขต {d(p.get("district"))} '
+                         f'จังหวัด {d(p.get("province"))} รหัสไปรษณีย์ {d(p.get("postcode"), 10)}', "align": "left"}]
+
+    def per(p, head, extra):
+        p = P_(p)
+        tl, nm = _title_name(p.get("name", ""))
+        tl = re.sub(r"<s>.*?</s>/?", "", tl).strip("/")
+        out = [{"text": f"**{head}**", "align": "left"},
+               {"text": f"ชื่อ-นามสกุล {tl}{nm}" if "/" not in tl else f"ชื่อ-นามสกุล {tl} {d(nm, 40)}", "align": "left"},
+               {"text": f'เลขประจำตัวประชาชน {d(p.get("id"), 30)}', "align": "left"},
+               {"text": f'หมายเลขโทรศัพท์เคลื่อนที่ {d(p.get("phone"))} ID Line {d(p.get("line"))} (จำเป็นต้องกรอก หากมี)',
+                "align": "left"}]
+        out += adr(p, "ที่อยู่ปัจจุบัน") + adr(p.get("reg_address"), "ที่อยู่ตามทะเบียนราษฎร์")
+        out += [{"text": f"{lb} {d(p.get(k))}", "align": "left"} for k, lb in extra]
+        return out
+
+    out = [{"text": "", "align": "none"}, {"text": f"**แบบกรอกข้อมูลของ{lab}**", "align": "center"}]
+    out += per(S.get("filer"), f"ข้อมูล {lab}", [("education", "ระดับการศึกษา"), ("occupation", "อาชีพ")])
+    rel = list(S.get("relatives", []))
+    for i in range(2):
+        out += per(rel[i] if i < len(rel) else {}, f"บุคคลที่สามารถติดต่อได้ที่ {th(i + 1)}", [("relation", "เกี่ยวข้องเป็น")])
+    return out
+
+
+def bail_data_sheet(S):
+    """หน้า ๓ ของแบบ (๕๗) ฉบับปรับปรุง — แบบกรอกข้อมูลของผู้ต้องหา/จำเลย และบุคคลที่ติดต่อได้ ๒ คน
+    ค่าจาก filer และ relatives · ข้อมูลที่ไม่ได้ให้เว้นว่างไว้เขียนเอง ห้ามเติมเอง"""
+    pg = Page("order sm")
+    lab = S.get("filer_label", "ผู้ต้องหา/จำเลย")
+    R, L0 = 18.6, 72
+    pg.add(text_at(34, 0, f"<b>แบบกรอกข้อมูลของ{esc(lab)}</b>", f"width:{PT_W}pt;text-align:center"))
+    t = 64
+    fv = lambda p, k, w, nm: ("f", (p or {}).get(k, ""), w, nm)
+
+    def addr(p, head, nm):
+        nonlocal t
+        p = p or {}
+        pg.add(row(t, [("t", f"{head}เลขที่"), fv(p, "house_no", 70, nm + ".เลขที่"), ("t", "หมู่ที่"), fv(p, "moo", 35, nm + ".หมู่"),
+                       ("t", "ซอย"), fv(p, "soi", 100, nm + ".ซอย"), ("t", "ถนน"), fv(p, "road", None, nm + ".ถนน")],
+                   left=L0, cls="dot")); t += R
+        pg.add(row(t, [("t", "ตำบล/แขวง"), fv(p, "subdistrict", 105, nm + ".ตำบล"), ("t", "อำเภอ/เขต"),
+                       fv(p, "district", 105, nm + ".อำเภอ"), ("t", "จังหวัด"), fv(p, "province", None, nm + ".จังหวัด")],
+                   left=L0, cls="dot")); t += R
+        pg.add(row(t, [("t", "รหัสไปรษณีย์"), fv(p, "postcode", 110, nm + ".รหัสไปรษณีย์")], left=L0, right=L0 + 190,
+                   cls="dot")); t += R
+
+    def person(p, head, nm, extra):
+        nonlocal t
+        p = P_(p)
+        pg.add(text_at(t, L0, f"<b>{esc(head)}</b>")); t += R
+        tl, name = _title_name(p.get("name", ""))
+        pg.add(row(t, [("h", f"ชื่อ-นามสกุล {tl}"), ("f", name, None, nm + ".ชื่อ")], left=L0, cls="dot")); t += R
+        pg.add(row(t, [("t", "เลขประจำตัวประชาชน"), fv(p, "id", None, nm + ".เลขประจำตัว")], left=L0, cls="dot")); t += R
+        pg.add(row(t, [("t", "หมายเลขโทรศัพท์เคลื่อนที่"), fv(p, "phone", 120, nm + ".โทรศัพท์"), ("t", "ID Line"),
+                       fv(p, "line", None, nm + ".ไลน์"), ("t", "(จำเป็นต้องกรอก หากมี)")], left=L0, cls="dot")); t += R
+        addr(p, "ที่อยู่ปัจจุบัน", nm + ".ปัจจุบัน")
+        addr(p.get("reg_address"), "ที่อยู่ตามทะเบียนราษฎร์", nm + ".ทะเบียนราษฎร์")
+        for k, label, w in extra:
+            pg.add(row(t, [("t", label), fv(p, k, 150, nm + "." + label)], left=L0, right=L0 + 230, cls="dot")); t += R
+        t += R * 0.9
+
+    person(S.get("filer"), f"ข้อมูล {lab}", "ผู้ต้องหา", [("education", "ระดับการศึกษา", 0), ("occupation", "อาชีพ", 0)])
+    rel = list(S.get("relatives", []))
+    for i in range(2):
+        person(rel[i] if i < len(rel) else {}, f"บุคคลที่สามารถติดต่อได้ที่ {th(i + 1)}", f"ผู้ติดต่อ{i + 1}",
+               [("relation", "เกี่ยวข้องเป็น", 0)])
     return pg
 
 
@@ -1851,7 +2079,7 @@ def form_garnish_debtor(S, flows, seq):
                  "(แล้วแต่กรณี) ถ้ามีข้อคัดค้านประการใด ให้ยื่นคำคัดค้านต่อศาลภายในกำหนดที่กล่าวมานั้น"])] + _signed(S)
     tp = P_(S["to"]) if S.get("to") else {}
     p2 = addr_rows("ลูกหนี้ของจำเลย", tp)
-    writ_pages(S, flows, seq, "(๒๕)", ["หมายอายัด", "ชั่วคราว", "(ถึงลูกหนี้ของจำเลย)"], p1, p2, kind="แพ่ง")
+    writ_pages(S, flows, seq, "(๒๕)", ["หมายอายัด", "ชั่วคราว", "(ถึงลูกหนี้ของจำเลย)"], p1, p2, kind="แพ่ง", turn=False)
 
 
 def form_garnish_defendant(S, flows, seq):
@@ -1863,7 +2091,7 @@ def form_garnish_defendant(S, flows, seq):
            + [" ไว้ชั่วคราว และศาลได้มีคำสั่งอนุญาตตามคำขอแล้ว"]),
           ("p", ["เพราะฉะนั้น ห้ามไม่ให้จำหน่ายสิทธิเรียกร้องดังกล่าวข้างต้นนั้น"])] + _signed(S)
     p2 = addr_rows("จำเลย", to)
-    writ_pages(S, flows, seq, "(๒๖)", ["หมายอายัด", "ชั่วคราว", "(ถึงจำเลย)"], p1, p2, kind="แพ่ง")
+    writ_pages(S, flows, seq, "(๒๖)", ["หมายอายัด", "ชั่วคราว", "(ถึงจำเลย)"], p1, p2, kind="แพ่ง", turn=False)
 
 
 def form_garnish_officer(S, flows, seq):
@@ -1886,7 +2114,7 @@ def form_injunction(S, flows, seq):
     p1 += [("p", ["เพราะฉะนั้น ห้ามไม่ให้ท่าน ", F(S.get("prohibited"), 230),
                   " กระทำการดังที่กล่าวมาข้างต้น นับตั้งแต่วันได้รับหมายนี้"])] + _signed(S)
     p2 = addr_rows("ผู้รับหมาย", to)
-    writ_pages(S, flows, seq, "(๒๘)", ["หมายห้าม", "ชั่วคราว"], p1, p2, kind="แพ่ง")
+    writ_pages(S, flows, seq, "(๒๘)", ["หมายห้าม", "ชั่วคราว"], p1, p2, kind="แพ่ง", turn=False)
 
 
 # ---- (๔๑) คำบังคับ (๔๒) หมายบังคับคดี
@@ -1944,9 +2172,10 @@ def _person_46(p, id_row=False):
     return rows
 
 
-def _period(S):
+def _period(S, lead=" ปี นับแต่"):
+    """(๕๙) พิมพ์ "นับแต่วันที่" · (๖๑) พิมพ์ "นับตั้งแต่วันที่" """
     sd = S.get("start", {})
-    return [F(S.get("years"), 40), " ปี นับแต่"] + when(sd, time=False)
+    return [F(S.get("years"), 40), lead] + when(sd, time=False)
 
 
 def form_bond_46(S, flows, seq):
@@ -1981,7 +2210,7 @@ def form_surety_46(S, flows, seq):
     items += [
         ("p", ["มิได้จำนอง ขายฝาก หรือมีสัญญาผูกพันแต่อย่างใด และไม่มีภาระใดผูกมัดอันเป็นเหตุให้รอนสิทธิหรือเสื่อมราคา "
                "ราคาทรัพย์สินเหล่านี้ตามที่ข้าพเจ้าระบุไว้ในบัญชีเป็นราคาอันถูกต้องกับราคาในท้องตลาดขณะนี้ "
-               "และตั้งแต่นี้ต่อไปจะไม่ทำให้ถูกรอนสิทธิหรือเสื่อมราคาด้วยประการใดๆ"], "noind"),
+               "และตั้งแต่นี้ต่อไปจะไม่ทำให้ถูกรอนสิทธิหรือเสื่อมราคาด้วยประการใด ๆ"], "noind"),
         ("p", ["ข้อ ๓ หากข้าพเจ้าผิดสัญญาศาลมีอำนาจบังคับคดีเอาแก่ทรัพย์สินทั้งหลายของข้าพเจ้าใช้ค่าปรับนั้น "
                "ตลอดจนค่าฤชาธรรมเนียมและค่าเสียหายทั้งปวงอันเกี่ยวกับการนี้"]),
         ("p", ["ข้อ ๔ หากข้าพเจ้าย้ายที่อยู่โดยมิได้แจ้งให้ศาลทราบ ข้าพเจ้ายินยอมให้ถือว่าที่อยู่ของข้าพเจ้าตามที่ระบุไว้"
@@ -2012,7 +2241,7 @@ def form_child_bond(S, flows, seq):
            ("p", ["โดยเป็น ", F(S.get("relation"), 150), " ขอทำสัญญาไว้ต่อศาลมีข้อความตามที่จะกล่าวต่อไปนี้"], "noind"),
            ("p", ["ด้วยศาลได้พิจารณาว่า ", F(S.get("child_name"), 160), " มีความผิดฐาน ", F(S.get("offence"), 160),
                   " ข้าพเจ้าจึงสัญญาว่าข้าพเจ้าจะระวังให้ ", F(S.get("child_name"), 160),
-                  " ประพฤติตนรักษาความเรียบร้อย ไม่ให้ก่อเหตุร้ายตลอดเวลาที่ศาลกำหนดไว้ คือ "] + _period(S)
+                  " ประพฤติตนรักษาความเรียบร้อย ไม่ให้ก่อเหตุร้ายตลอดเวลาที่ศาลกำหนดไว้ คือ "] + _period(S, " ปี นับตั้งแต่")
             + [" เป็นต้นไป ถ้าผิดสัญญายอมให้ศาลปรับครั้งละ ", F(S.get("fine_baht"), 100), " บาท (", F(S.get("fine_text"), 180),
                ") ตามประมวลกฎหมายอาญามาตรา ๗๔ (๒)"]),
            ("sign", "ผู้ให้สัญญา", None, 1), ("sign", "พยาน", None, 0), ("sign", "พยาน", None, 0)]
@@ -2149,6 +2378,8 @@ def docx_body(S, title):
         if df:
             ps.append(_p("ระหว่าง", "center"))
             ps.append(_p(f'{"  ".join(df)}  {lab[1]}', "center"))
+    for x in S.get("_docx_head", []):
+        ps.append(_p(x, "left"))
     ps.append(_p())
     for x in S.get("_docx_lead", []):
         ps.append(_p(x, indent=TW * 2.54 / 1))
@@ -2316,6 +2547,9 @@ sup { font-size: 11pt; line-height: 0 }
 .hrs { height: var(--P); position: relative }
 .hrs::after { content: ""; position: absolute; left: 36%%; right: 36%%; top: 30%%; border-top: .8pt solid #000 }
 .nt { display: flex; gap: 8pt; font-size: 15pt }
+.page.sm .row, .page.sm .tx { font-size: 14pt; height: 18pt; line-height: 18pt }
+.page.sm .f { overflow: visible; height: 15pt; line-height: 18pt; align-self: flex-start }
+.tx.jl { white-space: nowrap }
 .ntl { flex: 0 0 auto; font-weight: bold }
 """
 
@@ -2469,6 +2703,10 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
                 f'<body>{inner}</body></html>').translate(UNPUA)
 
     errors = []
+    # ระยะบรรทัดต่ำกว่า ๒๒ pt ทำให้สระบนและวรรณยุกต์ซ้อนของตัวอักษร ๑๖ pt ถูกตัด (ทดสอบ 13 ธ.ค. 2569: ๑๗ และ ๑๙ pt ถูกตัด)
+    for k in ("line_pitch_pt", "row_pitch_pt"):
+        if k in S and float(S[k]) < 22:
+            errors.append(f"{k} = {S[k]} ต่ำกว่า ๒๒ pt — สระบนหรือวรรณยุกต์จะถูกตัด ใช้ค่าตั้งต้นหรือไม่ต่ำกว่า ๒๒")
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_page()
