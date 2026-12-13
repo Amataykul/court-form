@@ -235,10 +235,11 @@ garnish_debtor: `to` (ลูกหนี้ของจำเลย object ม�
 
 **execution_writ** — `to` (เช่น เจ้าพนักงานบังคับคดี) `applicant` (ผู้ร้องขอให้บังคับคดี) `terms` (ข้อความที่ศาลมีคำสั่งให้) `filed` (วันยื่นฟ้อง) `guide` `case_kind`
 
-**peace_bond** — `maker` (ผู้ทำทัณฑ์บน object) `maker_label` (ไม่ใส่ = จำเลย) `protected_person` `property_of` `years` `start` (วันเริ่มนับ) `fine_baht`
-**peace_surety** — `surety` (ผู้ประกัน object) `bond_maker` (ผู้ให้ทัณฑ์บน) `amount_baht` `amount_text` `ownership` (ข้อความต่อจาก "มีกรรมสิทธิ์ตามกฎหมาย*" เช่น แต่ผู้เดียว หรือถือร่วมกี่คน ส่วนเท่าใด)
-**child_bond** — `guardian` (ผู้ให้สัญญา object มี `id`) `child_name` `relation` (ความเกี่ยวพันกับเด็ก เช่น มารดา) `offence` `years` `start` `fine_baht` `fine_text`
+**peace_bond / peace_surety / child_bond** — ทัณฑ์บนและสัญญาต่อศาลตามประมวลกฎหมายอาญา ผู้ทำลงชื่อเอง พร้อมพยานสองคน
 - ระยะเวลาและจำนวนเงินในแบบ (๕๙)–(๖๑) เป็นสิ่งที่ศาลกำหนดตาม ป.อ. ม.๔๖ และ ม.๗๔ (๒) ซึ่งมีเพดานตามตัวบท ใส่เฉพาะตามคำสั่งศาล ห้ามคำนวณเอง
+peace_bond: `maker` (ผู้ทำทัณฑ์บน object) `maker_label` (ไม่ใส่ = จำเลย) `protected_person` `property_of` `years` `start` (วันเริ่มนับ) `fine_baht`
+peace_surety: `surety` (ผู้ประกัน object) `bond_maker` (ผู้ให้ทัณฑ์บน) `amount_baht` `amount_text` `ownership` (ข้อความต่อจาก "มีกรรมสิทธิ์ตามกฎหมาย*" เช่น แต่ผู้เดียว หรือถือร่วมกี่คน ส่วนเท่าใด) · คำสั่งศาลท้ายแบบพิมพ์เปล่า
+child_bond: `guardian` (ผู้ให้สัญญา object มี `id`) `child_name` `relation` (ความเกี่ยวพันกับเด็ก เช่น มารดา) `offence` `years` `start` `fine_baht` `fine_text`
 
 ### ผู้ลงชื่อ
 - `signer_label` คือป้ายท้ายเส้นลงชื่อ เช่น "จำเลยที่ ๑ และที่ ๓" หรือ "ทนายความจำเลยที่ ๑ และที่ ๓" · ทนายลงชื่อแทนได้เมื่อใบแต่งทนายให้อำนาจ ถ้าไม่แน่ใจให้ถามผู้ใช้ อย่าเลือกเอง
