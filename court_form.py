@@ -1663,7 +1663,7 @@ def form_lawyer_appointment_9(S, flows, seq):
         raise SystemExit("แบบ (๙) ลงชื่อผู้แต่งทนายความในหน้าแรกได้ไม่เกิน ๓ คน — เกินกว่านั้นทำใบแต่งทนายความแยกฉบับ")
     names = S.get("appointer_names") or [None] * nsig
     for i in range(nsig):
-        pg.add(sigline(t, 300, 440, "ผู้แต่งทนายความ", names[i], prefix=None)); t += 36
+        pg.add(sigline(t, 300, 440, "ผู้แต่งทนายความ", names[i], prefix=None)); t += 44
     pg.add(text_at(686, 515, "(พลิก)"))
     pg.add(hline(704))
     note = ("<u><b>หมายเหตุ</b></u> * ตามประมวลกฎหมายวิธีพิจารณาความแพ่งมาตรา ๖๒ ทนายความไม่มีอำนาจดำเนินกระบวนพิจารณาใดไปในทางจำหน่ายสิทธิ"
