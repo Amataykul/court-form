@@ -25,9 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import court_form as cf  # ฟอนต์ เลขไทย และชื่อศาล ใช้ชุดเดียวกับ court_form.py
 
-FORMS = os.path.join(HERE, "forms")
+# ที่เก็บทะเบียน แผนที่ช่อง และไฟล์ต้นฉบับ: ข้างสคริปต์ (repo) หรือ ../assets/court-forms (โครงของ skill) มิฉะนั้นดึงจากคลังมาเก็บแคช
+ROOT = next((p for p in (HERE, os.path.join(HERE, "..", "assets", "court-forms"))
+             if os.path.exists(os.path.join(p, "forms", "registry.json"))), HERE)
+FORMS = os.path.join(ROOT, "forms")
 RAW = "https://raw.githubusercontent.com/Amataykul/court-form/main/"
-CACHE = os.path.join(os.path.expanduser("~"), ".cache", "court-form")
+CACHE = cf.CACHE
 MIN_PT = 11          # ต่ำกว่านี้อ่านยาก — ล้นแล้วให้ผู้ใช้ย่อข้อความหรือทำเอกสารแนบ
 BASE_UP = 2.0        # ฐานตัวอักษรอยู่เหนือเส้นไข่ปลา (pt)
 PAD_ABOVE, PAD_BELOW, PAD_X = 19.0, 7.0, 4.0   # กรอบที่ยอมให้ภาพต่างจากต้นฉบับรอบช่องที่กรอก (pt)
@@ -61,7 +64,7 @@ def sha256(path):
 def original_path(e):
     """ไฟล์ต้นฉบับ: ข้างสคริปต์ → แคช → ดึงจากคลัง แล้วตรวจ sha256 ทุกครั้ง"""
     rel = e["original"]["file"]
-    cands = [os.path.join(HERE, rel), os.path.join(CACHE, rel)]
+    cands = [os.path.join(ROOT, rel), os.path.join(CACHE, rel)]
     p = next((c for c in cands if os.path.exists(c)), None)
     if p is None:
         import urllib.request, urllib.parse
