@@ -6,7 +6,7 @@
   "year": "๒๕๖๙"
  },
  "case_kind": "แพ่ง",
- "black_no": "พ.๑๒๓๔",
+ "black_no": "พE๑๒๓๔",
  "black_year": "๖๙",
  "plaintiffs": [
   "นายสมมุติ ทดสอบดี"
@@ -34,5 +34,6 @@
   "นายสมมุติ ทดสอบดี"
  ],
  "lawyer_name": "นายทนาย ตัวอย่าง",
- "license": ""
+ "license": "",
+ "filing": "efiling"
 }
