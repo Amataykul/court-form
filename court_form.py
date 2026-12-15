@@ -1666,8 +1666,8 @@ def form_lawyer_appointment_9(S, flows, seq):
     t = header(pg, S, "(๙)", "ใบแต่งทนายความ")
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("appointer_line", ""), None, "ข้าพเจ้า")])); t += ROW
     pg.add(row(t, [("f", S.get("appointer_line2", ""), None, "ข้าพเจ้า บรรทัด ๒")])); t += ROW
-    # ท้ายบรรทัดพิมพ์คำว่า ทนายความ ต่อจากชื่อ (ผู้ใช้กำหนด 15 ธ.ค. 2569)
-    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", name, None, "ทนายความ"), ("t", "ทนายความ")])); t += ROW
+    # ท้ายบรรทัดพิมพ์คำว่า ทนายความ ต่อจากชื่อ บนเส้นบรรทัดเดียวกัน (ผู้ใช้กำหนด 15 ธ.ค. 2569)
+    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", name, None, "ทนายความ"), ("f", "ทนายความ", 56, "คำว่าทนายความ")])); t += ROW
     flows["pw"] = f'<div class="noind">เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ <sup>*</sup> {rich(powers)}</div>'
     pg.flow = ("pw", t - 5, t - 5 + 3 * 22, {"pitch": 22, "rule": "dotted", "left": LM, "right": RM,
                                              "strict": "ข้อความอำนาจทนายความยาวเกิน ๓ บรรทัด"})
@@ -1769,7 +1769,7 @@ def form_lawyer_appointment(S, flows, seq):
     t = 336
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("appointer_line", ""), None, "ข้าพเจ้า")], left=72, cls=dot)); t += ROW
     lw = lawyer(S, "lawyer")
-    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", S.get("lawyer_name", lw.get("name", "")), None, "ทนายความ"), ("t", "ทนายความ")], left=72, cls=dot)); t += ROW
+    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", S.get("lawyer_name", lw.get("name", "")), None, "ทนายความ"), ("f", "ทนายความ", 56, "คำว่าทนายความ")], left=72, cls=dot)); t += ROW
     pg.add(row(t, [("t", "ใบอนุญาตว่าความเลขที่"), ("f", S.get("license", lw.get("license", "")), None, "ใบอนุญาต")],
                left=72, cls=dot)); t += ROW
     powers = S.get("powers", "ดำเนินกระบวนพิจารณาใด ๆ ไปในทางจำหน่ายสิทธิของข้าพเจ้าได้ด้วย เช่น การยอมรับตามที่คู่ความ"
