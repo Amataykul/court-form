@@ -294,6 +294,8 @@ def court_gate(S):
     elif cc and cc[2]:
         errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแบบของศาลนี้ — ไม่สร้างไฟล์ · '
                     f'ห้ามใช้ {form} ({FORMS.get(form, form)}) แทน · แจ้งผู้ใช้ว่ายังไม่มี บอกชื่อแบบที่ถูก และส่งไฟล์ต้นฉบับของศาลให้กรอก')
+    if cc and cc[0] in ("tax", "juvenile") and not errs:
+        notes.append(f"{court_why(S, cc[0])}: ยังไม่ได้ยืนยันจากเว็บไซต์ของศาลนี้ว่าใช้แบบทั่วไปของสำนักงานศาลยุติธรรม — บอกผู้ใช้ข้อนี้ในคำตอบ")
     return errs, notes
 
 
@@ -1054,8 +1056,26 @@ def form_appeal(S, flows, seq, kind):
 
 
 # ---------------------------------------------------------------- แบบคดีผู้บริโภค (แบบ ผบ.)
-# ถ้อยคำและลำดับช่องตามไฟล์แบบ ผบ. ในโฟลเดอร์ ฟอร์มศาลรวม ของผู้ใช้ เทียบกับไฟล์ที่ศาลจังหวัดลพบุรีเผยแพร่ (15 ธ.ค. 2569)
-# แบบ ผบ. ๑ ๓ ๗ ๘ ๙ ๑๐ สองแหล่งตรงกัน · ท้ายอุทธรณ์ ท้ายฎีกา ใช้ถ้อยคำตามไฟล์ของศาล (ตรงกับแบบ (๓๓)–(๓๙))
+# ที่มา: ไฟล์ที่ศาลจังหวัดลพบุรีเผยแพร่ (lbrc.coj.go.th หน้าแบบฟอร์มคดีผู้บริโภค ลง 21 ส.ค. 2566 · ดึง 15 ธ.ค. 2569)
+# ห้ามใช้ไฟล์ในโฟลเดอร์ ฟอร์มศาลรวม\แบบฟอร์มคดีผู้บริโภค ของผู้ใช้เป็นต้นแบบ (ผู้ใช้แจ้ง 15 ธ.ค. 2569 ว่าไม่อัปเดต)
+def consumer_drafter_block(pg, t, doc, dr, ty):
+    """ผู้เรียง / ผู้เขียนหรือผู้พิมพ์ ตามท้ายอุทธรณ์ ท้ายฎีกา ของแบบ ผบ. — ไม่มีช่องรหัสไปรษณีย์ โทรสาร ไปรษณีย์อิเล็กทรอนิกส์"""
+    for who, d, lic, lab in (("ผู้เรียง", dr, True, "ผู้เรียง"), ("ผู้พิมพ์", ty, True, "ผู้เขียนหรือผู้พิมพ์")):
+        g = lambda k: d.get(k, "")
+        pg.add(row(t, [("t", f"{doc}ฉบับนี้ข้าพเจ้า"), ("f", g("name"), None, who)], left=102)); t += ROW
+        pg.add(row(t, [("t", "ทนายความใบอนุญาตที่"), ("f", g("license"), 80, who + ".ใบอนุญาต"), ("t", "อยู่บ้านเลขที่"),
+                       ("f", g("house_no"), 60, who + ".บ้านเลขที่"), ("t", "หมู่ที่"), ("f", g("moo"), 30, who + ".หมู่"),
+                       ("t", "ถนน"), ("f", g("road"), None, who + ".ถนน")])); t += ROW
+        pg.add(row(t, [("t", "ตรอก/ซอย"), ("f", g("soi"), 120, who + ".ซอย"), ("t", "ตำบล/แขวง"), ("f", g("subdistrict"), 110, who + ".ตำบล"),
+                       ("t", "อำเภอ/เขต"), ("f", g("district"), None, who + ".อำเภอ")])); t += ROW
+        prov = " ".join(x for x in (g("province"), g("postcode")) if x)
+        pg.add(row(t, [("t", "จังหวัด"), ("f", prov, 170, who + ".จังหวัด"), ("t", "โทรศัพท์"), ("f", g("phone"), None, who + ".โทรศัพท์")]))
+        t += ROW
+        pg.add(text_at(t + 3, LM, f"เป็น{lab}")); t += ROW
+        pg.add(sigline(t + 45, 330, 470, lab, prefix=None)); t += 95
+    return t
+
+
 def consumer_person(pg, t, p, pre, full=True, contact2=True, pitch=ROW):
     """ช่องบุคคลตามแบบ ผบ.: เชื้อชาติ สัญชาติ อาชีพ อายุ / (เลขประจำตัว) บ้านเลขที่ / หมู่ ถนน ซอย / ใกล้เคียง ตำบล /
     อำเภอ จังหวัด / โทรศัพท์ โทรสาร จดหมายอิเล็กทรอนิกส์ / (สถานที่ติดต่อ / โทรศัพท์ โทรสาร จดหมายอิเล็กทรอนิกส์)
@@ -1121,7 +1141,7 @@ def form_consumer_complaint(S, flows, seq):
     df = [P_(x) for x in S["defendants"]]
     PITCH = 24      # แบบ ผบ. ๑ มีช่องหน้าแรกมากกว่าแบบ (๔) สามแถว ช่องจึงเต็มหน้า เนื้อคำฟ้องเริ่มหน้าถัดไป (๔๐ ก.) ตามแบบ
     pg = Page("first")
-    t = header(pg, S, "(แบบ ผบ. ๑)", "คำฟ้องคดีผู้บริโภค", red=False, mark=False, kind_text="แพ่ง")
+    t = header(pg, S, "(แบบ ผบ. ๑)", "คำฟ้องคดีผู้บริโภค", mark=False, kind_text="แพ่ง")     # ไฟล์ของศาลมีทั้งคดีหมายเลขดำและแดง
     t = consumer_claim_rows(pg, t, S, PITCH)
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", pl[0]["name"] + (" ที่ ๑" if len(pl) > 1 else ""), None, "ข้าพเจ้า"), ("t", "โจทก์")],
                left=168)); t += PITCH
@@ -1282,8 +1302,7 @@ def form_consumer_appeal(S, flows, seq, form):
     tl.add(row(124, [("f", S.get("copies", ""), 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
                right=LM + 340))
     tl.add(sigline(195, 330, 470, S.get("signer_label", c["signer"]), S.get("signer_name")))
-    drafter_block(tl, 250, c["doc"], lawyer(S, "drafter"), lawyer(S, "typist"), with_id=False,
-                  typist_label="ผู้เขียนหรือผู้พิมพ์")
+    consumer_drafter_block(tl, 250, c["doc"], lawyer(S, "drafter"), lawyer(S, "typist"))
     seq.append(tl)
 
 
