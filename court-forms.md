@@ -181,6 +181,13 @@ python3 court_original.py --fields ipitc_withdraw_security   # ชื่อช�
 python3 court_original.py spec.json out.pdf          # กรอก + ด่านตรวจ ได้ out.pdf และ out-<หน้า>.png
 ```
 
+หาสคริปต์: มี skill `thai-litigation` → `<Base directory>/scripts/court_original.py` (อยู่คู่ `court_form.py` พร้อม `forms/` และ `originals/`) · ไม่มี → ดึงสองไฟล์จากคลังสาธารณะไว้โฟลเดอร์เดียวกัน สคริปต์ดึงทะเบียน แผนที่ช่อง และไฟล์ต้นฉบับของศาลจากคลังเองแล้วตรวจ sha256
+```bash
+curl -fsSL https://raw.githubusercontent.com/Amataykul/court-form/main/court_form.py -o court_form.py
+curl -fsSL https://raw.githubusercontent.com/Amataykul/court-form/main/court_original.py -o court_original.py
+pip install pypdf pillow --break-system-packages -q
+```
+
 spec: `{"form": "<รหัสแบบ>", "court": "<ชื่อศาลเต็ม>", "fields": {"<ชื่อช่อง>": "<ข้อความ>"}}` · ตัวอย่างทุกแบบอยู่ใน `examples/original/` · ต้องมี `court_form.py` อยู่โฟลเดอร์เดียวกัน (ใช้ฟอนต์และเลขไทยชุดเดียวกัน) และ `pypdf` `Pillow` poppler
 
 ขั้นทำงาน
