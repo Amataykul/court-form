@@ -152,7 +152,7 @@ FORMS = {
     "labor_petition": "(รง.๒) คำร้องคดีแรงงาน + คำขอท้ายคำร้องคดีแรงงาน",
     "proxy": "(๑๐) ใบมอบฉันทะ",
     "witness_list": "(๑๕) บัญชีพยาน + (๑๕ ทวิ) ใบต่อบัญชีพยาน",
-    "lawyer_appointment": "ใบแต่งทนายความ (แบบใหม่ E-Filing)",
+    "lawyer_appointment": "ใบแต่งทนายความ — สองแบบ เลือกด้วย filing: \"paper\" = (๙) ยื่นที่ศาล · \"efiling\" = แบบ E-Filing ยื่นทางระบบออนไลน์",
     "property_list": "(๘) บัญชีทรัพย์",
     "witness_statement": "(๒๑ ทวิ) บันทึกถ้อยคำแทนการซักถามพยาน",
     "ipitc_affidavit": "แบบศาลทรัพย์สินทางปัญญาฯ กลาง: บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล",
@@ -243,6 +243,23 @@ def court_gate(S):
     if str(S.get("court", "")).strip().startswith("ศาล") and form != "ipitc_affidavit":
         errs.append(f'court = "{S["court"]}" ขึ้นต้นด้วยคำว่า ศาล ซึ่งแบบพิมพ์ไว้แล้ว จะออกเป็น "ศาล ศาล…" — ใส่เฉพาะชื่อต่อจากคำว่า ศาล '
                     '(เช่น "แพ่ง" "จังหวัดนนทบุรี")')
+    if form == "lawyer_appointment":
+        # ใบแต่งทนายความมีสองแบบ (ผู้ใช้กำหนด 15 ธ.ค. 2569): ยื่นที่ศาล = แบบ (๙) ของสำนักงานศาลยุติธรรม · ยื่นทางระบบ E-Filing = แบบ E-Filing
+        # สังเกตจากเลขคดีดำ: คดีที่ยื่นทาง E-Filing มีตัว E ในเลข
+        fl = str(S.get("filing", "")).strip().lower()
+        bn = str(S.get("black_no", "")).strip()
+        by_no = ("efiling" if re.search(r"E", bn, re.I) else "paper") if bn else ""
+        if fl not in ("paper", "efiling"):
+            if by_no:
+                S["filing"] = by_no
+                notes.append(f'ใบแต่งทนายความ: ไม่ได้ระบุ filing — เลือกแบบ{" E-Filing" if by_no == "efiling" else " (๙) ยื่นที่ศาล"} '
+                             f'จากเลขคดีดำ "{bn}" ({"มี" if by_no == "efiling" else "ไม่มี"}ตัว E) · บอกผู้ใช้ในคำตอบว่าใช้แบบใด')
+            else:
+                errs.append('ใบแต่งทนายความมีสองแบบ ต้องระบุ "filing": "paper" (ยื่นที่ศาล ใช้แบบ (๙)) หรือ "efiling" (ยื่นทางระบบ E-Filing) — '
+                            'คดียังไม่มีเลขคดีดำให้ดู จึงต้องถามผู้ใช้ว่าจะยื่นที่ศาลหรือยื่นทาง E-Filing ห้ามเลือกแทน')
+        elif by_no and by_no != fl:
+            errs.append(f'ใบแต่งทนายความ: filing = "{fl}" แต่เลขคดีดำ "{bn}" {"มี" if by_no == "efiling" else "ไม่มี"}ตัว E '
+                        f'ซึ่งชี้ว่าเป็นคดีที่ยื่น{"ทาง E-Filing" if by_no == "efiling" else "ที่ศาล"} — ถามผู้ใช้ให้แน่ก่อน แล้วแก้ให้ตรงกัน')
     cc = court_class(S)
     if form == "ipitc_affidavit" and str(S.get("court", "")).strip() and (not cc or cc[0] != "ipitc"):
         errs.append(f'ipitc_affidavit เป็นแบบของศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศเท่านั้น แต่ court = "{S.get("court")}" — '
@@ -1620,7 +1637,95 @@ def form_witness_list(S, flows, seq):
     S["_wit_sig"] = SIG
 
 
+LA_POWERS = ("ดำเนินกระบวนพิจารณาใด ๆ ไปในทางจำหน่ายสิทธิของข้าพเจ้าได้ด้วย เช่น การยอมรับตามที่คู่ความอีกฝ่ายหนึ่งเรียกร้อง "
+             "การถอนฟ้อง การประนีประนอมยอมความ การสละสิทธิ หรือการใช้สิทธิในการอุทธรณ์หรือฎีกา หรือในการขอให้พิจารณาคดีใหม่")
+
+
+def form_lawyer_appointment_9(S, flows, seq):
+    """(๙) ใบแต่งทนายความ — แบบของสำนักงานศาลยุติธรรม (form_coj_pdf/09) ใช้เมื่อยื่นที่ศาล · หน้าหลัง คำรับเป็นทนายความ"""
+    lw = lawyer(S, "lawyer")
+    name = S.get("lawyer_name", lw.get("name", ""))
+    lic = S.get("license", lw.get("license", ""))
+    powers = S.get("powers", LA_POWERS)
+    pg = Page("first")
+    t = header(pg, S, "(๙)", "ใบแต่งทนายความ")
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("appointer_line", ""), None, "ข้าพเจ้า")])); t += ROW
+    pg.add(row(t, [("f", S.get("appointer_line2", ""), None, "ข้าพเจ้า บรรทัด ๒")])); t += ROW
+    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", name, None, "ทนายความ")])); t += ROW
+    flows["pw"] = f'<div class="noind">เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ <sup>*</sup> {rich(powers)}</div>'
+    pg.flow = ("pw", t - 5, t - 5 + 3 * 22, {"pitch": 22, "rule": "dotted", "left": LM, "right": RM,
+                                             "strict": "ข้อความอำนาจทนายความยาวเกิน ๓ บรรทัด"})
+    t += 3 * 22 + 2
+    pg.add(row(t, [("t", "ข้าพเจ้ายอมรับผิดชอบตามที่"), ("f", S.get("responsible_for", ""), None, "ยอมรับผิดชอบตามที่")])); t += ROW
+    pg.add(text_at(t + 3, LM, "ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย")); t += ROW + 24
+    nsig = max(1, int(S.get("appointer_signatures", 1)))
+    if nsig > 3:
+        raise SystemExit("แบบ (๙) ลงชื่อผู้แต่งทนายความในหน้าแรกได้ไม่เกิน ๓ คน — เกินกว่านั้นทำใบแต่งทนายความแยกฉบับ")
+    names = S.get("appointer_names") or [None] * nsig
+    for i in range(nsig):
+        pg.add(sigline(t, 300, 440, "ผู้แต่งทนายความ", names[i], prefix=None)); t += 36
+    pg.add(text_at(686, 515, "(พลิก)"))
+    pg.add(hline(704))
+    note = ("<u><b>หมายเหตุ</b></u> * ตามประมวลกฎหมายวิธีพิจารณาความแพ่งมาตรา ๖๒ ทนายความไม่มีอำนาจดำเนินกระบวนพิจารณาใดไปในทางจำหน่ายสิทธิ"
+            "ของคู่ความนั้น เช่น การยอมรับตามที่คู่ความอีกฝ่ายหนึ่งเรียกร้อง การถอนฟ้อง การประนีประนอมยอมความ การสละสิทธิ หรือการใช้สิทธิ"
+            "ในการอุทธรณ์หรือฎีกา หรือในการขอให้พิจารณาคดีใหม่ ถ้าจะมอบให้มีอำนาจดังกล่าวประการใดบ้าง ให้กรอกลงในช่องที่ว่างไว้โดยระบุให้ชัดแจ้ง "
+            "(คำที่ไม่ใช้และช่องว่างที่เหลือให้ขีดเสีย)")
+    pg.add(f'<div class="tx" style="top:708pt;left:{LM}pt;width:{RM-LM}pt;font-size:12.5pt;line-height:16pt;white-space:normal">{note}</div>')
+    seq.append(pg)
+    bk = Page("back")
+    bk.add(text_at(52, 0, "<b><u>คำรับเป็นทนายความ</u></b>", f"width:{PT_W}pt;text-align:center"))
+    g = lambda k: lw.get(k, "")
+    of = P_(lw.get("office")) if lw.get("office") else {}
+    o = lambda k: of.get(k, "")
+    y = 84
+    def R(segs, left=LM):
+        nonlocal y
+        bk.add(row(y, segs, left=left)); y += ROW
+    R([("t", "ข้าพเจ้า"), ("f", name, None, "ทนาย.ชื่อ")], left=168)
+    R([("t", "เลขประจำตัวประชาชน"), ("sp", 4), ("id", g("id"))])
+    R([("t", "ใบอนุญาตให้เป็นทนายความเลขที่"), ("f", lic, 90, "ทนาย.ใบอนุญาต"), ("t", "ได้รับอนุญาตให้ว่าความ"), ("f", g("scope"), None, "ทนาย.ว่าความ")])
+    R([("t", "ที่อยู่ปัจจุบันเลขที่"), ("f", g("house_no"), 80, "ทนาย.บ้านเลขที่"), ("t", "หมู่ที่"), ("f", g("moo"), 36, "ทนาย.หมู่"),
+       ("t", "ถนน"), ("f", g("road"), None, "ทนาย.ถนน")], left=168)
+    R([("t", "ตรอก/ซอย"), ("f", g("soi"), 190, "ทนาย.ซอย"), ("t", "ตำบล/แขวง"), ("f", g("subdistrict"), None, "ทนาย.ตำบล")])
+    R([("t", "อำเภอ/เขต"), ("f", g("district"), 120, "ทนาย.อำเภอ"), ("t", "จังหวัด"), ("f", g("province"), None, "ทนาย.จังหวัด"),
+       ("t", "รหัสไปรษณีย์"), ("f", g("postcode"), 70, "ทนาย.รหัส")])
+    R([("t", "โทรศัพท์"), ("f", g("phone"), 190, "ทนาย.โทรศัพท์"), ("t", "โทรสาร"), ("f", g("fax"), None, "ทนาย.โทรสาร")])
+    R([("t", "ไปรษณีย์อิเล็กทรอนิกส์"), ("f", g("email"), None, "ทนาย.อีเมล")])
+    R([("t", "สำนักงานอยู่ที่"), ("f", o("house_no"), 100, "สำนักงาน.เลขที่"), ("t", "หมู่ที่"), ("f", o("moo"), 36, "สำนักงาน.หมู่"),
+       ("t", "ถนน"), ("f", o("road"), None, "สำนักงาน.ถนน")], left=168)
+    R([("t", "ตรอก/ซอย"), ("f", o("soi"), 190, "สำนักงาน.ซอย"), ("t", "ตำบล/แขวง"), ("f", o("subdistrict"), None, "สำนักงาน.ตำบล")])
+    # แบบพิมพ์สองบรรทัดนี้ต่อเนื่องกัน ช่องแคบกว่าข้อความจริง จึงแบ่งเป็นสามแถวตามลำดับช่องเดิม
+    R([("t", "อำเภอ/เขต"), ("f", o("district"), 170, "สำนักงาน.อำเภอ"), ("t", "จังหวัด"), ("f", o("province"), None, "สำนักงาน.จังหวัด")])
+    R([("t", "รหัสไปรษณีย์"), ("f", o("postcode"), 70, "สำนักงาน.รหัส"), ("t", "โทรศัพท์"), ("f", o("phone"), 130, "สำนักงาน.โทรศัพท์"),
+       ("t", "โทรสาร"), ("f", o("fax"), None, "สำนักงาน.โทรสาร")])
+    R([("t", "ไปรษณีย์อิเล็กทรอนิกส์"), ("f", o("email"), None, "สำนักงาน.อีเมล")])
+    R([("t", "ขอรับเป็นทนายความของ"), ("f", S.get("acting_for", ""), None, "ทนายความของ")])
+    bk.add(text_at(y + 3, LM, "เพื่อดำเนินกระบวนพิจารณาต่อไปตามหน้าที่ในกฎหมาย")); y += ROW + 40
+    bk.add(sigline(y, 300, 440, "ทนายความ", prefix=None)); y += 60
+    bk.add(text_at(y, 0, "<u>คำสั่ง</u>", f"width:{PT_W}pt;text-align:center")); y += 50
+    bk.add(hline(y, style="dotted")); y += 25
+    bk.add(hline(y, style="dotted")); y += 45
+    bk.add(sigline(y, 300, 440, "ผู้พิพากษา", prefix=None))
+    seq.append(bk)
+    adr = lambda d: re.sub(r"<[^>]+>", "", address_html(d)) if d else ""
+    S["_docx_body"] = ([{"text": f'ข้าพเจ้า {S.get("appointer_line", "")} {S.get("appointer_line2", "")}'.strip() + f' ขอแต่งให้ {name} '
+                                 f'เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ {powers}'},
+                        {"text": f'ข้าพเจ้ายอมรับผิดชอบตามที่ {S.get("responsible_for", "")} ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย'.replace("  ", " ")}]
+                       + [{"sign": "ผู้แต่งทนายความ", "name": names[i]} for i in range(nsig)]
+                       + [{"text": "คำรับเป็นทนายความ", "align": "center"},
+                          {"text": " ".join(x for x in (f"ข้าพเจ้า {name}", f'เลขประจำตัวประชาชน {g("id")}' if g("id") else "",
+                                                        f"ใบอนุญาตให้เป็นทนายความเลขที่ {_dv(lic)}",
+                                                        f'ได้รับอนุญาตให้ว่าความ {g("scope")}' if g("scope") else "",
+                                                        f"ที่อยู่ปัจจุบัน {adr(lw)}" if g("house_no") else "",
+                                                        f"สำนักงานอยู่ที่ {adr(of)}" if of else "",
+                                                        f'ขอรับเป็นทนายความของ {_dv(S.get("acting_for"), 30)}',
+                                                        "เพื่อดำเนินกระบวนพิจารณาต่อไปตามหน้าที่ในกฎหมาย") if x)},
+                          {"sign": "ทนายความ", "name": None}])
+
+
 def form_lawyer_appointment(S, flows, seq):
+    if S.get("filing") == "paper":
+        return form_lawyer_appointment_9(S, flows, seq)
     pg = Page("first")
     d = S.get("date", {})
     if S.get("efiling", True):
