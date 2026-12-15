@@ -85,6 +85,12 @@ def load_map(e):
     return json.load(open(p, encoding="utf-8"))
 
 
+def thai_date(iso):
+    y, m, d = (int(x) for x in iso.split("-"))
+    mo = "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.".split()[m - 1]
+    return cf.th_text(f"{d} {mo} {y + 543}")
+
+
 def norm(s):
     s = unicodedata.normalize("NFC", s).replace("ํา", "ำ")
     return "".join(ch for ch in s if not ch.isspace())
@@ -313,7 +319,7 @@ def fill(spec_path, out_pdf):
         subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
     blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use")]
     print(f'แบบ: {e["title"]} · {e["court"]}')
-    print(f'ต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {e["original"]["fetched"]} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
+    print(f'ต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
