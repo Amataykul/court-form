@@ -1666,7 +1666,8 @@ def form_lawyer_appointment_9(S, flows, seq):
     t = header(pg, S, "(๙)", "ใบแต่งทนายความ")
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("appointer_line", ""), None, "ข้าพเจ้า")])); t += ROW
     pg.add(row(t, [("f", S.get("appointer_line2", ""), None, "ข้าพเจ้า บรรทัด ๒")])); t += ROW
-    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", name, None, "ทนายความ")])); t += ROW
+    # ท้ายบรรทัดพิมพ์คำว่า ทนายความ ต่อจากชื่อ (ผู้ใช้กำหนด 15 ธ.ค. 2569)
+    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", name, None, "ทนายความ"), ("t", "ทนายความ")])); t += ROW
     flows["pw"] = f'<div class="noind">เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ <sup>*</sup> {rich(powers)}</div>'
     pg.flow = ("pw", t - 5, t - 5 + 3 * 22, {"pitch": 22, "rule": "dotted", "left": LM, "right": RM,
                                              "strict": "ข้อความอำนาจทนายความยาวเกิน ๓ บรรทัด"})
@@ -1723,7 +1724,7 @@ def form_lawyer_appointment_9(S, flows, seq):
     bk.add(sigline(y, 300, 440, "ผู้พิพากษา", prefix=None))
     seq.append(bk)
     adr = lambda d: re.sub(r"<[^>]+>", "", address_html(d)) if d else ""
-    S["_docx_body"] = ([{"text": f'ข้าพเจ้า {S.get("appointer_line", "")} {S.get("appointer_line2", "")}'.strip() + f' ขอแต่งให้ {name} '
+    S["_docx_body"] = ([{"text": f'ข้าพเจ้า {S.get("appointer_line", "")} {S.get("appointer_line2", "")}'.strip() + f' ขอแต่งให้ {name} ทนายความ '
                                  f'เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ {powers}'},
                         {"text": f'ข้าพเจ้ายอมรับผิดชอบตามที่ {S.get("responsible_for", "")} ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย'.replace("  ", " ")}]
                        + [{"sign": "ผู้แต่งทนายความ", "name": names[i]} for i in range(nsig)]
@@ -1768,7 +1769,7 @@ def form_lawyer_appointment(S, flows, seq):
     t = 336
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("appointer_line", ""), None, "ข้าพเจ้า")], left=72, cls=dot)); t += ROW
     lw = lawyer(S, "lawyer")
-    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", S.get("lawyer_name", lw.get("name", "")), None, "ทนายความ")], left=72, cls=dot)); t += ROW
+    pg.add(row(t, [("t", "ขอแต่งให้"), ("f", S.get("lawyer_name", lw.get("name", "")), None, "ทนายความ"), ("t", "ทนายความ")], left=72, cls=dot)); t += ROW
     pg.add(row(t, [("t", "ใบอนุญาตว่าความเลขที่"), ("f", S.get("license", lw.get("license", "")), None, "ใบอนุญาต")],
                left=72, cls=dot)); t += ROW
     powers = S.get("powers", "ดำเนินกระบวนพิจารณาใด ๆ ไปในทางจำหน่ายสิทธิของข้าพเจ้าได้ด้วย เช่น การยอมรับตามที่คู่ความ"
@@ -1778,7 +1779,7 @@ def form_lawyer_appointment(S, flows, seq):
                    f'{rich(powers)}</div>')
     nsig = max(1, int(S.get("appointer_signatures", 1)))
     S["_docx_body"] = ([{"text": f'ข้าพเจ้า {S.get("appointer_line", "")} ขอแต่งให้ '
-                                 f'{S.get("lawyer_name", lw.get("name", ""))} ใบอนุญาตว่าความเลขที่ '
+                                 f'{S.get("lawyer_name", lw.get("name", ""))} ทนายความ ใบอนุญาตว่าความเลขที่ '
                                  f'{S.get("license", lw.get("license", ""))} เป็นทนายความของข้าพเจ้าในคดีนี้ '
                                  f'และให้มีอำนาจ {powers}'},
                        {"text": "ข้าพเจ้ายอมรับผิดชอบตามที่ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย"}]
