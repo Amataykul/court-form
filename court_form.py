@@ -173,6 +173,80 @@ FORMS = {
 }
 
 
+# ---------------------------------------------------------------- ด่านศาลและแบบ (ผู้ใช้กำหนด 15 ธ.ค. 2569)
+# แต่ละศาลใช้แบบพิมพ์ต่างกัน — ทะเบียนนี้ทำจากไฟล์แบบพิมพ์ในโฟลเดอร์ ฟอร์มศาลรวม ของผู้ใช้ (เปิดอ่านหัวแบบ 15 ธ.ค. 2569)
+# own = ศาล/คดีประเภทนั้นมีแบบของตัวเองซึ่งระบบนี้ยังไม่ได้ทำ → ไม่ยอมสร้างด้วยแบบทั่วไป เว้นผู้ใช้ยืนยันเอง
+COURT_CLASSES = [
+    # (รหัส, คำที่ใช้จับในชื่อศาล/ประเภทคดี, แบบของศาลนั้น, own)
+    ("consumer", ("ผู้บริโภค",), "แบบ ผบ. (คำฟ้องคดีผู้บริโภค แบบ ผบ. ๑ คำให้การ แบบ ผบ. ๓ ฯลฯ)", True),
+    ("labor", ("แรงงาน",), "แบบ รง. (คำฟ้องคดีแรงงาน รง.๑ คำร้องคดีแรงงาน รง.๒)", True),
+    ("bankruptcy", ("ล้มละลาย",), "แบบคดีล้มละลายและฟื้นฟูกิจการ (คำฟ้องคดีล้มละลาย คำให้การคดีล้มละลาย ฯลฯ)", True),
+    ("admin", ("ปกครอง",), "แบบของศาลปกครอง (คำฟ้อง คำให้การ คำคัดค้านคำให้การ คำอุทธรณ์)", True),
+    ("military", ("ศาลทหาร", "ศาลมณฑลทหาร"), "แบบ ธน. ของศาลทหาร (ธน.๑๐๕ คำร้อง/คำขอ/คำแถลง ฯลฯ)", True),
+    ("ccourt", ("รัฐธรรมนูญ",), "แบบของศาลรัฐธรรมนูญ", True),
+    ("arbitration", ("อนุญาโตตุลาการ",), "แบบ อต. ของสถาบัน/สำนักงานอนุญาโตตุลาการ", True),
+    ("ipitc", ("ทรัพย์สินทางปัญญา",), "แบบทั่วไปของสำนักงานศาลยุติธรรม + แบบของศาล ทป. (ipitc_affidavit)", False),
+    ("tax", ("ภาษีอากร",), "แบบทั่วไปของสำนักงานศาลยุติธรรม + แบบ ภษ. เฉพาะเรื่อง", False),
+    ("juvenile", ("เยาวชนและครอบครัว",), "แบบทั่วไปของสำนักงานศาลยุติธรรม", False),
+]
+REQUEST_KINDS = ("คำร้อง", "คำแถลง", "คำขอ")
+
+
+def court_class(S):
+    """จัดประเภทศาล/คดีจาก court case_type case_kind และเลขคดี (ผบ) — คืน (รหัส, แบบของศาลนั้น, own) หรือ None = ศาลทั่วไป"""
+    hay = " ".join(str(S.get(k, "")) for k in ("court", "case_type", "case_kind"))
+    nos = " ".join(str(S.get(k, "")) for k in ("black_no", "red_no"))
+    if re.search(r"ผบ", nos):
+        hay += " ผู้บริโภค"
+    for code, keys, forms, own in COURT_CLASSES:
+        if any(k in hay for k in keys):
+            return code, forms, own
+    return None
+
+
+def court_why(S, code):
+    keys = next(k for c, k, _, _ in COURT_CLASSES if c == code)
+    for f, lb in (("court", "ศาล"), ("case_type", "ประเภทคดี"), ("case_kind", "ความ")):
+        if any(k in str(S.get(f, "")) for k in keys):
+            return f"{lb} {S[f]}"
+    return "เลขคดีขึ้นต้น ผบ"
+
+
+def court_gate(S):
+    """ตรวจว่าแบบที่เลือกตรงกับศาล — คืนรายการข้อผิดพลาด (ต้องแก้ก่อนสร้างไฟล์) และหมายเหตุ"""
+    errs, notes = [], []
+    form = S.get("form")
+    if not form:
+        errs.append('spec ไม่มี "form" — ต้องระบุแบบเองทุกครั้ง ห้ามปล่อยให้ระบบเลือกให้ · ถามผู้ใช้ว่าเป็น คำฟ้อง คำให้การ คำร้อง '
+                    'คำแถลง คำขอ หรือแบบใด (ดู --list)')
+        return errs, notes
+    if form == "request" and S.get("kind") not in REQUEST_KINDS:
+        errs.append('แบบ (๗) ต้องระบุ "kind" เป็น คำร้อง คำแถลง หรือ คำขอ อย่างใดอย่างหนึ่ง — สามอย่างนี้ไม่ใช่เอกสารเดียวกัน '
+                    'ถ้าผู้ใช้ไม่ได้บอก ให้ถาม ห้ามเลือกแทน')
+    if not str(S.get("court", "")).strip() and form != "ipitc_affidavit":
+        notes.append("ยังไม่ระบุศาล (court ว่าง) — ถ้าไม่ใช่แบบเปล่า ต้องถามผู้ใช้ว่ายื่นศาลใด เพราะแต่ละศาลใช้แบบต่างกัน")
+    if str(S.get("court", "")).strip().startswith("ศาล") and form != "ipitc_affidavit":
+        errs.append(f'court = "{S["court"]}" ขึ้นต้นด้วยคำว่า ศาล ซึ่งแบบพิมพ์ไว้แล้ว จะออกเป็น "ศาล ศาล…" — ใส่เฉพาะชื่อต่อจากคำว่า ศาล '
+                    '(เช่น "แพ่ง" "จังหวัดนนทบุรี")')
+    cc = court_class(S)
+    if form == "ipitc_affidavit" and str(S.get("court", "")).strip() and (not cc or cc[0] != "ipitc"):
+        errs.append(f'ipitc_affidavit เป็นแบบของศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศเท่านั้น แต่ court = "{S.get("court")}" — '
+                    'ศาลอื่นใช้ witness_statement (๒๑ ทวิ) หรือแบบของศาลนั้น')
+    if cc and cc[0] == "ipitc" and form == "witness_statement":
+        errs.append("ศาลทรัพย์สินทางปัญญาฯ ใช้แบบของศาล ipitc_affidavit ไม่ใช่ (๒๑ ทวิ)")
+    if cc and cc[2]:
+        ok = str(S.get("general_form_confirmed", "")).strip()
+        if ok:
+            notes.append(f"ใช้แบบทั่วไป ({FORMS.get(form, form)}) กับศาล/คดีประเภทที่มีแบบของตัวเอง ตามที่ผู้ใช้ยืนยัน: {ok} — "
+                         "ต้องบอกผู้ใช้ในคำตอบว่าไฟล์นี้ไม่ใช่" + cc[1].split(" (")[0])
+        else:
+            errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแม่แบบ — '
+                        f'ห้ามใช้ {form} ({FORMS.get(form, form)}) แทนโดยไม่ถาม · แจ้งผู้ใช้ว่ายังไม่มีแบบของศาลนี้ แล้วถามว่าจะ '
+                        '(ก) กรอกแบบของศาลเอง หรือ (ข) ยืนยันให้ใช้แบบทั่วไป — ถ้าผู้ใช้เลือก (ข) ใส่ "general_form_confirmed": '
+                        '"<ถ้อยคำที่ผู้ใช้ยืนยัน>" ใน spec ห้ามใส่เอง')
+    return errs, notes
+
+
 def th(n):
     return str(n).translate(TH_DIG)
 
@@ -2676,6 +2750,15 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
     P = float(S.get("line_pitch_pt", 32))
+    # ด่านศาลและแบบ — ตรวจก่อนสร้างทั้ง PDF และ Word
+    gate_errors, gate_notes = court_gate(S)
+    if gate_errors:
+        print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
+        for e in gate_errors:
+            print("  - " + e)
+        sys.exit(2)
+    for n in gate_notes:
+        print("หมายเหตุด่านศาลและแบบ: " + n)
     flows, seq = assemble(S)
     if out_docx:
         write_docx(S, out_docx, docx_title(S))
@@ -2790,6 +2873,9 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         pg.evaluate("document.fonts.ready")
         bad = pg.evaluate("""() => { const bad = [];
           document.querySelectorAll('.f').forEach(f => { const v = f.querySelector('.v');
+             // ชื่อศาลยาว (เช่น ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง) ลดขนาดอักษรได้ถึง ๑๒ pt ห้ามย่อชื่อศาลเอง
+             if (v && f.dataset.name === 'ศาล') { let z = 16;
+                while (v.offsetWidth > f.clientWidth + 1 && z > 12) { z -= 0.5; v.style.fontSize = z + 'pt'; } }
              if (v && v.offsetWidth > f.clientWidth + 1) bad.push((f.dataset.name || 'ช่อง') + ' = "' + v.textContent + '"'); });
           return bad; }""")
         for a in arabic_left(pg.evaluate("document.body.innerText")):
