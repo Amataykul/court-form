@@ -3177,12 +3177,8 @@ DOCX_RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
 DOCX_DOC_RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>%s
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>'''
-
-DOCX_GARUDA_REL = ('\n<Relationship Id="rIdGaruda" '
-                   'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
-                   'Target="media/garuda.png"/>')
 
 # แบบที่ต้นฉบับไม่มีตราครุฑ (ไฟล์ของศาล ทป.) — แบบอื่นทุกแบบมีครุฑที่หัวหน้าแรก
 NO_GARUDA_FORMS = {"ipitc_affidavit"}
@@ -3210,32 +3206,10 @@ def garuda_problem(data):
     return None
 
 
-def _garuda_p(width_pt=60):
-    """ย่อหน้าตราครุฑกลางหน้า สำหรับไฟล์ Word (ขนาดเท่าในแบบพิมพ์)"""
-    data = garuda_png()
-    w, h = struct.unpack(">II", data[16:24])
-    cx = int(width_pt * 12700)
-    cy = int(cx * h / w)
-    A = "http://schemas.openxmlformats.org/drawingml/2006/main"
-    PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
-    return ('<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'
-            '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
-            f'<wp:extent cx="{cx}" cy="{cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
-            '<wp:docPr id="1" name="Garuda" descr="ตราครุฑ"/>'
-            f'<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="{A}" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
-            f'<a:graphic xmlns:a="{A}"><a:graphicData uri="{PIC}"><pic:pic xmlns:pic="{PIC}">'
-            '<pic:nvPicPr><pic:cNvPr id="0" name="garuda.png"/><pic:cNvPicPr/></pic:nvPicPr>'
-            '<pic:blipFill><a:blip r:embed="rIdGaruda"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-            f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
-            '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
-            '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
-
-
 DOCX_CT = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
-<Default Extension="png" ContentType="image/png"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 </Types>'''
@@ -3288,22 +3262,17 @@ def write_docx(S, path, title):
     sect = (f'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
             f'<w:pgMar w:top="{int(2.5*TW)}" w:right="{int(2*TW)}" w:bottom="{int(2*TW)}" w:left="{int(3*TW)}"'
             f' w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>')
-    garuda = form_has_garuda(S)
-    head = _garuda_p() if garuda else ""
+    # ไฟล์ Word เป็นร่างข้อความธรรมดา ไม่มีตราครุฑหรือกรอบแบบพิมพ์ (ผู้ใช้กำหนด 15 ธ.ค. 2569)
     doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-           ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-           ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-           f'<w:body>{head}{docx_body(S, title)}{sect}</w:body></w:document>').translate(UNPUA)
+           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+           f'<w:body>{docx_body(S, title)}{sect}</w:body></w:document>').translate(UNPUA)
     zi = lambda n: zipfile.ZipInfo(n, date_time=time.localtime()[:6])
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(zi("[Content_Types].xml"), DOCX_CT)
         z.writestr(zi("_rels/.rels"), DOCX_RELS)
         z.writestr(zi("word/document.xml"), doc)
-        z.writestr(zi("word/_rels/document.xml.rels"), DOCX_DOC_RELS % (DOCX_GARUDA_REL if garuda else ""))
+        z.writestr(zi("word/_rels/document.xml.rels"), DOCX_DOC_RELS)
         z.writestr(zi("word/styles.xml"), DOCX_STYLES)
-        if garuda:
-            z.writestr(zi("word/media/garuda.png"), garuda_png())
     return path
 
 # ---------------------------------------------------------------- CSS / JS
@@ -3652,7 +3621,7 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
             open(out_html, "w", encoding="utf-8").write(pg.content())
         pg.pdf(path=out_pdf, prefer_css_page_size=True, print_background=True)
         br.close()
-    # ตรวจผล: แบบที่มีครุฑต้องมีภาพครุฑอยู่ใน PDF จริง (หน้าแรก) และในไฟล์ Word
+    # ตรวจผล: แบบที่มีครุฑต้องมีภาพครุฑอยู่ใน PDF จริง (หน้าแรก)
     if form_has_garuda(S):
         first_page = body_html.split("</section>", 1)[0]
         if 'class="garuda"' not in first_page:
@@ -3665,11 +3634,6 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
             dx = "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", z.read("word/document.xml").decode("utf-8")))
         for a in arabic_left(html.unescape(dx)):
             errors.append(f"พบเลขอารบิกในไฟล์ Word (ต้องเป็นเลขไทยเท่านั้น): …{a}…")
-        if form_has_garuda(S):
-            with zipfile.ZipFile(out_docx) as z:
-                ok = "word/media/garuda.png" in z.namelist() and 'r:embed="rIdGaruda"' in z.read("word/document.xml").decode("utf-8")
-            if not ok:
-                errors.append("ไฟล์ Word ไม่มีตราครุฑ")
     if bad or errors:
         print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
         for b in bad:
