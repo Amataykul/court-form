@@ -529,9 +529,24 @@ def with_default(x):
     return P_(x)
 
 
+SIDE_MAX = 56       # จำนวนอักษรที่กินที่ (ไม่นับสระบนล่างและวรรณยุกต์) ที่ช่องคู่ความหัวแบบรับได้โดยประมาณ
+
+
+def _vis(s):
+    return len(re.sub(r"[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]", "", s))
+
+
 def side_name(lst):
+    """ชื่อฝ่ายในช่องคู่ความหัวแบบ (ผู้ใช้กำหนด 15 ธ.ค. 2569): คนเดียว = ชื่อ · สองคน = พิมพ์ชื่อทั้งสองพร้อมลำดับ
+    (ถ้าเนื้อที่ไม่พอจริง ๆ จึงใช้ กับพวก) · เกินสองคน = ชื่อคนแรก กับพวกรวม … คน"""
     n = lst[0]["name"]
-    return n if len(lst) == 1 else f"{n} กับพวกรวม {th(len(lst))} คน"
+    if len(lst) == 1:
+        return n
+    if len(lst) == 2:
+        both = f'{n} ที่ ๑ {lst[1]["name"]} ที่ ๒'
+        if _vis(both) <= SIDE_MAX:
+            return both
+    return f"{n} กับพวกรวม {th(len(lst))} คน"
 
 
 def address_html(p):
@@ -3540,7 +3555,7 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         bad = pg.evaluate("""() => { const bad = [];
           document.querySelectorAll('.f').forEach(f => { const v = f.querySelector('.v');
              // ชื่อศาลยาว (เช่น ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง) ลดขนาดอักษรได้ถึง ๑๒ pt ห้ามย่อชื่อศาลเอง
-             if (v && f.dataset.name === 'ศาล') { let z = 16;
+             if (v && (f.dataset.name === 'ศาล' || /^(ชื่อฝ่าย|ฝ่ายโจทก์|ฝ่ายจำเลย)/.test(f.dataset.name))) { let z = 16;
                 while (v.offsetWidth > f.clientWidth + 1 && z > 12) { z -= 0.5; v.style.fontSize = z + 'pt'; } }
              if (v && v.offsetWidth > f.clientWidth + 1) bad.push((f.dataset.name || 'ช่อง') + ' = "' + v.textContent + '"'); });
           return bad; }""")
