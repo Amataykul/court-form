@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""กรอกข้อความคดีลงบนแบบพิมพ์ต้นฉบับของศาล (ไม่วาดแบบขึ้นใหม่)
+
+หลัก: แบบของศาลใดต้องใช้ไฟล์ของศาลนั้น — สคริปต์นี้เปิดไฟล์ PDF ที่ศาลเผยแพร่ (ตรวจ sha256 กับทะเบียน)
+แล้วพิมพ์ข้อความทับเฉพาะในช่องกรอกตามแผนที่ช่องของแบบนั้น หน้าแบบเดิมไม่ถูกแตะ
+
+ใช้:
+  python3 court_original.py --list                       รายการแบบในทะเบียน แยกตามศาล
+  python3 court_original.py --fields <รหัสแบบ>            ชื่อช่องของแบบ
+  python3 court_original.py <spec.json> <out.pdf>         กรอกและตรวจ (ได้ <out>.png ไว้เปิดดูด้วย)
+
+spec: {"form": "<รหัสแบบ>", "court": "<ชื่อศาล>", "fields": {"<ชื่อช่อง>": "<ข้อความ>", ...}}
+
+ด่านตรวจหลังกรอก (ไม่ผ่านข้อใด ไม่เขียนไฟล์ผล):
+  ๑ ไฟล์ต้นฉบับตรง sha256 ในทะเบียน      ๒ ชื่อศาลใน spec ตรงกับศาลเจ้าของแบบ
+  ๓ ทุกช่องใน spec มีในแผนที่ช่อง          ๔ ข้อความไม่ล้นช่อง (ย่อได้ถึง ๑๑ pt)
+  ๕ ข้อความทุกช่องอ่านกลับได้จากชั้นที่พิมพ์ทับ   ๖ ภาพนอกช่องกรอกเหมือนต้นฉบับทุกจุด
+  ๗ ข้อความที่กรอกไม่ทับตัวพิมพ์เดิมของแบบ
+ต้องมี: playwright (chromium) · pypdf · poppler (pdftoppm pdftotext) · Pillow
+"""
+import sys, os, json, hashlib, subprocess, tempfile, argparse, unicodedata, html as _html
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import court_form as cf  # ฟอนต์ เลขไทย และชื่อศาล ใช้ชุดเดียวกับ court_form.py
+
+FORMS = os.path.join(HERE, "forms")
+RAW = "https://raw.githubusercontent.com/Amataykul/court-form/main/"
+CACHE = os.path.join(os.path.expanduser("~"), ".cache", "court-form")
+MIN_PT = 11          # ต่ำกว่านี้อ่านยาก — ล้นแล้วให้ผู้ใช้ย่อข้อความหรือทำเอกสารแนบ
+BASE_UP = 2.0        # ฐานตัวอักษรอยู่เหนือเส้นไข่ปลา (pt)
+PAD_ABOVE, PAD_BELOW, PAD_X = 19.0, 7.0, 4.0   # กรอบที่ยอมให้ภาพต่างจากต้นฉบับรอบช่องที่กรอก (pt)
+
+
+def registry():
+    p = os.path.join(FORMS, "registry.json")
+    if not os.path.exists(p):            # รันจากสคริปต์ที่ดึงมาเดี่ยว ๆ — ดึงทะเบียนจากคลัง
+        import urllib.request
+        p = os.path.join(CACHE, "forms", "registry.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        urllib.request.urlretrieve(RAW + "forms/registry.json", p)
+    return json.load(open(p, encoding="utf-8"))
+
+
+def entry(form_id):
+    for e in registry()["forms"]:
+        if e["id"] == form_id:
+            return e
+    return None
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def original_path(e):
+    """ไฟล์ต้นฉบับ: ข้างสคริปต์ → แคช → ดึงจากคลัง แล้วตรวจ sha256 ทุกครั้ง"""
+    rel = e["original"]["file"]
+    cands = [os.path.join(HERE, rel), os.path.join(CACHE, rel)]
+    p = next((c for c in cands if os.path.exists(c)), None)
+    if p is None:
+        import urllib.request, urllib.parse
+        p = cands[1]
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        urllib.request.urlretrieve(RAW + urllib.parse.quote(rel), p)
+    got = sha256(p)
+    if got != e["original"]["sha256"]:
+        raise SystemExit(f"ไฟล์ต้นฉบับ {rel} ไม่ตรงกับทะเบียน (sha256 {got[:12]}… ≠ {e['original']['sha256'][:12]}…) — ห้ามใช้ ให้ดึงใหม่จากเว็บไซต์ศาล")
+    return p
+
+
+def load_map(e):
+    p = os.path.join(FORMS, e["map"])
+    if not os.path.exists(p):
+        import urllib.request
+        p2 = os.path.join(CACHE, "forms", e["map"])
+        os.makedirs(os.path.dirname(p2), exist_ok=True)
+        urllib.request.urlretrieve(RAW + "forms/" + e["map"], p2)
+        p = p2
+    return json.load(open(p, encoding="utf-8"))
+
+
+def norm(s):
+    s = unicodedata.normalize("NFC", s).replace("ํา", "ำ")
+    return "".join(ch for ch in s if not ch.isspace())
+
+
+FILL_JS = r"""
+(args) => {
+  const [MIN, STEP] = args, out = {};
+  const seg = new Intl.Segmenter('th', {granularity: 'word'});
+  const meas = document.createElement('span');
+  meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0';
+  document.body.appendChild(meas);
+  const width = (t, pt) => { meas.style.fontSize = pt + 'pt'; meas.textContent = t; return meas.getBoundingClientRect().width; };
+  for (const g of document.querySelectorAll('[data-field]')) {
+    const name = g.dataset.field, text = g.dataset.text, lines = [...g.querySelectorAll('.ln')];
+    let pt = parseFloat(g.dataset.pt), ok = false, parts = [];
+    for (; pt >= MIN - 1e-6; pt -= STEP) {
+      parts = [];
+      if (lines.length === 1) {
+        if (width(text, pt) <= lines[0].getBoundingClientRect().width) { parts = [text]; ok = true; break; }
+        continue;
+      }
+      const words = [...seg.segment(text)].map(s => s.segment);
+      let i = 0;
+      for (const ln of lines) {
+        const w = ln.getBoundingClientRect().width;
+        let cur = '';
+        while (i < words.length && width((cur + words[i]).trimEnd(), pt) <= w) { cur += words[i]; i++; }
+        parts.push(cur.trim());
+      }
+      if (i >= words.length) { ok = true; break; }
+    }
+    if (!ok) { out[name] = {ok: false}; continue; }
+    lines.forEach((ln, k) => { const t = ln.querySelector('.tx'); t.style.fontSize = pt + 'pt'; t.textContent = parts[k] || ''; });
+    out[name] = {ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length};
+  }
+  meas.remove();
+  return out;
+}
+"""
+
+
+def build_html(M, values, css_font):
+    W, H = M["page_size"]
+    base_pt = float(M.get("font_pt", 16))
+    pages = {}
+    used = {}   # ชื่อช่อง → [(หน้า, x0, x1, y)] ที่ยอมให้ภาพต่าง
+    for name, val in values.items():
+        f = M["fields"][name]
+        p = f.get("p", 1)
+        pt = float(f.get("pt", base_pt))
+        esc = _html.escape(val, quote=True)
+        if f.get("kind") == "boxes":
+            chars = [c for c in val if not c.isspace() and c != "-"]
+            if len(chars) != len(f["boxes"]):
+                raise SystemExit(f"ช่อง {name} ({f.get('label','')}) ต้องมี {len(f['boxes'])} ตัว ได้ {len(chars)} ตัว")
+            cells = ""
+            for c, (x, y, w, h) in zip(chars, f["boxes"]):
+                cells += (f'<div class="bx" style="left:{x}pt;top:{y}pt;width:{w}pt;height:{h}pt;'
+                          f'font-size:{min(pt, h * 0.95)}pt;line-height:{h}pt">{_html.escape(c)}</div>')
+                used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 1, h + 2))
+            pages.setdefault(p, []).append(cells)
+            continue
+        if f.get("kind") == "check":
+            x, y, w, h = f["box"]
+            if val.strip() not in ("", "0", "false", "ไม่"):
+                pages.setdefault(p, []).append(
+                    f'<svg class="bx" style="left:{x - 1}pt;top:{y - 4}pt;width:{w + 4}pt;height:{h + 4}pt" viewBox="0 0 12 12">'
+                    f'<path d="M2 6.5 L5 10 L11 1" fill="none" stroke="#000" stroke-width="1.4"/></svg>')
+                used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 3, h + 6))
+            continue
+        lns = ""
+        for (x0, x1, y) in f["segs"]:
+            al = f.get("align", "left")
+            pad = 0 if al == "center" else 3
+            lns += (f'<div class="ln" style="left:{x0 + pad}pt;width:{x1 - x0 - 2 * pad}pt;'
+                    f'top:{y - BASE_UP - 40}pt;text-align:{al}"><i class="st"></i><span class="tx"></span></div>')
+            used.setdefault(name, []).append((p, x0, x1, y, None))
+        pages.setdefault(p, []).append(f'<div data-field="{_html.escape(name)}" data-text="{esc}" data-pt="{pt}">{lns}</div>')
+    body = ""
+    for p in range(1, M["pages"] + 1):
+        body += f'<section class="pg">{"".join(pages.get(p, []))}</section>'
+    css = (css_font + f"@page{{size:{W}pt {H}pt;margin:0}}*{{margin:0;padding:0;box-sizing:border-box}}"
+           f"body{{font-family:{cf.FONT_FAMILY};color:#000}}"
+           f".pg{{position:relative;width:{W}pt;height:{H}pt;overflow:hidden;page-break-after:always}}"
+           # เสาสูง 40pt (inline-block ว่าง ฐานอยู่ที่ขอบล่าง) ตรึงฐานตัวอักษรไว้ที่ y ของเส้นไข่ปลา ไม่ขึ้นกับขนาดอักษร
+           ".ln{position:absolute;height:40pt;white-space:pre;overflow:visible;line-height:1}"
+           ".st{display:inline-block;width:0;height:40pt}"
+           ".bx{position:absolute;text-align:center;white-space:pre}")
+    return f'<!doctype html><html lang="th"><head><meta charset="utf-8"><style>{css}</style></head><body>{body}</body></html>', used
+
+
+def font_css():
+    fdir = cf.font_dir()
+    fset = next((fs for fs in cf.FONT_SETS if os.path.exists(os.path.join(fdir, fs[0][0]))), None)
+    if fset is None:
+        raise SystemExit(f"ไม่พบไฟล์ฟอนต์ TH Sarabun ใน {fdir}")
+    return "".join(
+        f"@font-face{{font-family:'CourtThai';src:url('{cf.data_uri(os.path.join(fdir, fn), 'font/ttf')}');"
+        f"font-weight:{w};font-style:{st}}}" for fn, w, st in fset if os.path.exists(os.path.join(fdir, fn)))
+
+
+def raster(pdf, dpi, d, tag):
+    subprocess.run(["pdftoppm", "-r", str(dpi), "-gray", "-png", pdf, os.path.join(d, tag)], check=True)
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.startswith(tag + "-") and f.endswith(".png")]
+
+
+def fill(spec_path, out_pdf):
+    from PIL import Image, ImageChops
+    S = json.load(open(spec_path, encoding="utf-8"))
+    errors = []
+    e = entry(S.get("form", ""))
+    if e is None:
+        raise SystemExit(f'ไม่พบแบบ "{S.get("form")}" ในทะเบียน — ดูรายการด้วย --list')
+    if e["status"] != "fill":
+        raise SystemExit(f'แบบ {e["id"]} สถานะ "{e["status"]}": {e.get("note", "")} — ต้นฉบับ: {e["original"].get("url", "")}')
+    court = (S.get("court") or "").strip()
+    if court and not court.startswith("ศาล"):
+        court = "ศาล" + court            # court_form.py รับชื่อศาลแบบไม่มีคำว่า ศาล — รับได้ทั้งสองแบบ
+    if court != e["court"]:
+        raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{e["court"]} แต่ spec ระบุศาล "{court}" — แบบของศาลใดใช้กับศาลนั้นเท่านั้น')
+    M = load_map(e)
+    src = original_path(e)
+    raw = S.get("fields", {})
+    values = {}
+    for k, v in raw.items():
+        if k not in M["fields"]:
+            errors.append(f'ไม่มีช่อง "{k}" ในแบบ {e["id"]} (ดูชื่อช่องด้วย --fields {e["id"]})')
+            continue
+        if v is None or str(v).strip() == "":
+            continue
+        v = str(v)
+        values[k] = v if M["fields"][k].get("raw") else cf.th_text(v)
+    if errors:
+        raise SystemExit("คำเตือน — ต้องแก้ก่อน:\n  - " + "\n  - ".join(errors))
+    html, used = build_html(M, values, font_css())
+
+    from playwright.sync_api import sync_playwright
+    from pypdf import PdfReader, PdfWriter
+    with tempfile.TemporaryDirectory() as d:
+        ov = os.path.join(d, "overlay.pdf")
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            pg = br.new_page()
+            pg.set_content(html)
+            pg.evaluate("document.fonts.ready")
+            res = pg.evaluate(FILL_JS, [MIN_PT, 0.5])
+            pg.pdf(path=ov, prefer_css_page_size=True, print_background=False)
+            br.close()
+        notes = []
+        for k, r in res.items():
+            lab = M["fields"][k].get("label", "")
+            if not r["ok"]:
+                errors.append(f'ช่อง "{k}" ({lab}) ข้อความยาวเกินช่องแม้ย่อถึง {MIN_PT} pt — ย่อข้อความ หรือทำเป็นเอกสารแนบท้ายแล้วอ้างในช่อง')
+            elif r["pt"] < float(M["fields"][k].get("pt", M.get("font_pt", 16))):
+                notes.append(f'ช่อง "{k}" ย่อเป็น {r["pt"]} pt ให้พอดีช่อง')
+        # ๕ อ่านกลับจากชั้นที่พิมพ์ทับ
+        txt = norm(subprocess.run(["pdftotext", "-layout", ov, "-"], capture_output=True, text=True).stdout)
+        for k, v in values.items():
+            f = M["fields"][k]
+            if f.get("kind") == "check":
+                continue
+            want = norm(v.replace("-", "")) if f.get("kind") == "boxes" else norm(v)
+            if f.get("kind") == "boxes":
+                if not all(ch in txt for ch in want):
+                    errors.append(f'ช่อง "{k}" อ่านกลับไม่ครบ')
+            elif want not in txt and not all(norm(w) in txt for w in v.split()):
+                errors.append(f'ช่อง "{k}" ({f.get("label","")}) อ่านกลับจากไฟล์ไม่ตรงกับที่สั่งกรอก')
+        # รวมชั้นข้อความกับหน้าต้นฉบับ
+        ro, rv = PdfReader(src), PdfReader(ov)
+        if len(ro.pages) != M["pages"]:
+            errors.append(f"ต้นฉบับมี {len(ro.pages)} หน้า แผนที่ช่องระบุ {M['pages']} หน้า")
+        w = PdfWriter()
+        for i, page in enumerate(ro.pages):
+            if i < len(rv.pages):
+                page.merge_page(rv.pages[i])
+            w.add_page(page)
+        merged = os.path.join(d, "merged.pdf")
+        with open(merged, "wb") as fh:
+            w.write(fh)
+        # ๖ ภาพนอกช่องกรอกต้องเหมือนต้นฉบับ
+        DPI = 100
+        k = DPI / 72
+        a = raster(src, DPI, d, "cmp_a")
+        b = raster(merged, DPI, d, "cmp_b")
+        for i, (pa, pb) in enumerate(zip(a, b), start=1):
+            ia, ib = Image.open(pa).convert("L"), Image.open(pb).convert("L")
+            if ia.size != ib.size:
+                errors.append(f"หน้า {i}: ขนาดหน้าหลังกรอกไม่เท่าต้นฉบับ")
+                continue
+            diff = ImageChops.difference(ia, ib).point(lambda v: 255 if v > 48 else 0)
+            # ๗ ข้อความที่กรอกต้องไม่ทับตัวพิมพ์เดิมของแบบ: ในแถบเหนือเส้นไข่ปลา ตรงคอลัมน์ที่มีหมึกใหม่ ต้นฉบับต้องว่าง
+            dark = ia.point(lambda v: 255 if v < 110 else 0)
+            for name, rects in used.items():
+                if M["fields"][name].get("kind") or M["fields"][name].get("over_text"):
+                    continue
+                for (p, x0, x1, y, hh) in rects:
+                    if p != i:
+                        continue
+                    band = (int(x0 * k), int((y - 14) * k), int(x1 * k) + 1, int((y - 4.5) * k))
+                    ink = diff.crop(band)
+                    bb = ink.getbbox()
+                    if not bb:
+                        continue
+                    cols = (band[0] + bb[0], band[1], band[0] + bb[2], band[3])
+                    n = dark.crop(cols).histogram()[255]
+                    if n > 8:
+                        errors.append(f'ช่อง "{name}" ({M["fields"][name].get("label", "")}) ทับตัวพิมพ์เดิมของแบบ (หน้า {i} x {cols[0]/k:.0f}–{cols[2]/k:.0f} pt) — แผนที่ช่องผิดหรือข้อความยาวเกิน')
+            for name, rects in used.items():
+                for (p, x0, x1, y, hh) in rects:
+                    if p != i:
+                        continue
+                    up = (hh if hh else PAD_ABOVE)
+                    box = (int((x0 - PAD_X) * k), int((y - up) * k), int((x1 + PAD_X) * k) + 1, int((y + PAD_BELOW) * k) + 1)
+                    diff.paste(0, box)
+            bb = diff.getbbox()
+            if bb:
+                errors.append(f"หน้า {i}: มีจุดที่ต่างจากต้นฉบับนอกช่องกรอก บริเวณ x {bb[0]/k:.0f}–{bb[2]/k:.0f} pt, y {bb[1]/k:.0f}–{bb[3]/k:.0f} pt (ข้อความล้นออกนอกช่อง)")
+        if errors:
+            print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
+            for x in errors:
+                print("  - " + x)
+            return 2
+        os.replace(merged, out_pdf) if os.path.dirname(os.path.abspath(out_pdf)) == d else __import__("shutil").copyfile(merged, out_pdf)
+        base = os.path.splitext(out_pdf)[0]
+        subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
+    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use")]
+    print(f'แบบ: {e["title"]} · {e["court"]}')
+    print(f'ต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {e["original"]["fetched"]} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
+    print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
+    for n in notes:
+        print("หมายเหตุ: " + n)
+    if blank:
+        print("ช่องที่ยังว่าง: " + " · ".join(blank))
+    print(f"เขียน {out_pdf} และภาพ {base}-*.png — เปิดภาพตรวจด้วยตาก่อนส่ง")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="กรอกข้อความลงบนแบบพิมพ์ต้นฉบับของศาล")
+    ap.add_argument("spec", nargs="?")
+    ap.add_argument("out", nargs="?")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--fields")
+    a = ap.parse_args()
+    if a.list:
+        R = registry()
+        by = {}
+        for e in R["forms"]:
+            by.setdefault(e["court"], []).append(e)
+        for c, es in by.items():
+            print(c)
+            for e in es:
+                st = {"fill": "กรอกลงต้นฉบับได้", "original_only": "ส่งต้นฉบับให้กรอกเอง", "court_form": "ใช้ court_form.py"}.get(e["status"], e["status"])
+                print(f'  {e["id"]:34s} {e["title"]}  [{st}]')
+        return 0
+    if a.fields:
+        e = entry(a.fields)
+        if e is None or e["status"] != "fill":
+            raise SystemExit("ไม่พบแบบนี้ในกลุ่มที่กรอกลงต้นฉบับได้")
+        M = load_map(e)
+        print(f'{e["title"]} · {e["court"]} · {M["pages"]} หน้า')
+        for k, f in M["fields"].items():
+            kind = {"boxes": f'ช่องตัวเลข {len(f.get("boxes", []))} ช่อง', "check": "ช่องกา (ใส่ ✓ เมื่อค่าไม่ว่าง)"}.get(f.get("kind"), f'{len(f["segs"])} บรรทัด')
+            print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else ""))
+        return 0
+    if not (a.spec and a.out):
+        ap.error("ต้องระบุ spec และไฟล์ผล")
+    return fill(a.spec, a.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

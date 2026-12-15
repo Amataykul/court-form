@@ -1,0 +1,204 @@
+{
+ "note": "ทะเบียนแบบพิมพ์ที่ศาลจัดทำเอง — แหล่งเดียวที่ใช้ชี้ว่าศาลใด เอกสารใด ใช้ไฟล์ใด · status: fill = กรอกลงไฟล์ต้นฉบับด้วย court_original.py · court_form = ทำด้วย court_form.py · original_only = ส่งไฟล์ต้นฉบับของศาลให้ผู้ใช้กรอกเอง ห้ามทำแบบอื่นแทน",
+ "source_page": "https://ipitc.coj.go.th/th/content/category/index/id/2704",
+ "forms": [
+  {
+   "id": "ipitc_receive_deposit",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอรับเงินที่วางไว้ต่อศาล",
+   "status": "fill",
+   "map": "ipitc_receive_deposit.json",
+   "original": {
+    "file": "originals/ipitc/03_receive_deposit.pdf",
+    "sha256": "5aece1c5ccdb9e57ecfd6a8f6c10fa73506a12a233fbb520a63f89c13c67b78b",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431733",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_bail_same_security",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอปล่อยชั่วคราวโดยใช้หลักประกันเดิมและสัญญาประกันเดิม",
+   "status": "fill",
+   "map": "ipitc_bail_same_security.json",
+   "original": {
+    "file": "originals/ipitc/05_bail_same_security.pdf",
+    "sha256": "1593efe6aaaa7bb3e92b7fbbd7e8756d07e4edad2929a80d36a5dbcb7c294352",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431731",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_withdraw_security",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอถอนหลักประกัน",
+   "status": "fill",
+   "map": "ipitc_withdraw_security.json",
+   "original": {
+    "file": "originals/ipitc/06_withdraw_security.pdf",
+    "sha256": "d329ffafb3e614e9c9617840d19e4e6b40bcda7be08dd12b7d168128c620328d",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431730",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_return_passport",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอคืนหนังสือเดินทาง",
+   "status": "fill",
+   "map": "ipitc_return_passport.json",
+   "original": {
+    "file": "originals/ipitc/07_return_passport.pdf",
+    "sha256": "b435905a965eb23a37224b5cd441d78dddd145d6b222d87bd7f58f1cfb9e2850",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431728",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_calc_judgment_debt",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอให้เจ้าหน้าที่ศาลคำนวณเงินที่จะต้องวางชำระหนี้ตามคำพิพากษา",
+   "status": "fill",
+   "map": "ipitc_calc_judgment_debt.json",
+   "original": {
+    "file": "originals/ipitc/09_calc_judgment_debt.pdf",
+    "sha256": "564b1568271283de8cec757ea2c52ebe4944768681d447606001e4a97b29ccba",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431735",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_deposit_judgment_debt",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอวางเงินชำระหนี้ตามคำพิพากษา",
+   "status": "fill",
+   "map": "ipitc_deposit_judgment_debt.json",
+   "original": {
+    "file": "originals/ipitc/10_deposit_judgment_debt.pdf",
+    "sha256": "642aa081f71bf4a1046e497cacaa33489c6fcd9342d17d497f8f00e19d2c171a",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431734",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_e_hearing_notice",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "แบบแจ้งขอพิจารณาคดีโดยวิธีการทางอิเล็กทรอนิกส์",
+   "status": "fill",
+   "map": "ipitc_e_hearing_notice.json",
+   "original": {
+    "file": "originals/ipitc/12_e_hearing_notice.pdf",
+    "sha256": "fbe1d5a2cb2429cb2cdb8cbf99ebcd5391602738dcf746ab953738b319e47438",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/382583",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_poa_mediation",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "หนังสือมอบอำนาจ เรื่อง ไกล่เกลี่ยข้อพิพาทและทำสัญญาประนีประนอมยอมความ",
+   "status": "fill",
+   "map": "ipitc_poa_mediation.json",
+   "original": {
+    "file": "originals/ipitc/14_poa_mediation.pdf",
+    "sha256": "db1cb50376f8e25c49bd343ef148e174a50b9288690a9e77b642ed90d3fd97a6",
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/294017",
+    "fetched": "2026-12-13"
+   }
+  },
+  {
+   "id": "ipitc_affidavit",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล",
+   "status": "court_form",
+   "note": "เนื้อความยาวหลายหน้า ทำด้วย court_form.py แบบ ipitc_affidavit ซึ่งจัดตามไฟล์ Word ของศาล",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/361283",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/13_affidavit.docx",
+    "sha256": "d60a07b0a83bca8b42b52a259e7ff32bba52328efcc061b0502b6726ad628ad4",
+    "also": [
+     "originals/ipitc/13_affidavit.pdf"
+    ]
+   }
+  },
+  {
+   "id": "ipitc_request_copy",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้อง/คำแถลง/คำขอ คัดถ่ายเอกสาร (ฉบับ ๒๕๖๙)",
+   "status": "original_only",
+   "note": "ยังไม่ได้ทำแผนที่ช่อง (ช่องกาในวงเล็บหลายรายการ) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/557686",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/01_request_copy_2569.pdf",
+    "sha256": "5f46ad27916d8ddcbdc8c51b4f24f77a43cae658962896cf219483ed4d5feffb"
+   }
+  },
+  {
+   "id": "ipitc_judgment_by_consent",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "คำร้องขอให้พิพากษาตามยอม",
+   "status": "original_only",
+   "note": "ต้นฉบับของศาลเป็นไฟล์ Word (.doc) ไม่มี PDF — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/443182",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/02_judgment_by_consent.doc",
+    "sha256": "c681b322e9d99e445e1c771d95a86a7c80a288e8d7ba415d1d84d6df3d56dfe4"
+   }
+  },
+  {
+   "id": "ipitc_borrow_passport_visa",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอยืมหนังสือเดินทางเพื่อต่อวีซ่าและขอหนังสือรับรองสถานะคดี",
+   "status": "original_only",
+   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์คำว่า ค้าขาย ค้างไว้ในช่องอาชีพ กรอกทับแล้วจะผิด — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431732",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/04_borrow_passport_visa.pdf",
+    "sha256": "23396541c0e54d2271e6eb222ae8561728aab21bb7aa2947c19d9e460ed76764"
+   }
+  },
+  {
+   "id": "ipitc_copy_final_cert",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "(๗) คำร้องขอคัดถ่ายเอกสาร ขอหนังสือรับรองคดีถึงที่สุด",
+   "status": "original_only",
+   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์ พุทธศักราช ๒๕๖๖ · เชื้อชาติ สัญชาติ ไทย · ความอาญา · จำเลย ค้างไว้ กรอกทับแล้วจะผิด — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431725",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/08_copy_final_cert.pdf",
+    "sha256": "72384bdbf32ebc46eec24c6ed8fe590973e64f61af94af937afa0a3413a1a5d5"
+   }
+  },
+  {
+   "id": "ipitc_summons_civil_en",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "หมายเรียกคดีแพ่ง (ภาษาอังกฤษ)",
+   "status": "original_only",
+   "note": "ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/425531",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/11_summons_civil_en.pdf",
+    "sha256": "7e58316e6f74ae2dc20a819c4813261ebdf54132e443a226abb761fbb688a6ea"
+   }
+  },
+  {
+   "id": "ipitc_premediation_request",
+   "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+   "title": "คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง",
+   "status": "original_only",
+   "note": "ยังไม่ได้ทำแผนที่ช่อง (สองหน้า ช่องกาจำนวนมาก) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/294014",
+    "fetched": "2026-12-13",
+    "file": "originals/ipitc/15_premediation_request.pdf",
+    "sha256": "0803059e95507e2f6b4de7df843ab70cfa52e3dbcbf5ab2ae0b985452f2928eb"
+   }
+  }
+ ]
+}

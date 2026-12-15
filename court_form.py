@@ -205,6 +205,20 @@ COURT_CLASSES = [
     ("juvenile", ("เยาวชนและครอบครัว",), "แบบทั่วไปของสำนักงานศาลยุติธรรม", False),
 ]
 REQUEST_KINDS = ("คำร้อง", "คำแถลง", "คำขอ")
+# เรื่องที่ศาลทรัพย์สินทางปัญญาฯ กลาง มีแบบของศาลเอง (ตรงกับ forms/registry.json) — ห้ามทำด้วย (๗) ทั่วไป
+IPITC_OWN = [
+    ("รับเงินที่วางไว้ต่อศาล", "ipitc_receive_deposit", "(๗) คำร้องขอรับเงินที่วางไว้ต่อศาล"),
+    ("หลักประกันเดิม", "ipitc_bail_same_security", "(๗) คำร้องขอปล่อยชั่วคราวโดยใช้หลักประกันเดิมและสัญญาประกันเดิม"),
+    ("ถอนหลักประกัน", "ipitc_withdraw_security", "(๗) คำร้องขอถอนหลักประกัน"),
+    ("คืนหนังสือเดินทาง", "ipitc_return_passport", "(๗) คำร้องขอคืนหนังสือเดินทาง"),
+    ("คำนวณเงิน", "ipitc_calc_judgment_debt", "(๗) คำร้องขอให้เจ้าหน้าที่ศาลคำนวณเงินที่จะต้องวางชำระหนี้ตามคำพิพากษา"),
+    ("วางเงินชำระหนี้ตามคำพิพากษา", "ipitc_deposit_judgment_debt", "(๗) คำร้องขอวางเงินชำระหนี้ตามคำพิพากษา"),
+    ("วิธีการทางอิเล็กทรอนิกส์", "ipitc_e_hearing_notice", "แบบแจ้งขอพิจารณาคดีโดยวิธีการทางอิเล็กทรอนิกส์"),
+    ("ยืมหนังสือเดินทาง", "ipitc_borrow_passport_visa", "(๗) คำร้องขอยืมหนังสือเดินทางเพื่อต่อวีซ่าและขอหนังสือรับรองสถานะคดี"),
+    ("รับรองคดีถึงที่สุด", "ipitc_copy_final_cert", "(๗) คำร้องขอคัดถ่ายเอกสาร ขอหนังสือรับรองคดีถึงที่สุด"),
+    ("คัดถ่ายเอกสาร", "ipitc_request_copy", "(๗) คำร้อง/คำแถลง/คำขอ คัดถ่ายเอกสาร (ฉบับ ๒๕๖๙)"),
+    ("พิพากษาตามยอม", "ipitc_judgment_by_consent", "คำร้องขอให้พิพากษาตามยอม"),
+]
 
 
 def court_class(S):
@@ -255,33 +269,31 @@ def court_gate(S):
     if str(form).startswith("labor_") and (not cc or cc[0] != "labor"):
         errs.append(f'{form} เป็นแบบ รง. ของศาลแรงงาน แต่ court = "{S.get("court", "")}" ไม่ใช่ศาลแรงงาน — ใส่ชื่อศาลแรงงานที่ยื่น '
                     '(เช่น "แรงงานกลาง" "แรงงานภาค ๓") ถ้ายังไม่รู้ให้ถามผู้ใช้')
+    # แบบของศาลใดใช้กับศาลนั้นเท่านั้น — ไม่มีช่องให้ยืนยันใช้แบบทั่วไปแทน (ผู้ใช้กำหนด 15 ธ.ค. 2569)
+    if S.get("general_form_confirmed"):
+        errs.append('คีย์ "general_form_confirmed" ยกเลิกแล้ว (15 ธ.ค. 2569) — ศาลที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น '
+                    'ระบบยังไม่มีแบบใด ให้แจ้งผู้ใช้และส่งไฟล์ต้นฉบับของศาล ห้ามทำแบบทั่วไปแทน')
+    if cc and cc[0] == "ipitc" and form == "request":
+        subj = "".join(str(x) for x in (S.get("subject") if isinstance(S.get("subject"), list) else [S.get("subject", "")]))
+        for key, fid, ttl in IPITC_OWN:
+            if key in subj:
+                errs.append(f'เรื่อง "{subj}" ศาลทรัพย์สินทางปัญญาฯ มีแบบของศาลเอง: {ttl} — ห้ามทำด้วยแบบ (๗) ทั่วไป · '
+                            f'ใช้ court_original.py แบบ {fid} (กรอกลงไฟล์ต้นฉบับของศาล) หรือถ้าทะเบียนระบุว่ายังกรอกไม่ได้ ให้ส่งไฟล์ต้นฉบับของศาลให้ผู้ใช้')
+                break
     if cc and isinstance(cc[2], dict):
         own = cc[2]
-        ok = str(S.get("general_form_confirmed", "")).strip()
-        if form in own and ok:
-            notes.append(f"ใช้แบบทั่วไป ({FORMS.get(form, form)}) กับ{court_why(S, cc[0])} ตามที่ผู้ใช้ยืนยัน: {ok} — "
-                         "ต้องบอกผู้ใช้ในคำตอบว่าไฟล์นี้ไม่ใช่" + cc[1].split(" (")[0])
-        elif form in own and own[form]:
+        if form in own and own[form]:
             errs.append(f'คดีนี้ ({court_why(S, cc[0])}) ต้องใช้ {own[form]} — {FORMS[own[form]]} ไม่ใช่ {form} ({FORMS.get(form, form)}) · '
-                        f'เปลี่ยน "form" เป็น "{own[form]}" (ดูคีย์ที่ต่างกันในคู่มือ) หรือถ้าผู้ใช้ยืนยันให้ใช้แบบทั่วไป '
-                        'ใส่ "general_form_confirmed": "<ถ้อยคำที่ผู้ใช้ยืนยัน>" ห้ามใส่เอง')
+                        f'เปลี่ยน "form" เป็น "{own[form]}" (ดูคีย์ที่ต่างกันในคู่มือ)')
         elif form in own:
-            errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแม่แบบสำหรับ {form} — '
-                        'แจ้งผู้ใช้ แล้วถามว่าจะ (ก) กรอกแบบของศาลเอง หรือ (ข) ยืนยันให้ใช้แบบทั่วไป — ถ้าผู้ใช้เลือก (ข) ใส่ '
-                        '"general_form_confirmed": "<ถ้อยคำที่ผู้ใช้ยืนยัน>" ใน spec ห้ามใส่เอง')
+            errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแบบสำหรับ {form} — ไม่สร้างไฟล์ · '
+                        'แจ้งผู้ใช้ว่ายังไม่มีแบบของศาลนี้ บอกชื่อแบบที่ถูก และส่งไฟล์ต้นฉบับของศาลให้กรอก ห้ามทำแบบทั่วไปแทน')
         elif not str(form).startswith(("consumer_", "labor_")):
             notes.append(f"{court_why(S, cc[0])}: ใช้แบบทั่วไป {form} ได้ตามรายการแบบพิมพ์ที่ศาลเผยแพร่ "
                          "(แบบเฉพาะของคดีประเภทนี้มีเพียง" + cc[1].split(" (")[0] + " ตามทะเบียนในคู่มือ) — ถ้าศาลที่ยื่นกำหนดแบบของตนเอง ให้ถือแบบของศาลนั้น")
     elif cc and cc[2]:
-        ok = str(S.get("general_form_confirmed", "")).strip()
-        if ok:
-            notes.append(f"ใช้แบบทั่วไป ({FORMS.get(form, form)}) กับศาล/คดีประเภทที่มีแบบของตัวเอง ตามที่ผู้ใช้ยืนยัน: {ok} — "
-                         "ต้องบอกผู้ใช้ในคำตอบว่าไฟล์นี้ไม่ใช่" + cc[1].split(" (")[0])
-        else:
-            errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแม่แบบ — '
-                        f'ห้ามใช้ {form} ({FORMS.get(form, form)}) แทนโดยไม่ถาม · แจ้งผู้ใช้ว่ายังไม่มีแบบของศาลนี้ แล้วถามว่าจะ '
-                        '(ก) กรอกแบบของศาลเอง หรือ (ข) ยืนยันให้ใช้แบบทั่วไป — ถ้าผู้ใช้เลือก (ข) ใส่ "general_form_confirmed": '
-                        '"<ถ้อยคำที่ผู้ใช้ยืนยัน>" ใน spec ห้ามใส่เอง')
+        errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแบบของศาลนี้ — ไม่สร้างไฟล์ · '
+                    f'ห้ามใช้ {form} ({FORMS.get(form, form)}) แทน · แจ้งผู้ใช้ว่ายังไม่มี บอกชื่อแบบที่ถูก และส่งไฟล์ต้นฉบับของศาลให้กรอก')
     return errs, notes
 
 
@@ -3292,6 +3304,10 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
     P = float(S.get("line_pitch_pt", 32))
+    if str(S.get("form", "")).startswith("ipitc_") and S.get("form") != "ipitc_affidavit":
+        print(f'แบบ {S["form"]} เป็นแบบที่กรอกลงไฟล์ต้นฉบับของศาล — ใช้: python3 court_original.py <spec.json> <out.pdf> '
+              "(ดูชื่อช่องด้วย court_original.py --fields " + S["form"] + ")")
+        sys.exit(2)
     # ด่านศาลและแบบ — ตรวจก่อนสร้างทั้ง PDF และ Word
     gate_errors, gate_notes = court_gate(S)
     if gate_errors:
