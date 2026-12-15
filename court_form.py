@@ -142,6 +142,12 @@ FORMS = {
     "appeal_reply": "(๓๔) คำแก้อุทธรณ์ + (๓๕) ท้ายคำแก้อุทธรณ์",
     "dika": "(๓๖) ฎีกา + (๓๗) ท้ายฎีกา",
     "dika_reply": "(๓๘) คำแก้ฎีกา + (๓๙) ท้ายคำแก้ฎีกา",
+    "consumer_complaint": "(แบบ ผบ. ๑) คำฟ้องคดีผู้บริโภค + คำขอท้ายฟ้องคดีผู้บริโภค",
+    "consumer_answer": "(แบบ ผบ. ๓) คำให้การจำเลย คดีผู้บริโภค",
+    "consumer_appeal": "(แบบ ผบ. ๗) อุทธรณ์ คดีผู้บริโภค + ท้ายอุทธรณ์",
+    "consumer_appeal_reply": "(แบบ ผบ. ๘) คำแก้อุทธรณ์ คดีผู้บริโภค + ท้ายคำแก้อุทธรณ์",
+    "consumer_dika": "(แบบ ผบ. ๙) ฎีกา คดีผู้บริโภค + ท้ายฎีกา",
+    "consumer_dika_reply": "(แบบ ผบ. ๑๐) คำแก้ฎีกา คดีผู้บริโภค + ท้ายคำแก้ฎีกา",
     "proxy": "(๑๐) ใบมอบฉันทะ",
     "witness_list": "(๑๕) บัญชีพยาน + (๑๕ ทวิ) ใบต่อบัญชีพยาน",
     "lawyer_appointment": "ใบแต่งทนายความ (แบบใหม่ E-Filing)",
@@ -176,10 +182,17 @@ FORMS = {
 # ---------------------------------------------------------------- ด่านศาลและแบบ (ผู้ใช้กำหนด 15 ธ.ค. 2569)
 # แต่ละศาลใช้แบบพิมพ์ต่างกัน — ทะเบียนนี้ทำจากไฟล์แบบพิมพ์ในโฟลเดอร์ ฟอร์มศาลรวม ของผู้ใช้ (เปิดอ่านหัวแบบ 15 ธ.ค. 2569)
 # own = ศาล/คดีประเภทนั้นมีแบบของตัวเองซึ่งระบบนี้ยังไม่ได้ทำ → ไม่ยอมสร้างด้วยแบบทั่วไป เว้นผู้ใช้ยืนยันเอง
+# own เป็น dict = ศาล/คดีนั้นใช้แบบของตัวเองเฉพาะบางแบบ {แบบทั่วไป: แบบที่ต้องใช้แทน หรือ None = ระบบยังไม่มีแม่แบบ}
+#   แบบทั่วไปที่ไม่อยู่ใน dict ใช้ได้ (ตามรายการแบบพิมพ์ที่ศาลเผยแพร่ — เทียบ 15 ธ.ค. 2569:
+#   คดีผู้บริโภค หน้าแบบฟอร์มคดีผู้บริโภคของศาลจังหวัดลพบุรี ลง (๗) (๑๕) ใบแต่งทนาย ใบมอบฉันทะ (๒๙) (๔๐ ก.) คู่กับแบบ ผบ.
+#   คดีแรงงาน หน้าแบบฟอร์มของศาลแรงงานภาค ๓ ลง (๗) (๑๑) (๑๕) (๓๒)–(๓๕) (๔๐ ก.) คู่กับ รง.๑–รง.๗)
+CONSUMER_OWN = {"complaint": "consumer_complaint", "answer": "consumer_answer", "appeal": "consumer_appeal",
+                "appeal_reply": "consumer_appeal_reply", "dika": "consumer_dika", "dika_reply": "consumer_dika_reply"}
+LABOR_OWN = {"complaint": None}      # รง.๑ คำฟ้องคดีแรงงาน — ยังไม่มีแม่แบบ (รุ่นของแบบยังไม่ยืนยัน)
 COURT_CLASSES = [
     # (รหัส, คำที่ใช้จับในชื่อศาล/ประเภทคดี, แบบของศาลนั้น, own)
-    ("consumer", ("ผู้บริโภค",), "แบบ ผบ. (คำฟ้องคดีผู้บริโภค แบบ ผบ. ๑ คำให้การ แบบ ผบ. ๓ ฯลฯ)", True),
-    ("labor", ("แรงงาน",), "แบบ รง. (คำฟ้องคดีแรงงาน รง.๑ คำร้องคดีแรงงาน รง.๒)", True),
+    ("consumer", ("ผู้บริโภค",), "แบบ ผบ. (คำฟ้องคดีผู้บริโภค แบบ ผบ. ๑ คำให้การ แบบ ผบ. ๓ อุทธรณ์ ฎีกา แบบ ผบ. ๗–๑๐)", CONSUMER_OWN),
+    ("labor", ("แรงงาน",), "แบบ รง. (คำฟ้องคดีแรงงาน รง.๑ คำร้องคดีแรงงาน รง.๒)", LABOR_OWN),
     ("bankruptcy", ("ล้มละลาย",), "แบบคดีล้มละลายและฟื้นฟูกิจการ (คำฟ้องคดีล้มละลาย คำให้การคดีล้มละลาย ฯลฯ)", True),
     ("admin", ("ปกครอง",), "แบบของศาลปกครอง (คำฟ้อง คำให้การ คำคัดค้านคำให้การ คำอุทธรณ์)", True),
     ("military", ("ศาลทหาร", "ศาลมณฑลทหาร"), "แบบ ธน. ของศาลทหาร (ธน.๑๐๕ คำร้อง/คำขอ/คำแถลง ฯลฯ)", True),
@@ -234,7 +247,27 @@ def court_gate(S):
                     'ศาลอื่นใช้ witness_statement (๒๑ ทวิ) หรือแบบของศาลนั้น')
     if cc and cc[0] == "ipitc" and form == "witness_statement":
         errs.append("ศาลทรัพย์สินทางปัญญาฯ ใช้แบบของศาล ipitc_affidavit ไม่ใช่ (๒๑ ทวิ)")
-    if cc and cc[2]:
+    if str(form).startswith("consumer_") and (not cc or cc[0] != "consumer"):
+        notes.append("แบบ ผบ. ใช้เฉพาะคดีผู้บริโภค — spec นี้ไม่มีข้อบ่งว่าเป็นคดีผู้บริโภค (case_type หรือเลขคดี ผบ) "
+                     "ยืนยันกับผู้ใช้ก่อนส่งไฟล์ และใส่ \"case_type\": \"คดีผู้บริโภค\"")
+    if cc and isinstance(cc[2], dict):
+        own = cc[2]
+        ok = str(S.get("general_form_confirmed", "")).strip()
+        if form in own and ok:
+            notes.append(f"ใช้แบบทั่วไป ({FORMS.get(form, form)}) กับ{court_why(S, cc[0])} ตามที่ผู้ใช้ยืนยัน: {ok} — "
+                         "ต้องบอกผู้ใช้ในคำตอบว่าไฟล์นี้ไม่ใช่" + cc[1].split(" (")[0])
+        elif form in own and own[form]:
+            errs.append(f'คดีนี้ ({court_why(S, cc[0])}) ต้องใช้ {own[form]} — {FORMS[own[form]]} ไม่ใช่ {form} ({FORMS.get(form, form)}) · '
+                        f'เปลี่ยน "form" เป็น "{own[form]}" (ดูคีย์ที่ต่างกันในคู่มือ) หรือถ้าผู้ใช้ยืนยันให้ใช้แบบทั่วไป '
+                        'ใส่ "general_form_confirmed": "<ถ้อยคำที่ผู้ใช้ยืนยัน>" ห้ามใส่เอง')
+        elif form in own:
+            errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแม่แบบสำหรับ {form} — '
+                        'แจ้งผู้ใช้ แล้วถามว่าจะ (ก) กรอกแบบของศาลเอง หรือ (ข) ยืนยันให้ใช้แบบทั่วไป — ถ้าผู้ใช้เลือก (ข) ใส่ '
+                        '"general_form_confirmed": "<ถ้อยคำที่ผู้ใช้ยืนยัน>" ใน spec ห้ามใส่เอง')
+        elif not str(form).startswith("consumer_"):
+            notes.append(f"{court_why(S, cc[0])}: ใช้แบบทั่วไป {form} ได้ตามรายการแบบพิมพ์ที่ศาลเผยแพร่ "
+                         "(แบบเฉพาะของคดีประเภทนี้มีเพียง" + cc[1].split(" (")[0] + " ตามทะเบียนในคู่มือ) — ถ้าศาลที่ยื่นกำหนดแบบของตนเอง ให้ถือแบบของศาลนั้น")
+    elif cc and cc[2]:
         ok = str(S.get("general_form_confirmed", "")).strip()
         if ok:
             notes.append(f"ใช้แบบทั่วไป ({FORMS.get(form, form)}) กับศาล/คดีประเภทที่มีแบบของตัวเอง ตามที่ผู้ใช้ยืนยัน: {ok} — "
@@ -594,7 +627,7 @@ def body_flow(items):
 
 
 # ---------------------------------------------------------------- หัวแบบร่วม
-def header(pg, S, no, title_html, red=True, title2=None, title3=None, mark=True, court_use=False):
+def header(pg, S, no, title_html, red=True, title2=None, title3=None, mark=True, court_use=False, kind_text=None):
     d = S.get("date", {})
     if court_use:
         pg.add(text_at(30, 455, "<u>สำหรับศาลใช้</u>"))
@@ -614,7 +647,10 @@ def header(pg, S, no, title_html, red=True, title2=None, title3=None, mark=True,
     pg.add(row(173, [("t", "วันที่"), ("f", d.get("day", ""), 30, "วันที่"), ("t", "เดือน"),
                      ("f", d.get("month", ""), None, "เดือน"), ("t", "พุทธศักราช ๒๕"),
                      ("f", yy(d.get("year", "")), 26, "ปี")], left=268))
-    pg.add(row(198, [("t", "ความ"), ("f", S.get("case_kind", ""), None, "ความ")], left=303))
+    if kind_text:       # แบบ ผบ. พิมพ์ "ความแพ่ง" ไว้ในแบบ
+        pg.add(text_at(201, 303, "ความ" + esc(kind_text)))
+    else:
+        pg.add(row(198, [("t", "ความ"), ("f", S.get("case_kind", ""), None, "ความ")], left=303))
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
     df = [P_(x) for x in S.get("defendants", [])] or [{"name": ""}]
     lab = S.get("side_labels", ["โจทก์", "จำเลย"])
@@ -986,6 +1022,240 @@ def form_appeal(S, flows, seq, kind):
                        + drafter_docx(S, c["doc"], "ผู้เขียนหรือผู้พิมพ์", with_id=False))
     tl = Page("tail")
     tl.add(circle(52, 72) + text_at(45, 100, c["tail_no"]) + text_at(67, 100, c["tail"]))
+    tl.add(f'<div class="tx" style="top:100pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
+           f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
+    tl.add(row(124, [("f", S.get("copies", ""), 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
+               right=LM + 340))
+    tl.add(sigline(195, 330, 470, S.get("signer_label", c["signer"]), S.get("signer_name")))
+    drafter_block(tl, 250, c["doc"], lawyer(S, "drafter"), lawyer(S, "typist"), with_id=False,
+                  typist_label="ผู้เขียนหรือผู้พิมพ์")
+    seq.append(tl)
+
+
+# ---------------------------------------------------------------- แบบคดีผู้บริโภค (แบบ ผบ.)
+# ถ้อยคำและลำดับช่องตามไฟล์แบบ ผบ. ในโฟลเดอร์ ฟอร์มศาลรวม ของผู้ใช้ เทียบกับไฟล์ที่ศาลจังหวัดลพบุรีเผยแพร่ (15 ธ.ค. 2569)
+# แบบ ผบ. ๑ ๓ ๗ ๘ ๙ ๑๐ สองแหล่งตรงกัน · ท้ายอุทธรณ์ ท้ายฎีกา ใช้ถ้อยคำตามไฟล์ของศาล (ตรงกับแบบ (๓๓)–(๓๙))
+def consumer_person(pg, t, p, pre, full=True, contact2=True, pitch=ROW):
+    """ช่องบุคคลตามแบบ ผบ.: เชื้อชาติ สัญชาติ อาชีพ อายุ / (เลขประจำตัว) บ้านเลขที่ / หมู่ ถนน ซอย / ใกล้เคียง ตำบล /
+    อำเภอ จังหวัด / โทรศัพท์ โทรสาร จดหมายอิเล็กทรอนิกส์ / (สถานที่ติดต่อ / โทรศัพท์ โทรสาร จดหมายอิเล็กทรอนิกส์)
+    full = ฝ่ายผู้ยื่น (มีเลขประจำตัวและสถานที่ติดต่อ) · contact2 = มีแถวโทรศัพท์ของสถานที่ติดต่อ (แบบ ผบ. ๑)"""
+    g = lambda k: p.get(k, "")
+    f = lambda k, w, n: ("f", g(k), w, f"{pre}.{n}")
+    def R(segs):
+        nonlocal t
+        pg.add(row(t, segs)); t += pitch
+    R([("t", "เชื้อชาติ"), f("race", 70, "เชื้อชาติ"), ("t", "สัญชาติ"), f("nationality", 70, "สัญชาติ"),
+       ("t", "อาชีพ"), f("occupation", None, "อาชีพ"), ("t", "อายุ"), f("age", 30, "อายุ"), ("t", "ปี")])
+    if full:
+        R([("t", "เลขประจำตัวประชาชน"), ("sp", 4), ("id", g("id")), ("sp", 6), ("t", "อยู่บ้านเลขที่"),
+           f("house_no", None, "บ้านเลขที่")])
+        R([("t", "หมู่ที่"), f("moo", 36, "หมู่ที่"), ("t", "ถนน"), f("road", 150, "ถนน"), ("t", "ตรอก/ซอย"), f("soi", None, "ซอย")])
+    else:
+        R([("t", "อยู่บ้านเลขที่"), f("house_no", 70, "บ้านเลขที่"), ("t", "หมู่ที่"), f("moo", 36, "หมู่ที่"),
+           ("t", "ถนน"), f("road", 110, "ถนน"), ("t", "ตรอก/ซอย"), f("soi", None, "ซอย")])
+    R([("t", "ใกล้เคียง"), f("near", 180, "ใกล้เคียง"), ("t", "ตำบล/แขวง"), f("subdistrict", None, "ตำบล")])
+    # แบบ ผบ. ไม่มีช่องรหัสไปรษณีย์ — พิมพ์ต่อท้ายจังหวัด เพื่อไม่ให้ข้อมูลที่ใช้ส่งหมายหายไป
+    prov = " ".join(x for x in (g("province"), g("postcode")) if x)
+    R([("t", "อำเภอ/เขต"), f("district", 180, "อำเภอ"), ("t", "จังหวัด"), ("f", prov, None, f"{pre}.จังหวัด")])
+    R([("t", "โทรศัพท์"), f("phone", 82, "โทรศัพท์"), ("t", "โทรสาร"), f("fax", 66, "โทรสาร"),
+       ("t", "จดหมายอิเล็กทรอนิกส์"), f("email", None, "อีเมล")])
+    if full:
+        R([("t", "สถานที่ติดต่อ"), f("contact", None, "สถานที่ติดต่อ")])
+        if contact2:
+            R([("t", "โทรศัพท์"), f("contact_phone", 82, "ติดต่อ.โทรศัพท์"), ("t", "โทรสาร"), f("contact_fax", 66, "ติดต่อ.โทรสาร"),
+               ("t", "จดหมายอิเล็กทรอนิกส์"), f("contact_email", None, "ติดต่อ.อีเมล")])
+    return t
+
+
+def consumer_person_text(p, role="", full=True):
+    """ข้อความบุคคลในร่าง Word ของแบบ ผบ. (เพิ่ม ใกล้เคียง และสถานที่ติดต่อ จากที่ person_text ให้)"""
+    a = [person_text(p, role)]
+    if p.get("near"):
+        a.append(f'ใกล้เคียง {p["near"]}')
+    if full and p.get("contact"):
+        a.append(f'สถานที่ติดต่อ {p["contact"]}')
+        a += [f"{lb} {p[k]}" for k, lb in (("contact_phone", "โทรศัพท์"), ("contact_fax", "โทรสาร"),
+                                            ("contact_email", "จดหมายอิเล็กทรอนิกส์")) if p.get(k)]
+    return " ".join(a)
+
+
+def consumer_claim_rows(pg, t, S, pitch=ROW):
+    pg.add(row(t, [("t", "เรื่อง"), ("f", S.get("matter", S.get("charge", "")), None, "เรื่อง")])); t += pitch
+    pg.add(row(t, [("t", "จำนวนทุนทรัพย์"), ("f", S.get("claim_baht", ""), None, "ทุนทรัพย์"), ("t", "บาท"),
+                   ("f", S.get("claim_satang", ""), 48, "สตางค์"), ("t", "สตางค์")])); t += pitch
+    return t
+
+
+def consumer_claim_head(S):
+    return [f'เรื่อง {_dv(S.get("matter", S.get("charge")), 40)}',
+            f'จำนวนทุนทรัพย์ {_dv(S.get("claim_baht"), 20)} บาท {_dv(S.get("claim_satang"), 6)} สตางค์']
+
+
+CONSUMER_PRAYER = (("pay", "๑. ให้จำเลยชำระเงิน"), ("act", "๒. ให้จำเลยกระทำหรืองดเว้นการกระทำ"),
+                   ("deliver", "๓. ให้จำเลยส่งมอบสิ่งของ"), ("other", "๔. อื่นๆ"))
+
+
+def form_consumer_complaint(S, flows, seq):
+    pl = [P_(x) for x in S["plaintiffs"]]
+    df = [P_(x) for x in S["defendants"]]
+    PITCH = 24      # แบบ ผบ. ๑ มีช่องหน้าแรกมากกว่าแบบ (๔) สามแถว ช่องจึงเต็มหน้า เนื้อคำฟ้องเริ่มหน้าถัดไป (๔๐ ก.) ตามแบบ
+    pg = Page("first")
+    t = header(pg, S, "(แบบ ผบ. ๑)", "คำฟ้องคดีผู้บริโภค", red=False, mark=False, kind_text="แพ่ง")
+    t = consumer_claim_rows(pg, t, S, PITCH)
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", pl[0]["name"] + (" ที่ ๑" if len(pl) > 1 else ""), None, "ข้าพเจ้า"), ("t", "โจทก์")],
+               left=168)); t += PITCH
+    t = consumer_person(pg, t, pl[0], "โจทก์", True, True, PITCH)
+    pg.add(row(t, [("t", "ขอยื่นฟ้อง"), ("f", df[0]["name"] + (" ที่ ๑" if len(df) > 1 else ""), None, "ขอยื่นฟ้อง"), ("t", "จำเลย")]))
+    t += PITCH
+    t = consumer_person(pg, t, df[0], "จำเลย", False, False, PITCH)
+    pg.add(text_at(t + 3, LM, "มีข้อความตามที่จะกล่าวต่อไปนี้"))
+    flows["body"] = body_flow(S["body"])
+    seq += [pg, ("cont", "body", "p2")]
+    for role, key in (("โจทก์", "plaintiffs"), ("จำเลย", "defendants")):
+        lst = [P_(x) for x in S[key]]
+        if len(lst) > 1:
+            flows["list_" + key] = party_list_flow(lst, role)
+            seq.append(("cont", "list_" + key, "list"))
+    pr = S["prayer"]
+    intro = "ขอศาลโปรดออกหมายเรียกจำเลยมาพิจารณาพิพากษาและบังคับจำเลยตามคำขอต่อไปนี้"
+    items = []
+    for k, lb in CONSUMER_PRAYER:
+        v = pr.get(k) or ""
+        v = [v] if isinstance(v, str) else list(v)
+        items.append((lb, [x for x in v if str(x).strip()]))
+    copies = pr.get("copies") or th_word(len(df))
+    tail = f"ข้าพเจ้ายื่นมาพร้อมสำเนา โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย {copies} ฉบับ และรอฟังคำสั่งอยู่ หากไม่รอถือว่าทราบแล้ว"
+    dr = lawyer(S, "drafter")
+    S["_docx_head"] = consumer_claim_head(S)
+    S["_docx_lead"] = [f'ข้าพเจ้า {consumer_person_text(pl[0], "โจทก์ที่ ๑" if len(pl) > 1 else "โจทก์")}',
+                       f'ขอยื่นฟ้อง {consumer_person_text(df[0], "จำเลยที่ ๑" if len(df) > 1 else "จำเลย", False)}',
+                       "มีข้อความตามที่จะกล่าวต่อไปนี้"]
+    lists = []
+    for role, lst in (("โจทก์", pl), ("จำเลย", df)):
+        if len(lst) > 1:
+            lists += party_list_docx(lst, role)
+    S["_docx_body"] = (list(S["body"]) + lists + [{"text": "คำขอท้ายฟ้องคดีผู้บริโภค", "align": "center"}, {"text": intro}]
+                       + [{"text": (lb + " " + " ".join(v)).strip()} for lb, v in items]
+                       + [{"text": tail}, {"sign": pr.get("signer_label", "โจทก์"), "name": pr.get("signer_name")},
+                          {"sign": "เจ้าพนักงานคดี/ผู้บันทึก", "name": None},
+                          {"keep": [{"text": f'ข้าพเจ้า {dr.get("name") or "." * 40} ทนายความ ใบอนุญาตที่ {_dv(dr.get("license"))} ผู้เรียง'},
+                                    {"sign": "ผู้เรียง", "name": dr.get("name") or None}]}])
+    p5 = Page("prayer")
+    p5.add(text_at(68, LM, "คำขอท้ายฟ้องคดีผู้บริโภค", "font-weight:bold"))
+    html = f'<div class="par">{intro}</div>'
+    for lb, v in items:
+        html += f'<div class="par">{esc(lb)} {rich(v[0]) if v else ""}</div>' + "".join(f'<div class="par">{rich(x)}</div>' for x in v[1:])
+    flows["prayer"] = html
+    p5.flow = ("prayer", 100, 520, {"strict": "คำขอท้ายฟ้องยาวเกินช่องในแบบ — ย่อคำขอ หรือย้ายรายละเอียดไปไว้ในเนื้อคำฟ้อง"})
+    p5.add(f'<div class="tx" style="top:536pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
+           'ข้าพเจ้ายื่นมาพร้อมสำเนา โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
+    p5.add(row(560, [("f", copies, 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ หากไม่รอถือว่าทราบแล้ว")], right=LM + 330))
+    p5.add(sigline(625, 330, 500, pr.get("signer_label", "โจทก์"), pr.get("signer_name"), prefix=None))
+    p5.add(row(672, [("t", "ข้าพเจ้า"), ("f", "", None, "เจ้าพนักงานคดี"), ("t", "เจ้าพนักงานคดี/ผู้บันทึก")], left=168))
+    p5.add(row(718, [("t", "ข้าพเจ้า"), ("f", dr.get("name", ""), None, "ผู้เรียง"), ("t", "ทนายความ ใบอนุญาตที่"),
+                     ("f", dr.get("license", ""), 70, "ใบอนุญาต"), ("t", "ผู้เรียง")], left=120))
+    seq.append(p5)
+
+
+def form_consumer_answer(S, flows, seq):
+    ans = [P_(x) for x in S.get("answering", S["defendants"])]
+    nos = [int(str(n).translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))) for n in S.get("answering_nos", [])]
+    if nos and len(nos) != len(ans):
+        raise SystemExit("answering_nos ต้องมีจำนวนเท่ากับ answering")
+    n_def = len(S.get("defendants", [])) or len(ans)
+    pg = Page("first")
+    t = header(pg, S, "(แบบ ผบ. ๓)", "คำให้การจำเลย", red=False, mark=False, kind_text="แพ่ง")
+    role = "จำเลย"
+    if len(ans) == 1:
+        nm = ans[0]["name"]
+        if nos and n_def > 1:
+            role = "จำเลย" + nos_text(nos)
+    else:
+        nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" ({nos_text(nos)})" if nos else "")
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", role)], left=168)); t += ROW
+    t = consumer_person(pg, t, ans[0], "จำเลย", True, False)
+    pg.add(text_at(t + 3, LM, "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"))
+    first_page_footer(pg, "จำเลย")
+    signer = S.get("signer_label", role)
+    dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
+    body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
+    S["_docx_lead"] = [f"ข้าพเจ้า {consumer_person_text(ans[0], role) if len(ans) == 1 else nm + ' ' + role} "
+                       "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"]
+    S["_docx_body"] = body + (party_list_docx(ans, "จำเลย", nos or None) if len(ans) > 1 else [])
+    flows["body"] = body_flow(body)
+    pg.flow = ("body", t + 25, 700)
+    seq += [pg, ("cont", "body", "p2")]
+    if len(ans) > 1:
+        flows["list_ans"] = party_list_flow(ans, "จำเลย", nos or None)
+        seq.append(("cont", "list_ans", "list"))
+
+
+CONSUMER_APPEAL = {
+    "consumer_appeal": dict(base="appeal", no="(แบบ ผบ. ๗)"), "consumer_appeal_reply": dict(base="appeal_reply", no="(แบบ ผบ. ๘)"),
+    "consumer_dika": dict(base="dika", no="(แบบ ผบ. ๙)"), "consumer_dika_reply": dict(base="dika_reply", no="(แบบ ผบ. ๑๐)"),
+}
+
+
+def form_consumer_appeal(S, flows, seq, form):
+    kind = CONSUMER_APPEAL[form]["base"]
+    c = APPEAL[kind]
+    pg = Page("first")
+    t = header(pg, S, CONSUMER_APPEAL[form]["no"], c["title"], mark=False, kind_text="แพ่ง")
+    if kind in ("appeal", "dika"):
+        t = consumer_claim_rows(pg, t, S)
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("filer_line", ""), None, "ข้าพเจ้า")], left=168)); t += ROW
+    jd, rd = S.get("judgment_date", {}), S.get("read_date", {})
+    reg = S.get("appeal_region", "")
+    if kind == "appeal":
+        pg.add(row(t, [("t", "ขอยื่นอุทธรณ์คัดค้าน"), ("f", S.get("against", ""), None, "คัดค้าน"), ("t", "วันที่"),
+                       ("f", jd.get("day", ""), 26, "ลงวันที่"), ("t", "เดือน"), ("f", jd.get("month", ""), 66, "ลงเดือน"),
+                       ("t", "พ.ศ. ๒๕"), ("f", yy(jd.get("year", "")), 24, "ลงปี")])); t += ROW
+        pg.add(row(t, [("t", "ที่ได้อ่านเมื่อวันที่"), ("f", rd.get("day", ""), 26, "อ่านวันที่"), ("t", "เดือน"),
+                       ("f", rd.get("month", ""), 70, "อ่านเดือน"), ("t", "พ.ศ. ๒๕"), ("f", yy(rd.get("year", "")), 24, "อ่านปี"),
+                       ("t", "มีข้อความที่จะกล่าวต่อไปนี้")])); t += ROW
+    elif kind == "dika":
+        # แบบพิมพ์ข้อความนี้ต่อเนื่องกัน ช่องในแบบแคบกว่าข้อความจริง จึงแบ่งเป็นสามแถวตามลำดับถ้อยคำเดิม
+        pg.add(row(t, [("t", "ขอยื่นฎีกาคัดค้าน"), ("f", S.get("against", ""), None, "คัดค้าน"), ("t", "ศาลอุทธรณ์/ศาลอุทธรณ์ภาค"),
+                       ("f", reg, 40, "ภาค")])); t += ROW
+        pg.add(row(t, [("t", "ลงวันที่"), ("f", jd.get("day", ""), 26, "ลงวันที่"), ("t", "เดือน"),
+                       ("f", jd.get("month", ""), 70, "ลงเดือน"), ("t", "พ.ศ. ๒๕"), ("f", yy(jd.get("year", "")), 24, "ลงปี"),
+                       ("t", "ที่ได้อ่าน"), ("f", S.get("read_at", ""), None, "อ่านที่")])); t += ROW
+        pg.add(row(t, [("t", "เมื่อวันที่"), ("f", rd.get("day", ""), 26, "อ่านวันที่"), ("t", "เดือน"),
+                       ("f", rd.get("month", ""), 70, "อ่านเดือน"), ("t", "พ.ศ. ๒๕"), ("f", yy(rd.get("year", "")), 24, "อ่านปี"),
+                       ("t", "มีข้อความที่จะกล่าวต่อไปนี้")])); t += ROW
+    elif kind == "appeal_reply":
+        pg.add(row(t, [("t", "ได้รับสำเนาอุทธรณ์ ของ"), ("f", S.get("of_whom", ""), None, "อุทธรณ์ของ"),
+                       ("t", "แล้ว ขอทำคำแก้อุทธรณ์")])); t += ROW
+        pg.add(text_at(t + 3, LM, "ยื่นต่อศาลมีข้อความที่จะกล่าวต่อไปนี้")); t += ROW
+    else:
+        pg.add(row(t, [("t", "ได้รับสำเนาฎีกา ของ"), ("f", S.get("of_whom", ""), None, "ฎีกาของ"),
+                       ("t", "แล้ว ขอทำคำแก้ฎีกา")])); t += ROW
+        pg.add(row(t, [("t", "ยื่นต่อศาลอุทธรณ์/ศาลอุทธรณ์ภาค"), ("f", reg, 40, "ภาค"),
+                       ("t", "มีข้อความตามที่จะกล่าวต่อไปนี้")], right=LM + 400)); t += ROW
+    flows["body"] = body_flow(S["body"])
+    pg.flow = ("body", t + 3, BOTTOM)
+    seq += [pg, ("cont", "body", "p2")]
+    dt = lambda d: f'{_dv(d.get("day"), 6)} เดือน{_dv(d.get("month"), 15)} พ.ศ. ๒๕{_dv(yy(d.get("year", "")), 4)}'
+    if kind in ("appeal", "dika"):
+        S["_docx_head"] = consumer_claim_head(S)
+    who = f'ข้าพเจ้า {S.get("filer_line", "")}'.strip()
+    crt = f'ศาลอุทธรณ์/ศาลอุทธรณ์ภาค {_dv(reg, 4)}'
+    lead = {"appeal": f'{who} ขอยื่นอุทธรณ์คัดค้าน{_dv(S.get("against"), 30)} วันที่ {dt(jd)} ที่ได้อ่านเมื่อวันที่ {dt(rd)} '
+                      'มีข้อความที่จะกล่าวต่อไปนี้',
+            "dika": f'{who} ขอยื่นฎีกาคัดค้าน{_dv(S.get("against"), 30)} {crt} ลงวันที่ {dt(jd)} ที่ได้อ่าน {_dv(S.get("read_at"), 20)} '
+                    f'เมื่อวันที่ {dt(rd)} มีข้อความที่จะกล่าวต่อไปนี้',
+            "appeal_reply": f'{who} ได้รับสำเนาอุทธรณ์ ของ{_dv(S.get("of_whom"), 30)} แล้ว ขอทำคำแก้อุทธรณ์ยื่นต่อศาล'
+                            'มีข้อความที่จะกล่าวต่อไปนี้',
+            "dika_reply": f'{who} ได้รับสำเนาฎีกา ของ{_dv(S.get("of_whom"), 30)} แล้ว ขอทำคำแก้ฎีกายื่นต่อ{crt} '
+                          'มีข้อความตามที่จะกล่าวต่อไปนี้'}[kind]
+    S["_docx_lead"] = [lead]
+    S["_docx_body"] = (list(S["body"]) + [{"text": c["tail"], "align": "center"},
+                       {"text": f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย {_dv(S.get("copies"), 10)} ฉบับ '
+                                'และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว'},
+                       {"sign": S.get("signer_label", c["signer"]), "name": S.get("signer_name")}]
+                       + drafter_docx(S, c["doc"], "ผู้เขียนหรือผู้พิมพ์", with_id=False))
+    tl = Page("tail")
+    tl.add(text_at(60, LM, c["tail"], "font-weight:bold"))
     tl.add(f'<div class="tx" style="top:100pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
            f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
     tl.add(row(124, [("f", S.get("copies", ""), 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
@@ -2518,6 +2788,8 @@ DOCX_STYLES = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 DOC_TITLES = {
     "complaint": "คำฟ้อง", "request": None, "answer": "คำให้การจำเลย", "appeal": "อุทธรณ์",
     "appeal_reply": "คำแก้อุทธรณ์", "dika": "ฎีกา", "dika_reply": "คำแก้ฎีกา", "proxy": "ใบมอบฉันทะ",
+    "consumer_complaint": "คำฟ้องคดีผู้บริโภค", "consumer_answer": "คำให้การจำเลย", "consumer_appeal": "อุทธรณ์",
+    "consumer_appeal_reply": "คำแก้อุทธรณ์", "consumer_dika": "ฎีกา", "consumer_dika_reply": "คำแก้ฎีกา",
     "witness_list": "บัญชีระบุพยาน", "lawyer_appointment": "ใบแต่งทนายความ", "property_list": "บัญชีทรัพย์",
     "witness_statement": "บันทึกถ้อยคำแทนการซักถามพยาน",
     "ipitc_affidavit": "บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็นของพยานแทนการซักถามต่อหน้าศาล", "settlement": "สัญญาประนีประนอมยอมความ",
@@ -2710,6 +2982,12 @@ def assemble(S):
         form_answer(S, flows, seq)
     elif form in APPEAL:
         form_appeal(S, flows, seq, form)
+    elif form == "consumer_complaint":
+        form_consumer_complaint(S, flows, seq)
+    elif form == "consumer_answer":
+        form_consumer_answer(S, flows, seq)
+    elif form in CONSUMER_APPEAL:
+        form_consumer_appeal(S, flows, seq, form)
     elif form == "proxy":
         form_proxy(S, flows, seq)
     elif form == "witness_list":
