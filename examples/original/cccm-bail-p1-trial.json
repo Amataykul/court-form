@@ -1,0 +1,32 @@
+{
+ "form": "cccm_bail_p1_trial",
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบกลาง",
+ "fields": {
+  "black_no": "12",
+  "black_year": "69",
+  "day": "16",
+  "month": "ธันวาคม",
+  "year": "2569",
+  "plaintiff": "พนักงานอัยการ สำนักงานอัยการสูงสุด",
+  "defendant": "นายสมมุติ ทดสอบดี",
+  "petitioner": "นางสาวญาติ ตัวอย่าง",
+  "id_no": "1-2345-67890-12-3",
+  "race": "ไทย",
+  "nationality": "ไทย",
+  "occupation": "ค้าขาย",
+  "birth_date": "1 ม.ค. 2520",
+  "age": "49",
+  "house_no": "99/12",
+  "road": "ตัวอย่าง",
+  "subdistrict": "ตัวอย่าง",
+  "district": "ตัวอย่าง",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "10100",
+  "phone": "08 0000 0000",
+  "relation": "พี่สาว",
+  "release_whom": "นายสมมุติ ทดสอบดี",
+  "release_no": "1",
+  "drafter": "นายทนาย ตัวอย่าง",
+  "related_no": "1"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "form": "cccm1_bail_request",
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๑",
+ "fields": {
+  "black_no": "อท 12",
+  "black_year": "69",
+  "day": "16",
+  "month": "ธันวาคม",
+  "year": "69",
+  "plaintiff": "พนักงานอัยการ สำนักงานคดีปราบปรามการทุจริต ภาค 1",
+  "defendant": "นายสมมุติ ทดสอบดี",
+  "petitioner": "นายสมมุติ ทดสอบดี",
+  "stage_trial": "1",
+  "with_security": "1",
+  "sec_cash": "1",
+  "cash_baht": "[จำนวน]",
+  "em_consent": "1",
+  "drafter": "นายทนาย ตัวอย่าง"
+ }
+}
