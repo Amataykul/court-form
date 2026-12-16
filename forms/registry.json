@@ -315,6 +315,84 @@
     "url": "https://ipitc.coj.go.th/th/content/page/index/id/312103",
     "fetched": "2026-12-16"
    }
+  },
+  {
+   "id": "cccm1_bail_request",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๑",
+   "title": "(๗) คำร้องขอปล่อยชั่วคราว ชั้นสอบสวน/พิจารณา",
+   "status": "fill",
+   "map": "cccm1_bail_request.json",
+   "original": {
+    "file": "originals/cccm1/01_bail_request.pdf",
+    "sha256": "9150c1850c9dbdbfae5f18dd4b9c276aa62ab6ad4d76efad6dd07118d85c4284",
+    "url": "https://cccm1.coj.go.th/th/content/category/detail/id/35/cid/6339/iid/194902",
+    "fetched": "2026-12-16"
+   }
+  },
+  {
+   "id": "cccm1_damages_44_1",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๑",
+   "title": "(๗) คำร้องเรียกค่าเสียหายตาม ป.วิ.อาญา มาตรา ๔๔/๑",
+   "status": "fill",
+   "map": "cccm1_damages_44_1.json",
+   "original": {
+    "file": "originals/cccm1/02_damages_44_1.pdf",
+    "sha256": "19629b2bf5632d45d2c4b729f7fa9311427b4044ebf246a40194cf1e0d527454",
+    "url": "https://cccm1.coj.go.th/th/content/category/detail/id/35/cid/6341/iid/563258",
+    "fetched": "2026-12-16"
+   }
+  },
+  {
+   "id": "cccm_bail_p1_inquiry",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบกลาง",
+   "title": "(ป.๑) คำร้องขอปล่อยชั่วคราว ระหว่างสอบสวน",
+   "status": "fill",
+   "map": "cccm_bail_p1_inquiry.json",
+   "original": {
+    "file": "originals/cccm/01_p1_inquiry.pdf",
+    "sha256": "87a1e6e7179f1474b1d2e970da2b56c9d491ac1c77f24ffe0a2643a530df565a",
+    "url": "https://cccm.coj.go.th/th/content/category/detail/id/8750/iid/228161",
+    "fetched": "2026-12-16"
+   }
+  },
+  {
+   "id": "cccm_bail_p1_trial",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบกลาง",
+   "title": "(ป.๑) คำร้องขอปล่อยชั่วคราว ระหว่างพิจารณา",
+   "status": "fill",
+   "map": "cccm_bail_p1_trial.json",
+   "original": {
+    "file": "originals/cccm/02_p1_trial.pdf",
+    "sha256": "9b1056de873dbc98fa96f3791342b20c10bf28993706e79e37a9d69b3cf603f4",
+    "url": "https://cccm.coj.go.th/th/content/category/detail/id/8750/iid/228163",
+    "fetched": "2026-12-16"
+   }
+  },
+  {
+   "id": "cccm_bail_p1_appeal",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบกลาง",
+   "title": "(ป.๑) คำร้องขอปล่อยชั่วคราว ระหว่างอุทธรณ์",
+   "status": "fill",
+   "map": "cccm_bail_p1_appeal.json",
+   "original": {
+    "file": "originals/cccm/03_p1_appeal.pdf",
+    "sha256": "6f72efc2f797634005bb0355de6366109487dda888aed223ebd14450f7a9977f",
+    "url": "https://cccm.coj.go.th/th/content/category/detail/id/8750/iid/260336",
+    "fetched": "2026-12-16"
+   }
+  },
+  {
+   "id": "cccm_bail_p1_dika",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบกลาง",
+   "title": "(ป.๑) คำร้องขอปล่อยชั่วคราว ระหว่างฎีกา",
+   "status": "fill",
+   "map": "cccm_bail_p1_dika.json",
+   "original": {
+    "file": "originals/cccm/04_p1_dika.pdf",
+    "sha256": "79b4b93874e2e34ae4bee5538c86cd13a6c6b7b381f11cf4b157fb32decdd6c1",
+    "url": "https://cccm.coj.go.th/th/content/category/detail/id/8750/iid/256718",
+    "fetched": "2026-12-16"
+   }
   }
  ]
 }
