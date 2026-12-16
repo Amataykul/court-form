@@ -1,0 +1,78 @@
+{
+ "court": "ปกครองกลาง",
+ "date": {
+  "day": "๑๖",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙"
+ },
+ "plaintiffs": [
+  {
+   "name": "นายสมมุติ ทดสอบดี",
+   "id": "",
+   "birth_day": "๑",
+   "birth_month": "มกราคม",
+   "birth_year": "๒๕๒๐",
+   "age": "๔๙",
+   "occupation": "รับจ้าง",
+   "house_no": "๙๙/๑๒",
+   "moo": "",
+   "road": "พหลโยธิน",
+   "soi": "พหลโยธิน ๑๒",
+   "subdistrict": "สามเสนใน",
+   "district": "พญาไท",
+   "province": "กรุงเทพมหานคร",
+   "postcode": "๑๐๔๐๐",
+   "phone": "๐๘๙ ๐๐๐ ๐๐๐๐",
+   "fax": "",
+   "email": "somchai@example.com"
+  }
+ ],
+ "defendants": [
+  {
+   "name": "องค์การบริหารส่วนตำบลตัวอย่าง",
+   "house_no": "๑",
+   "moo": "๔",
+   "road": "ตัวอย่าง",
+   "soi": "",
+   "subdistrict": "ตัวอย่าง",
+   "district": "ตัวอย่าง",
+   "province": "นนทบุรี",
+   "postcode": "๑๑๐๐๐",
+   "phone": "",
+   "fax": "",
+   "email": ""
+  }
+ ],
+ "form": "admin_request",
+ "kind": "คำร้อง",
+ "subject": [
+  "ขอขยายระยะเวลายื่นคำคัดค้านคำให้การ"
+ ],
+ "black_no": "๑๒๓",
+ "black_year": "๖๙",
+ "filer": {
+  "name": "นายสมมุติ ทดสอบดี",
+  "id": "",
+  "birth_day": "๑",
+  "birth_month": "มกราคม",
+  "birth_year": "๒๕๒๐",
+  "age": "๔๙",
+  "occupation": "รับจ้าง",
+  "house_no": "๙๙/๑๒",
+  "moo": "",
+  "road": "พหลโยธิน",
+  "soi": "พหลโยธิน ๑๒",
+  "subdistrict": "สามเสนใน",
+  "district": "พญาไท",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๔๐๐",
+  "phone": "๐๘๙ ๐๐๐ ๐๐๐๐",
+  "fax": "",
+  "email": "somchai@example.com",
+  "role_text": "ผู้ฟ้องคดี"
+ },
+ "body": [
+  "ข้อ ๑. [ศาลมีคำสั่งให้ผู้ฟ้องคดียื่นคำคัดค้านคำให้การภายในวันที่เท่าใด]",
+  "ข้อ ๒. [เหตุจำเป็นที่ไม่อาจยื่นได้ทันกำหนด และระยะเวลาที่ขอขยาย]"
+ ]
+}
