@@ -288,6 +288,9 @@ def court_gate(S):
             errs.append(f'ใบแต่งทนายความ: filing = "{fl}" แต่เลขคดีดำ "{bn}" {"มี" if by_no == "efiling" else "ไม่มี"}ตัว E '
                         f'ซึ่งชี้ว่าเป็นคดีที่ยื่น{"ทาง E-Filing" if by_no == "efiling" else "ที่ศาล"} — ถามผู้ใช้ให้แน่ก่อน แล้วแก้ให้ตรงกัน')
     cc = court_class(S)
+    if form == "labor_complaint" and labor_region2(S):
+        notes.append("ศาลแรงงานภาค ๒: ใช้ รง.๑ ฉบับของศาลแรงงานภาค ๒ (Version 1.4 ทั่วไป จากเว็บศาล ดึง 16 ธ.ค. 2569) — ประโยคดอกเบี้ยร้อยละ ๑๕ และ ๕ ต่อปี "
+                     "ศาลพิมพ์ไว้ในแบบ ต้องตรวจตัวบทว่ารายการที่ขอได้อัตรานั้นหรือไม่และบอกผู้ใช้ · คดีรวมพิจารณา (Version 1.5 / 1.2) ระบบยังไม่มี")
     if form == "ipitc_affidavit" and str(S.get("court", "")).strip() and (not cc or cc[0] != "ipitc"):
         errs.append(f'ipitc_affidavit เป็นแบบของศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศเท่านั้น แต่ court = "{S.get("court")}" — '
                     'ศาลอื่นใช้ witness_statement (๒๑ ทวิ) หรือแบบของศาลนั้น')
@@ -731,7 +734,7 @@ def header(pg, S, no, title_html, red=True, title2=None, title3=None, mark=True,
         pg.add(row(110, [("t", "คดีหมายเลขแดงที่"), ("f", S.get("red_no", ""), 70, "คดีหมายเลขแดง"),
                          ("t", "/๒๕"), ("f", yy(S.get("red_year", "")), None, "ปีคดีแดง")], left=353))
     pg.add(row(148, [("t", "ศาล"), ("f", S.get("court", ""), None, "ศาล")], left=303))
-    if labor:           # แบบ รง.: ใต้ชื่อศาลแรงงานมีบรรทัด (ศาลจังหวัด…) สำหรับศาลแรงงานที่นั่งพิจารณา ณ ศาลจังหวัด · ไม่มีบรรทัด ความ
+    if labor and not labor_region2(S):           # แบบ รง.: ใต้ชื่อศาลแรงงานมีบรรทัด (ศาลจังหวัด…) สำหรับศาลแรงงานที่นั่งพิจารณา ณ ศาลจังหวัด · ไม่มีบรรทัด ความ
         pg.add(row(173, [("t", "(ศาลจังหวัด"), ("f", S.get("court_province", ""), None, "ศาลจังหวัด"), ("t", ")")], left=303))
     pg.add(row(198 if labor else 173, [("t", "วันที่"), ("f", d.get("day", ""), 30, "วันที่"), ("t", "เดือน"),
                      ("f", d.get("month", ""), None, "เดือน"), ("t", "พุทธศักราช ๒๕"),
@@ -1392,6 +1395,29 @@ LABOR_BY = (("lra", "ให้จำเลยปฏิบัติตามก�
             ("homework", "ให้จำเลยปฏิบัติตามกฎหมายว่าด้วยการคุ้มครองผู้รับงานไปทำที่บ้าน"))
 
 
+# ศาลแรงงานภาค ๒: รง.๑ ฉบับของศาลเอง (lbchnc.coj.go.th · รง.1 คำฟ้อง Version 1.4 ทั่วไป · ดึง 16 ธ.ค. 2569)
+#   ต่างจากฉบับศาลแรงงานกลาง: ช่อง เรื่อง/จำนวนทุนทรัพย์ · หมายเหตุวันนัดไกล่เกลี่ย · รายการเงิน ๑๐ รายการพร้อมประโยคดอกเบี้ยที่ศาลพิมพ์ไว้ ·
+#   ถ้อยคำข้อเพิกถอนคำสั่ง · คำสั่งศาลที่พิมพ์ไว้ท้ายแบบ (ผู้ใช้กำหนด 16 ธ.ค. 2569 ให้ทำแม่แบบของภาค ๒)
+LABOR_R2_URL = "https://lbchnc.coj.go.th"
+LABOR_R2_PAY15 = (("wage", "ค่าจ้าง"), ("overtime", "ค่าล่วงเวลา"), ("holiday_work", "ค่าทำงานในวันหยุด"),
+                  ("holiday_overtime", "ค่าล่วงเวลาในวันหยุด"), ("annual_leave", "ค่าจ้างสำหรับวันหยุดพักผ่อนประจำปี"),
+                  ("severance", "ค่าชดเชย"), ("deposit", "เงินประกัน"), ("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"))
+LABOR_R2_PAY5 = (("unfair_dismissal", "ค่าเสียหายจากการเลิกจ้างไม่เป็นธรรม"), ("provident", "เงินสมทบกองทุนสำรองเลี้ยงชีพ"))
+LABOR_R2_INT15 = "พร้อมด้วยดอกเบี้ยอัตราร้อยละ ๑๕ ต่อปี นับแต่วันผิดนัดเป็นต้นไปจนกว่าจะชำระเสร็จ"
+LABOR_R2_INT5 = "พร้อมด้วยดอกเบี้ยอัตราร้อยละ ๕ ต่อปี นับแต่วันผิดนัดเป็นต้นไปจนกว่าจะชำระเสร็จ"
+LABOR_R2_ORDER = ("รับคำฟ้อง หมายเรียกส่งสำเนาคำฟ้องให้จำเลยทราบ ทางไปรษณีย์ตอบรับ หากส่งไม่ได้ ให้ส่งทางเจ้าพนักงานศาล ไม่มีผู้รับโดยชอบ ให้ปิด "
+                  "การปิดหมายให้มีผลทันที เว้นแต่กรณีจำเลยย้ายไม่ทราบที่อยู่ให้โจทก์แถลงภายใน ๕ วัน นับแต่วันที่ส่งไม่ได้ มิฉะนั้นถือว่า ทิ้งฟ้อง "
+                  "หนังสือมอบอำนาจ ใบแต่งทนายความ ใบมอบฉันทะ และเอกสารอื่นๆ (ถ้ามี) ให้รวมไว้ อนุญาตให้ถือเอาเอกสารท้ายคำฟ้องเป็นการส่งสำเนาเอกสาร "
+                  "บัญชีพยานรับรวม ............ อันดับ สำเนาให้อีกฝ่าย",
+                  "นัดพิจารณาเพื่อการไกล่เกลี่ย ให้การ กำหนดประเด็นข้อพิพาท และสืบพยาน วันที่ ................................................ เวลา ............... นาฬิกา "
+                  "ให้ผู้รับมอบอำนาจนิติบุคคล กรรมการบริษัท หุ้นส่วนผู้จัดการ หรือตัวความทั้งสองฝ่ายเข้าร่วมการไกล่เกลี่ยด้วยตนเอง หากเป็นกรณีที่ต้องมีหนังสือมอบอำนาจ "
+                  "หนังสือรับรองนิติบุคคล สำเนาบัตรประชาชน หรือสำเนาหนังสือเดินทาง ให้จัดเตรียมให้พร้อมในวันนัดด้วย")
+
+
+def labor_region2(S):
+    return bool(re.search(r"แรงงานภาค\s*(๒|2)(?![๐-๙0-9])", str(S.get("court", ""))))
+
+
 def labor_person(pg, t, p, pre, age=True):
     """ช่องบุคคลตามแบบ รง.: (อายุ ปี) เลขประจำตัวประชาชน / บ้านเลขที่ หมู่ที่ ถนน / ซอย ใกล้เคียง ตำบล / อำเภอ จังหวัด โทรศัพท์ / ที่ทำงาน โทรศัพท์"""
     g = lambda k: p.get(k, "")
@@ -1443,6 +1469,8 @@ def labor_court_block(pg, t, signer, hearing):
 
 
 def form_labor_complaint(S, flows, seq):
+    global ROW
+    row0 = ROW
     pl = [P_(x) for x in S["plaintiffs"]]
     df = [P_(x) for x in S["defendants"]]
     roles = ["โจทก์", "ผู้แทนโจทก์"]
@@ -1450,7 +1478,13 @@ def form_labor_complaint(S, flows, seq):
     if role not in roles:
         raise SystemExit('plaintiff_role ต้องเป็น "โจทก์" หรือ "ผู้แทนโจทก์"')
     pg = Page("first")
+    r2 = labor_region2(S)
     t = header(pg, S, "(รง.๑)", "คำฟ้องคดีแรงงาน", red=False, labor=True)
+    if r2:      # ฉบับศาลแรงงานภาค ๒ มีช่อง เรื่อง และ จำนวนทุนทรัพย์ ก่อน ข้าพเจ้า — หน้าแรกมี ๑๖ แถว จึงใช้ระยะแถวแคบลง
+        ROW = 22.5
+        t -= 6
+        pg.add(row(t, [("t", "เรื่อง"), ("f", S.get("subject", "") if isinstance(S.get("subject", ""), str) else " ".join(S["subject"]), None, "เรื่อง")])); t += ROW
+        pg.add(row(t, [("t", "จำนวนทุนทรัพย์"), ("f", S.get("claim_amount", ""), None, "จำนวนทุนทรัพย์"), ("t", "บาท")], right=LM + 330)); t += ROW
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", pl[0]["name"], None, "ข้าพเจ้า"), ("h", choose(roles, role))], left=168)); t += ROW
     t = labor_person(pg, t, pl[0], "โจทก์")
     npl, ndf = _labor_count(S, "plaintiff_count", pl), _labor_count(S, "defendant_count", df)
@@ -1460,7 +1494,12 @@ def form_labor_complaint(S, flows, seq):
     t = labor_person(pg, t, df[0], "จำเลย", age=False)
     pg.add(row(t, [("t", "กับพวก รวม"), ("f", ndf, 40, "จำเลยรวม"),
                    ("t", "คน ตามบัญชีรายชื่อและที่อยู่แนบท้ายคำฟ้อง มีข้อความตามที่จะกล่าวต่อไปนี้")], right=LM + 440)); t += ROW
-    first_page_footer(pg, "โจทก์", note="ข้าพเจ้าทราบกำหนดวันเวลานัดและคำสั่งศาลแล้ว")
+    if r2:
+        first_page_footer(pg, "โจทก์", top=724, note="ข้าพเจ้าทราบคำสั่งศาลและวันนัดไกล่เกลี่ย วันที่ ............................................ เวลา ............. น.")
+        pg.add(text_at(724 + 28, LM + 62, "ที่ศาลแรงงานภาค ๒"))
+        ROW = row0
+    else:
+        first_page_footer(pg, "โจทก์", note="ข้าพเจ้าทราบกำหนดวันเวลานัดและคำสั่งศาลแล้ว")
     seq.append(pg)
     # หน้า ๒: ข้อ ๑. ช่องกฎหมายที่จำเลยฝ่าฝืน แล้วต่อด้วยเนื้อคำฟ้อง
     vio = set(S.get("violations", []))
@@ -1487,6 +1526,12 @@ def form_labor_complaint(S, flows, seq):
     # คำขอท้ายคำฟ้องคดีแรงงาน
     pr = S.get("prayer", {})
     pay = pr.get("lpa") or {}
+    if r2:
+        return _labor_complaint_r2_tail(S, seq, pl, df, role, npl, ndf, vio, pr, pay)
+    extra = [k for k in pay if k in dict(LABOR_R2_PAY15 + LABOR_R2_PAY5) and k not in dict(LABOR_PAY) and pay.get(k)]
+    if extra or pr.get("revoke_more"):
+        raise SystemExit(f"prayer: {extra + (['revoke_more'] if pr.get('revoke_more') else [])} เป็นช่องของ รง.๑ ฉบับศาลแรงงานภาค ๒ เท่านั้น — "
+                         "แบบของศาลแรงงานอื่นไม่มีช่องนี้ ให้ใส่ใน prayer.contract หรือ prayer.other")
     pp = Page("back")
     pp.add(f'<div class="tx" style="top:52pt;left:{LM}pt;width:{RM-LM}pt;text-align:center;font-weight:bold">'
            'คำขอท้ายคำฟ้องคดีแรงงาน (รง.๑)</div>')
@@ -1530,6 +1575,87 @@ def form_labor_complaint(S, flows, seq):
     items += [f"{lb} โดย {pr[k]}" for k, lb in LABOR_BY if pr.get(k)]
     if pr.get("revoke"):
         items.append("ให้เพิกถอนคำสั่งของจำเลยและ " + pr["revoke"])
+    if pr.get("tort_baht"):
+        items.append(f'ให้จำเลยใช้ค่าเสียหายที่ได้กระทำละเมิดต่อโจทก์เป็นเงิน {pr["tort_baht"]} บาท'
+                     + (f' และให้จำเลย {pr["tort_more"]}' if pr.get("tort_more") else ""))
+    if pr.get("other"):
+        items.append("ให้จำเลยปฏิบัติตามกฎหมายแรงงานในกรณีอื่น " + pr["other"])
+    lists = []
+    for rl, lst in (("โจทก์", pl), ("จำเลย", df)):
+        if len(lst) > 1:
+            lists += party_list_docx(lst, rl)
+    S["_docx_body"] = ([{"text": "ข้อ ๑. จำเลยได้ฝ่าฝืนไม่ปฏิบัติตาม " + " ".join(laws) + " และหรือจำเลยได้กระทำละเมิดต่อโจทก์กล่าวคือ"}]
+                       + list(S["body"]) + lists + [{"text": "คำขอท้ายคำฟ้องคดีแรงงาน (รง.๑)", "align": "center"},
+                       {"text": "เพราะฉะนั้น ขอศาลออกหมายเรียกจำเลยมาพิจารณาพิพากษาและบังคับตามคำขอนี้ต่อไป"}]
+                       + [{"text": x} for x in items] + [{"sign": "โจทก์/ผู้แทนโจทก์", "name": pr.get("signer_name")}])
+
+
+def _labor_complaint_r2_tail(S, seq, pl, df, role, npl, ndf, vio, pr, pay):
+    """คำขอท้ายคำฟ้อง รง.๑ ฉบับศาลแรงงานภาค ๒ — สองหน้า (ต้นฉบับตัดหน้าหลังข้อเงินทดแทนเช่นกัน)"""
+    bad = set(pay) - {k for k, _ in LABOR_R2_PAY15 + LABOR_R2_PAY5}
+    if bad:
+        raise SystemExit(f"prayer.lpa ไม่รู้จัก {sorted(bad)} — ใช้ได้: " + " ".join(k for k, _ in LABOR_R2_PAY15 + LABOR_R2_PAY5))
+    X, PT = LM + 36, 22
+    pp = Page("back")
+    pp.add(f'<div class="tx" style="top:52pt;left:{LM}pt;width:{RM-LM}pt;text-align:center;font-weight:bold">'
+           'คำขอท้ายคำฟ้องคดีแรงงาน (รง.๑)</div>')
+    pp.add(f'<div class="tx" style="top:80pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
+           'เพราะฉะนั้น ขอศาลออกหมายเรียกจำเลยมาพิจารณาพิพากษาและบังคับตามคำขอนี้ต่อไป</div>')
+    y = 104
+    cur = pp
+    def by(label, v, name, lines=1):
+        nonlocal y
+        cur.add(_cbt(y, X, v, label)); y += PT
+        cur.add(row(y - 3, [("t", "โดย"), ("f", v, None, name)], left=X + 20)); y += PT
+    v = pr.get("contract", "")
+    pp.add(_cbt(y, X, v, "ให้จำเลยปฏิบัติตามสัญญาจ้างแรงงานหรือข้อตกลงเกี่ยวกับสภาพการจ้าง โดย")); y += PT
+    pp.add(row(y - 3, [("f", v, None, "คำขอ.สัญญา")], left=X + 20)); y += PT
+    pp.add(_cbt(y, X, any(pay.values()), "ให้จำเลยปฏิบัติตามกฎหมายคุ้มครองแรงงาน โดยจ่าย")); y += PT
+    for group, line in ((LABOR_R2_PAY15, LABOR_R2_INT15), (LABOR_R2_PAY5, LABOR_R2_INT5)):
+        for k, lb in group:
+            pp.add(row(y - 3, [("h", f'<span style="display:inline-block;width:215pt">{cb(bool(pay.get(k)), 11)}&nbsp;&nbsp;{esc(lb)}</span>'),
+                               ("t", "รวม"), ("f", pay.get(k, ""), None, "คำขอ." + lb), ("t", "บาท")], left=X + 36, right=X + 36 + 390)); y += PT - 2
+        pp.add(text_at(y, X, line, "font-size:15pt")); y += PT + 2
+    for k, lb in LABOR_BY[:3]:
+        by(lb, pr.get(k, ""), "คำขอ." + k)
+    seq.append(pp)
+    p3 = Page("back"); cur = p3; y = 60
+    for k, lb in LABOR_BY[3:]:
+        by(lb, pr.get(k, ""), "คำขอ." + k)
+    v = pr.get("revoke", "")
+    p3.add(row(y - 3, [("h", cb(bool(v), 11) + "&nbsp;&nbsp;ให้เพิกถอน คำสั่ง/คำวินิจฉัยของจำเลย ที่"), ("f", v, None, "คำขอ.เพิกถอน")], left=X)); y += PT
+    p3.add(row(y - 3, [("t", "และ"), ("f", pr.get("revoke_more", ""), None, "คำขอ.เพิกถอนเพิ่ม")], left=X)); y += PT
+    v = pr.get("tort_baht", "")
+    p3.add(row(y - 3, [("h", cb(bool(v), 11) + "&nbsp;&nbsp;ให้จำเลยใช้ค่าเสียหายที่ได้กระทำละเมิดต่อโจทก์เป็นเงิน"), ("f", v, None, "คำขอ.ละเมิด"),
+                       ("t", "บาท")], left=X)); y += PT
+    p3.add(row(y - 3, [("t", "และให้จำเลย"), ("f", pr.get("tort_more", ""), None, "คำขอ.ละเมิดเพิ่ม")], left=X)); y += PT
+    v = pr.get("other", "")
+    p3.add(row(y - 3, [("h", cb(bool(v), 11) + "&nbsp;&nbsp;ให้จำเลยปฏิบัติตามกฎหมายแรงงานในกรณีอื่น"), ("f", v, None, "คำขอ.อื่น")], left=X)); y += PT
+    p3.add(sigline(y + 28, 300, 440, "โจทก์/ผู้แทนโจทก์", prefix=None))
+    p3.add(sigline(y + 62, 300, 440, "ผู้พิพากษาผู้จดบันทึก", prefix=None))
+    y += 84
+    p3.add(f'<div class="tx" style="top:{y}pt;left:{LM}pt;width:{RM-LM}pt;text-align:center;font-weight:bold;text-decoration:underline">คำสั่งศาล</div>')
+    y += 28
+    p3.add(f'<div class="tx" style="top:{y}pt;left:{LM}pt;width:{RM-LM}pt;font-size:15pt;line-height:21pt;white-space:normal">'
+           + "".join(f'<div style="text-indent:48pt;text-align:justify">{esc(x)}</div>' for x in LABOR_R2_ORDER) + '</div>')
+    p3.add(sigline(735, 300, 440, "ผู้พิพากษา", prefix=None))
+    seq.append(p3)
+    S["_docx_lead"] = ([f"เรื่อง {S.get('subject', '')}" if S.get("subject") else "", f"จำนวนทุนทรัพย์ {S['claim_amount']} บาท" if S.get("claim_amount") else ""]
+                       + [f"ข้าพเจ้า {labor_person_text(pl[0], role)}" + (f" กับพวก รวม {npl} คน ตามบัญชีรายชื่ออายุและที่อยู่แนบท้ายคำฟ้อง" if npl else ""),
+                          f'ขอยื่นฟ้อง {labor_person_text(df[0], "จำเลย", False)}'
+                          + (f" กับพวก รวม {ndf} คน ตามบัญชีรายชื่อและที่อยู่แนบท้ายคำฟ้อง" if ndf else ""), "มีข้อความตามที่จะกล่าวต่อไปนี้"])
+    S["_docx_lead"] = [x for x in S["_docx_lead"] if x]
+    laws = [lb for k, lb in LABOR_LAWS if k in vio] + ([f'กฎหมายอื่นๆ {S.get("violation_other", "")}'.strip()] if "other" in vio else [])
+    items = []
+    if pr.get("contract"):
+        items.append("ให้จำเลยปฏิบัติตามสัญญาจ้างแรงงานหรือข้อตกลงเกี่ยวกับสภาพการจ้าง โดย " + pr["contract"])
+    for group, line in ((LABOR_R2_PAY15, LABOR_R2_INT15), (LABOR_R2_PAY5, LABOR_R2_INT5)):
+        pays = [f"{lb} รวม {pay[k]} บาท" for k, lb in group if pay.get(k)]
+        if pays:
+            items.append("ให้จำเลยปฏิบัติตามกฎหมายคุ้มครองแรงงาน โดยจ่าย " + " ".join(pays) + " " + line)
+    items += [f"{lb} โดย {pr[k]}" for k, lb in LABOR_BY if pr.get(k)]
+    if pr.get("revoke"):
+        items.append("ให้เพิกถอน คำสั่ง/คำวินิจฉัยของจำเลย ที่ " + pr["revoke"] + (f' และ {pr["revoke_more"]}' if pr.get("revoke_more") else ""))
     if pr.get("tort_baht"):
         items.append(f'ให้จำเลยใช้ค่าเสียหายที่ได้กระทำละเมิดต่อโจทก์เป็นเงิน {pr["tort_baht"]} บาท'
                      + (f' และให้จำเลย {pr["tort_more"]}' if pr.get("tort_more") else ""))
