@@ -393,6 +393,327 @@
     "url": "https://cccm.coj.go.th/th/content/category/detail/id/8750/iid/256718",
     "fetched": "2026-12-16"
    }
+  },
+  {
+   "id": "admin_poa",
+   "court": "ศาลปกครองกลาง",
+   "title": "ใบมอบอำนาจ/ใบมอบฉันทะ (พิมพ์ชื่อ ศาลปกครองกลาง)",
+   "status": "fill",
+   "map": "admin_poa.json",
+   "original": {
+    "file": "originals/admin/01_poa.pdf",
+    "sha256": "e7cbc7e19331cf97238d076658d50c6ff8be4cad051cde65ab04821e23494384",
+    "url": "https://www.admincourt.go.th/service/service-form",
+    "fetched": "2026-12-15"
+   },
+   "note": "ศาลปกครองระบุว่าแบบเป็นตัวอย่าง ไม่จำเป็นต้องทำตามแบบ"
+  },
+  {
+   "id": "admin_rep_appointment",
+   "court": "ศาลปกครอง",
+   "title": "ใบแต่งตั้งผู้แทน",
+   "status": "fill",
+   "map": "admin_rep_appointment.json",
+   "original": {
+    "file": "originals/admin/02_rep_appointment.pdf",
+    "sha256": "51918f07802d5b9a4c088ce7be45d22232f890cb320898d35b83a6d5d7939674",
+    "url": "https://www.admincourt.go.th/service/service-form",
+    "fetched": "2026-12-15"
+   },
+   "court_prefix": true,
+   "note": "ศาลปกครองระบุว่าแบบเป็นตัวอย่าง ไม่จำเป็นต้องทำตามแบบ"
+  },
+  {
+   "id": "admin_receive_deposit",
+   "court": "ศาลปกครอง",
+   "title": "คำขอรับเงินวางกรณีคดียังไม่ถึงที่สุด",
+   "status": "fill",
+   "map": "admin_receive_deposit.json",
+   "original": {
+    "file": "originals/admin/03_receive_deposit.pdf",
+    "sha256": "cea96c75eea32a495c5582c380ddb030146d3e5530a03260bbe2e6e1a4ee94dc",
+    "url": "https://www.admincourt.go.th/service/service-form",
+    "fetched": "2026-12-15"
+   },
+   "court_prefix": true,
+   "note": "ศาลปกครองระบุว่าแบบเป็นตัวอย่าง ไม่จำเป็นต้องทำตามแบบ"
+  },
+  {
+   "id": "admin_receive_payment",
+   "court": "ศาลปกครอง",
+   "title": "คำขอรับเงินที่ชำระหนี้ตามคำพิพากษา กรณีคดีถึงที่สุด",
+   "status": "fill",
+   "map": "admin_receive_payment.json",
+   "original": {
+    "file": "originals/admin/04_receive_payment.pdf",
+    "sha256": "de59ef7e30f075de5773a4a60294d17cb2349d572dc0425f45c98b06d47de854",
+    "url": "https://www.admincourt.go.th/service/service-form",
+    "fetched": "2026-12-15"
+   },
+   "court_prefix": true,
+   "note": "ศาลปกครองระบุว่าแบบเป็นตัวอย่าง ไม่จำเป็นต้องทำตามแบบ"
+  },
+  {
+   "id": "admin_fee_refund",
+   "court": "ศาลปกครอง",
+   "title": "คำร้องขอรับเงินค่าธรรมเนียมศาลคืน",
+   "status": "fill",
+   "map": "admin_fee_refund.json",
+   "original": {
+    "file": "originals/admin/05_fee_refund.pdf",
+    "sha256": "d5edbed0a490e55fc3b873056288896cbbbe7d2ac421684372cc85d22e0692fd",
+    "url": "https://www.admincourt.go.th/service/service-form",
+    "fetched": "2026-12-15"
+   },
+   "court_prefix": true,
+   "note": "ศาลปกครองระบุว่าแบบเป็นตัวอย่าง ไม่จำเป็นต้องทำตามแบบ"
+  },
+  {
+   "id": "lbchnc_rep_appointment",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(รง.๕) บันทึกการแต่งตั้งผู้แทนโจทก์",
+   "status": "original_only",
+   "note": "ไฟล์ Word ของศาล ยังไม่ได้ทำแบบในระบบ — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32329",
+    "fetched": "2026-12-16",
+    "file": "originals/lbchnc/01_rg5_rep_appointment.doc",
+    "sha256": "530747ac6ed35b4d36e3222dcdc4b14d35dffb40ae6dd0d6ec4550bc31420c40"
+   }
+  },
+  {
+   "id": "lbchnc_rep_appointment_cont",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "ใบต่อ บันทึกการแต่งตั้งผู้แทนโจทก์",
+   "status": "original_only",
+   "note": "ไฟล์ Word ของศาล (ใบต่อของ รง.๕) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32330",
+    "fetched": "2026-12-16",
+    "file": "originals/lbchnc/02_rg5_rep_appointment_cont.docx",
+    "sha256": "9a6d7cd4b5a87cc6421e1d7452435d4f50c4efce9cd6fd9c63e72be930fed942"
+   }
+  },
+  {
+   "id": "lbchnc_premediation",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง",
+   "status": "original_only",
+   "note": "ไฟล์ Word ของศาล (ช่องประเภทข้อพิพาทในแบบเป็นของคดีแพ่ง เช่น สินเชื่อ มรดก ที่ดิน) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/422232",
+    "fetched": "2026-12-16",
+    "file": "originals/lbchnc/03_premediation_request.doc",
+    "sha256": "77f53c00abd89b01bc9b111ab30502e1140d3ddfd24d7460eaa12eb6800358dd"
+   }
+  },
+  {
+   "id": "lbchnc_complaint_consolidated_main",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(รง.๑) คำฟ้อง Version 1.5 รวมพิจารณา สำนวนหลัก",
+   "status": "original_only",
+   "note": "รง.๑ ฉบับทั่วไป (Version 1.4) ใช้ court_form.py labor_complaint ที่ศาลแรงงานภาค ๒ ได้ · ฉบับรวมพิจารณาสองไฟล์นี้ยังไม่ได้ทำ — ส่งไฟล์ต้นฉบับ",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32323",
+    "fetched": "2026-12-16",
+    "file": "originals/lbchnc/04_rg1_v1_5_main.docx",
+    "sha256": "e957c6d873aaa17891816e5c524fe2b5c346dc88ff529d1d3fba5dd99941dbb6"
+   }
+  },
+  {
+   "id": "lbchnc_complaint_consolidated_joined",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(รง.๑) คำฟ้อง Version 1.2 รวมพิจารณา สำนวนพ่วง",
+   "status": "original_only",
+   "note": "รง.๑ ฉบับทั่วไป (Version 1.4) ใช้ court_form.py labor_complaint ที่ศาลแรงงานภาค ๒ ได้ · ฉบับรวมพิจารณาสองไฟล์นี้ยังไม่ได้ทำ — ส่งไฟล์ต้นฉบับ",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32323",
+    "fetched": "2026-12-16",
+    "file": "originals/lbchnc/05_rg1_v1_2_joined.docx",
+    "sha256": "7a68f6344fca49373d57cac0e8b0e25aea71652fde96c2a4357f5e94400e7058"
+   }
+  },
+  {
+   "id": "cccm2_bail_request",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+   "title": "คำร้องขอปล่อยชั่วคราว",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm2.coj.go.th/th/content/page/index/id/229843",
+    "file_url": "https://cccm2.coj.go.th/cms/s129/u478/%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94/%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%AD%E0%B8%9B%E0%B8%A5%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%A7%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A7_1_2565.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm2/01_bail_request.pdf",
+    "sha256": "7d3e76acd23ef50f90a1e8240ea39d925c214215131ddb0192492c989ecaea43"
+   }
+  },
+  {
+   "id": "cccm2_bail_request_surety",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+   "title": "คำร้องขอปล่อยชั่วคราว (ผู้ร้องขอประกันยื่น)",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm2.coj.go.th/th/content/page/index/id/229843",
+    "file_url": "https://cccm2.coj.go.th/cms/s129/u478/%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94/%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%9A%E0%B9%80%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B8%A7_%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B8%B5%E0%B8%9C%E0%B8%B9%E0%B9%89%E0%B8%82%E0%B8%AD%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%A2%E0%B8%B7%E0%B9%88.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm2/02_bail_request_surety.pdf",
+    "sha256": "952db24576c272f5b87ca09fb3a2c5cf1bb3ec700c2193bfce398aee46f92f83"
+   }
+  },
+  {
+   "id": "cccm2_bail_request_surety_2",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+   "title": "คำร้องขอปล่อยชั่วคราว (ผู้ร้องขอประกันยื่น) ไฟล์ที่สอง",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm2.coj.go.th/th/content/category/detail/id/13911/iid/379278",
+    "file_url": "https://cccm2.coj.go.th/cms/s129/u478/%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94/25690930%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A5%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%A7%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A7_%E0%B8%9C%E0%B8%B9%E0%B9%89%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm2/03_bail_request_surety_2.pdf",
+    "sha256": "d82561176d78b04611e6d4d3eaee1c2ac9369ee0c7da294db97ac302aa5b8125"
+   }
+  },
+  {
+   "id": "cccm2_bail_no_security",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+   "title": "คำร้องขอให้ปล่อยชั่วคราวโดยไม่มีประกัน",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm2.coj.go.th/th/content/page/index/id/229843",
+    "file_url": "https://cccm2.coj.go.th/cms/s129//u478/%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94/%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%AD%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B8%9B%E0%B8%A5%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%A7%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A7%E0%B9%82%E0%B8%94%E0%B8%A2%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm2/04_bail_no_security.pdf",
+    "sha256": "18429b95989d6ae1795b1bd90e212bfe142a5edba71e8e4ec81426c6ecae5723"
+   }
+  },
+  {
+   "id": "cccm2_appeal_bail_order",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+   "title": "คำร้องอุทธรณ์คำสั่ง (ไม่ให้ปล่อยชั่วคราว)",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm2.coj.go.th/th/content/page/index/id/229843",
+    "file_url": "https://cccm2.coj.go.th/cms/s129/u478/%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94/%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B8%84%E0%B8%B3%E0%B8%AA%E0%B8%B1%E0%B9%88%E0%B8%87_1_.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm2/05_appeal_bail_order.pdf",
+    "sha256": "dae33cfc9d32901a053a66dfb4d22aa08810a4d0783662a2fc1c1d7eeea3e5e7"
+   }
+  },
+  {
+   "id": "cccm5_bail_before_filing",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
+   "title": "คำร้องขอปล่อยชั่วคราว ล่วงหน้าก่อนวันฟ้องคดี",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/112076",
+    "file_url": "https://cccm5.coj.go.th/th/file/get/file/20190131f960e712142a69384719fec596b04b61110826.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm5/01_bail_before_filing.pdf",
+    "sha256": "bfe4f0e7282681b77885a3f650ee9d3352b7b0e05ac2bc959a062354cab5f9b3"
+   }
+  },
+  {
+   "id": "cccm5_bail_trial",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
+   "title": "คำร้องให้ปล่อยชั่วคราวระหว่างพิจารณา",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/112076",
+    "file_url": "https://cccm5.coj.go.th/th/file/get/file/20191021d41d8cd98f00b204e9800998ecf8427e165257.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm5/02_bail_trial.pdf",
+    "sha256": "b7e9a7c037c87a1d16b31e98220878eec1661b05733924136d94701fe2b4d88f"
+   }
+  },
+  {
+   "id": "cccm5_report_return",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
+   "title": "คำร้องขอรายงานตัวกลับเข้ามาในราชอาณาจักร",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/335885",
+    "file_url": "https://cccm5.coj.go.th/th/file/get/file/20230220d41d8cd98f00b204e9800998ecf8427e101307.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm5/03_report_return.pdf",
+    "sha256": "b9bac7cea35605640d5a05925903dd1ca60877c72395eb31e1a4bcb9dc4b291e"
+   }
+  },
+  {
+   "id": "cccm5_withdraw_security",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
+   "title": "คำร้องขอถอนคืนหลักประกัน",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/69692",
+    "file_url": "https://cccm5.coj.go.th/cms/s217//u566/PDF%20File/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%82%E0%B8%AD%E0%B8%9B%E0%B8%A5%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%A7%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A7/%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%AD%E0%B8%96%E0%B8%AD%E0%B8%99%E0%B8%84%E0%B8%B7%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99.doc",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm5/04_withdraw_security.doc",
+    "sha256": "03f4716223e374f648c4d88b21ba91552be705b90a4bc53fda036ef591d56557"
+   }
+  },
+  {
+   "id": "cccm6_travel_abroad",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๖",
+   "title": "คำร้องขอเดินทางออกนอกราชอาณาจักร",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm6.coj.go.th/th/content/category/detail/id/35/cid/14142/iid/399749",
+    "file_url": "https://cccm6.coj.go.th/th/file/get/file/20240215d41d8cd98f00b204e9800998ecf8427e132347.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm6/01_travel_abroad.pdf",
+    "sha256": "a746020be657f2b91dda1d4e5a811a1b3ec3969a08a6a459b29f6bc7091d4889"
+   }
+  },
+  {
+   "id": "cccm6_report_return",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๖",
+   "title": "คำร้องขอรายงานตัวกลับจากต่างประเทศ",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm6.coj.go.th/th/content/category/detail/id/35/cid/14142/iid/399752",
+    "file_url": "https://cccm6.coj.go.th/th/file/get/file/20240215d41d8cd98f00b204e9800998ecf8427e132421.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm6/02_report_return.pdf",
+    "sha256": "1e70cce49e6948b956eba76ab70905bff946d78af5e91de0389066b4fc393b9e"
+   }
+  },
+  {
+   "id": "cccm7_damages_44_1",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๗",
+   "title": "คำร้องเรียกค่าเสียหายตาม ป.วิ.อ. มาตรา ๔๔/๑",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm7.coj.go.th/th/content/category/detail/id/11420/iid/234202",
+    "file_url": "https://cccm7.coj.go.th/th/file/get/file/202103022f3079f27e8c0607945e7e61d3522fc6112705.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm7/01_damages_44_1.pdf",
+    "sha256": "899bfb7f4f99ca9081102004f05fe8d61219a26b098db4609d029b3424abce5c"
+   }
+  },
+  {
+   "id": "cccm7_44_1_join_prosecutor",
+   "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๗",
+   "title": "คำร้องตามมาตรา ๔๔/๑ และคำร้องขอเข้าร่วมเป็นโจทก์กับพนักงานอัยการ",
+   "status": "original_only",
+   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://cccm7.coj.go.th/th/content/category/detail/id/11420/iid/234202",
+    "file_url": "https://cccm7.coj.go.th/th/file/get/file/202103025fc66db4e867674112979c9c2962aab6112705.pdf",
+    "fetched": "2026-12-18",
+    "file": "originals/cccm7/02_44_1_join_prosecutor.pdf",
+    "sha256": "371a9bc96138d4adafb4855b93dce07af40549fbb8ec56e33abae4e3aeb12654"
+   }
   }
  ]
 }
