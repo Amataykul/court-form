@@ -213,11 +213,21 @@ def fill(spec_path, out_pdf):
     court = (S.get("court") or "").strip()
     if court and not court.startswith("ศาล"):
         court = "ศาล" + court            # court_form.py รับชื่อศาลแบบไม่มีคำว่า ศาล — รับได้ทั้งสองแบบ
-    if court != e["court"]:
-        raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{e["court"]} แต่ spec ระบุศาล "{court}" — แบบของศาลใดใช้กับศาลนั้นเท่านั้น')
+    # แบบที่พิมพ์ชื่อศาลเว้นช่อง (เช่น "ศาลปกครอง……") ใช้ได้ทุกศาลที่ขึ้นต้นด้วยชื่อนั้น
+    # ทะเบียนตั้ง court_prefix: true และแผนที่มีช่อง court_suffix ซึ่งสคริปต์เติมจากชื่อศาลใน spec เอง
+    prefix = e.get("court_prefix")
+    if prefix and court.startswith(e["court"]) and len(court) > len(e["court"]):
+        pass
+    elif court != e["court"]:
+        want = f'{e["court"]}… (เช่น {e["court"]}กลาง)' if prefix else e["court"]
+        raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{want} แต่ spec ระบุศาล "{court}" — แบบของศาลใดใช้กับศาลนั้นเท่านั้น')
     M = load_map(e)
     src = original_path(e)
-    raw = S.get("fields", {})
+    raw = dict(S.get("fields", {}))
+    if prefix:
+        if raw.get("court_suffix"):
+            raise SystemExit('ช่อง court_suffix สคริปต์เติมจากชื่อศาลใน spec เอง — ไม่ต้องใส่ใน fields')
+        raw["court_suffix"] = court[len(e["court"]):].strip()
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:
