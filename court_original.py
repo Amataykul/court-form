@@ -216,11 +216,19 @@ def fill(spec_path, out_pdf):
     # แบบที่พิมพ์ชื่อศาลเว้นช่อง (เช่น "ศาลปกครอง……") ใช้ได้ทุกศาลที่ขึ้นต้นด้วยชื่อนั้น
     # ทะเบียนตั้ง court_prefix: true และแผนที่มีช่อง court_suffix ซึ่งสคริปต์เติมจากชื่อศาลใน spec เอง
     prefix = e.get("court_prefix")
+    # แบบที่ไม่พิมพ์ชื่อศาลเจ้าของแบบ (เว้นช่องชื่อศาลหรือไม่มีชื่อศาลเลย) ใช้ได้ทุกศาลในกลุ่มเดียวกัน
+    # ทะเบียนตั้ง court_family: "<ชื่อกลุ่มศาล>" (ผู้ใช้กำหนด 18 ธ.ค. 2569: ศาลอาญาคดีทุจริตฯ ทุกภาคใช้แบบชุดเดียวกัน)
+    # แบบที่พิมพ์ชื่อศาลไว้ในตัวแบบ ใช้ได้เฉพาะศาลนั้น เพราะชื่อศาลที่พิมพ์ไว้จะผิด
+    family = e.get("court_family")
     if prefix and court.startswith(e["court"]) and len(court) > len(e["court"]):
+        pass
+    elif family and court.startswith(family) and len(court) > len(family):
         pass
     elif court != e["court"]:
         want = f'{e["court"]}… (เช่น {e["court"]}กลาง)' if prefix else e["court"]
-        raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{want} แต่ spec ระบุศาล "{court}" — แบบของศาลใดใช้กับศาลนั้นเท่านั้น')
+        if family:
+            raise SystemExit(f'แบบ {e["id"]} ใช้ได้กับ{family}ทุกภาค (ระบุชื่อเต็ม เช่น {family}ภาค ๓ หรือ {family}กลาง) แต่ spec ระบุศาล "{court}"')
+        raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{want} แต่ spec ระบุศาล "{court}" — แบบนี้พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้กับศาลอื่นไม่ได้')
     M = load_map(e)
     src = original_path(e)
     raw = dict(S.get("fields", {}))
@@ -228,6 +236,13 @@ def fill(spec_path, out_pdf):
         if raw.get("court_suffix"):
             raise SystemExit('ช่อง court_suffix สคริปต์เติมจากชื่อศาลใน spec เอง — ไม่ต้องใส่ใน fields')
         raw["court_suffix"] = court[len(e["court"]):].strip()
+    if family and "court_name" in M["fields"]:
+        # ช่อง "ศาล……" ของแบบ: เติมจากชื่อศาลใน spec (ตัดคำว่า ศาล ที่แบบพิมพ์ไว้แล้ว) ถ้าใส่เองต้องตรงกัน
+        want_name = court[len("ศาล"):]
+        given = (raw.get("court_name") or "").strip()
+        if given and given.removeprefix("ศาล") != want_name:
+            raise SystemExit(f'ช่อง court_name "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
+        raw["court_name"] = want_name
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:
@@ -358,7 +373,8 @@ def main():
             print(c)
             for e in es:
                 st = {"fill": "กรอกลงต้นฉบับได้", "original_only": "ส่งต้นฉบับให้กรอกเอง", "court_form": "ใช้ court_form.py"}.get(e["status"], e["status"])
-                print(f'  {e["id"]:34s} {e["title"]}  [{st}]')
+                fam = f' · ใช้ได้ทุก{e["court_family"]}' if e.get("court_family") else ""
+                print(f'  {e["id"]:34s} {e["title"]}  [{st}{fam}]')
         return 0
     if a.fields:
         e = entry(a.fields)

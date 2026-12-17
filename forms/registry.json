@@ -545,7 +545,8 @@
     "fetched": "2026-12-18",
     "file": "originals/cccm2/01_bail_request.pdf",
     "sha256": "7d3e76acd23ef50f90a1e8240ea39d925c214215131ddb0192492c989ecaea43"
-   }
+   },
+   "court_family": "ศาลอาญาคดีทุจริตและประพฤติมิชอบ"
   },
   {
    "id": "cccm2_bail_request_surety",
@@ -601,7 +602,8 @@
     "fetched": "2026-12-18",
     "file": "originals/cccm2/05_appeal_bail_order.pdf",
     "sha256": "dae33cfc9d32901a053a66dfb4d22aa08810a4d0783662a2fc1c1d7eeea3e5e7"
-   }
+   },
+   "court_family": "ศาลอาญาคดีทุจริตและประพฤติมิชอบ"
   },
   {
    "id": "cccm5_bail_before_filing",
@@ -699,7 +701,8 @@
     "file": "originals/cccm7/01_damages_44_1.pdf",
     "sha256": "899bfb7f4f99ca9081102004f05fe8d61219a26b098db4609d029b3424abce5c"
    },
-   "map": "cccm7_damages_44_1.json"
+   "map": "cccm7_damages_44_1.json",
+   "court_family": "ศาลอาญาคดีทุจริตและประพฤติมิชอบ"
   },
   {
    "id": "cccm7_44_1_join_prosecutor",
@@ -713,7 +716,8 @@
     "fetched": "2026-12-18",
     "file": "originals/cccm7/02_44_1_join_prosecutor.pdf",
     "sha256": "371a9bc96138d4adafb4855b93dce07af40549fbb8ec56e33abae4e3aeb12654"
-   }
+   },
+   "court_family": "ศาลอาญาคดีทุจริตและประพฤติมิชอบ"
   }
  ]
 }
