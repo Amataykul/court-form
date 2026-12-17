@@ -635,15 +635,15 @@
    "id": "cccm5_report_return",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
    "title": "คำร้องขอรายงานตัวกลับเข้ามาในราชอาณาจักร",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
    "original": {
     "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/335885",
     "file_url": "https://cccm5.coj.go.th/th/file/get/file/20230220d41d8cd98f00b204e9800998ecf8427e101307.pdf",
     "fetched": "2026-12-18",
     "file": "originals/cccm5/03_report_return.pdf",
     "sha256": "b9bac7cea35605640d5a05925903dd1ca60877c72395eb31e1a4bcb9dc4b291e"
-   }
+   },
+   "map": "cccm5_report_return.json"
   },
   {
    "id": "cccm5_withdraw_security",
@@ -663,43 +663,43 @@
    "id": "cccm6_travel_abroad",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๖",
    "title": "คำร้องขอเดินทางออกนอกราชอาณาจักร",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
    "original": {
     "url": "https://cccm6.coj.go.th/th/content/category/detail/id/35/cid/14142/iid/399749",
     "file_url": "https://cccm6.coj.go.th/th/file/get/file/20240215d41d8cd98f00b204e9800998ecf8427e132347.pdf",
     "fetched": "2026-12-18",
     "file": "originals/cccm6/01_travel_abroad.pdf",
     "sha256": "a746020be657f2b91dda1d4e5a811a1b3ec3969a08a6a459b29f6bc7091d4889"
-   }
+   },
+   "map": "cccm6_travel_abroad.json"
   },
   {
    "id": "cccm6_report_return",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๖",
    "title": "คำร้องขอรายงานตัวกลับจากต่างประเทศ",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
    "original": {
     "url": "https://cccm6.coj.go.th/th/content/category/detail/id/35/cid/14142/iid/399752",
     "file_url": "https://cccm6.coj.go.th/th/file/get/file/20240215d41d8cd98f00b204e9800998ecf8427e132421.pdf",
     "fetched": "2026-12-18",
     "file": "originals/cccm6/02_report_return.pdf",
     "sha256": "1e70cce49e6948b956eba76ab70905bff946d78af5e91de0389066b4fc393b9e"
-   }
+   },
+   "map": "cccm6_report_return.json"
   },
   {
    "id": "cccm7_damages_44_1",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๗",
    "title": "คำร้องเรียกค่าเสียหายตาม ป.วิ.อ. มาตรา ๔๔/๑",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
    "original": {
     "url": "https://cccm7.coj.go.th/th/content/category/detail/id/11420/iid/234202",
     "file_url": "https://cccm7.coj.go.th/th/file/get/file/202103022f3079f27e8c0607945e7e61d3522fc6112705.pdf",
     "fetched": "2026-12-18",
     "file": "originals/cccm7/01_damages_44_1.pdf",
     "sha256": "899bfb7f4f99ca9081102004f05fe8d61219a26b098db4609d029b3424abce5c"
-   }
+   },
+   "map": "cccm7_damages_44_1.json"
   },
   {
    "id": "cccm7_44_1_join_prosecutor",
