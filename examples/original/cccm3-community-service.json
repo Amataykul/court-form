@@ -1,0 +1,33 @@
+{
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๙",
+ "form": "cccm3_community_service",
+ "fields": {
+  "black_no": "อท ๑๒",
+  "black_year": "๖๙",
+  "red_no": "อท ๓๔",
+  "red_year": "๖๙",
+  "day": "๑๘",
+  "month": "ธันวาคม",
+  "year": "๖๙",
+  "plaintiff": "พนักงานอัยการ สำนักงานคดีปราบปรามการทุจริต ภาค ๙",
+  "defendant": "นายสมชาย ใจดี",
+  "petitioner": "นายสมชาย ใจดี",
+  "race": "ไทย",
+  "nationality": "ไทย",
+  "occupation": "รับจ้าง",
+  "birth_day": "๑",
+  "birth_month": "มกราคม",
+  "birth_year": "๒๕๒๐",
+  "age": "๔๙",
+  "house_no": "๑๒๓",
+  "road": "ราชดำเนิน",
+  "subdistrict": "บ่อยาง",
+  "district": "เมืองสงขลา",
+  "province": "สงขลา",
+  "phone": "๐๘๑ ๒๓๔ ๕๖๗๘",
+  "sentence": "ปรับ ๒๐,๐๐๐ บาท",
+  "offense": "เจ้าพนักงานปฏิบัติหน้าที่โดยมิชอบ",
+  "work_public": "1",
+  "reason": "มีเวลาว่างในช่วงวันหยุดและอยู่ใกล้สถานที่ทำงาน"
+ }
+}

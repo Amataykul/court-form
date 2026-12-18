@@ -209,7 +209,8 @@ def fill(spec_path, out_pdf):
     if e is None:
         raise SystemExit(f'ไม่พบแบบ "{S.get("form")}" ในทะเบียน — ดูรายการด้วย --list')
     if e["status"] != "fill":
-        raise SystemExit(f'แบบ {e["id"]} สถานะ "{e["status"]}": {e.get("note", "")} — ต้นฉบับ: {e["original"].get("url", "")}')
+        raise SystemExit(f'แบบ {e["id"]} สถานะ "{e["status"]}": {e.get("note", "")} — ต้นฉบับ: {e["original"].get("url", "")}'
+                         + (f' · คัดไฟล์ต้นฉบับด้วย court_original.py --original {e["id"]} <โฟลเดอร์>' if "file" in e.get("original", {}) else ""))
     court = (S.get("court") or "").strip()
     if court and not court.startswith("ศาล"):
         court = "ศาล" + court            # court_form.py รับชื่อศาลแบบไม่มีคำว่า ศาล — รับได้ทั้งสองแบบ
@@ -363,7 +364,24 @@ def main():
     ap.add_argument("out", nargs="?")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--fields")
+    ap.add_argument("--original", nargs=2, metavar=("ID", "OUTDIR"),
+                    help="คัดไฟล์ต้นฉบับของศาล (ดึงจากคลังถ้าไม่มีในเครื่อง ตรวจ sha256) ไปไว้ที่ OUTDIR — ใช้ส่งแบบที่สถานะ ส่งต้นฉบับให้กรอกเอง")
     a = ap.parse_args()
+    if a.original:
+        e = entry(a.original[0])
+        if e is None or "file" not in e.get("original", {}):
+            raise SystemExit(f"ไม่พบแบบ {a.original[0]} ในทะเบียน (ดู --list)")
+        import shutil
+        src = original_path(e)
+        os.makedirs(a.original[1], exist_ok=True)
+        import re as _re
+        import unicodedata as _ud
+        keep = "".join(c if (_ud.category(c)[0] in "LMN" or c in " .-") else " " for c in e["title"].replace("/", "-"))
+        name = _re.sub(r"\s+", " ", keep).strip()[:80]
+        dst = os.path.join(a.original[1], name + os.path.splitext(src)[1])
+        shutil.copy(src, dst)
+        print(f'คัดต้นฉบับแล้ว: {dst}\nศาล: {e["court"]} · ที่มา: {e["original"].get("url", "")} · ดึงเมื่อ {e["original"].get("fetched", "")} · sha256 ตรงทะเบียน')
+        return 0
     if a.list:
         R = registry()
         by = {}
