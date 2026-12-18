@@ -244,6 +244,14 @@ def fill(spec_path, out_pdf):
         if given and given.removeprefix("ศาล") != want_name:
             raise SystemExit(f'ช่อง {ck} "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
         raw[ck] = want_name
+    for k, f in M["fields"].items():
+        # ช่องที่แบบให้กรอกซ้ำ (เช่น ชื่อ เลขคดี ในหลายหน้า) ตั้ง "same": <ช่องหลัก> ในแผนที่ — เติมจากช่องหลัก ห้ามใส่เอง
+        if f.get("same"):
+            if k in raw:
+                errors.append(f'ช่อง "{k}" เติมจากช่อง "{f["same"]}" เอง — ไม่ต้องใส่ใน fields')
+                raw.pop(k)
+            if raw.get(f["same"]):
+                raw[k] = raw[f["same"]]
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:
@@ -401,8 +409,8 @@ def main():
         M = load_map(e)
         print(f'{e["title"]} · {e["court"]} · {M["pages"]} หน้า')
         for k, f in M["fields"].items():
-            kind = {"boxes": f'ช่องตัวเลข {len(f.get("boxes", []))} ช่อง', "check": "ช่องกา (ใส่ ✓ เมื่อค่าไม่ว่าง)"}.get(f.get("kind"), f'{len(f["segs"])} บรรทัด')
-            print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else ""))
+            kind = {"boxes": f'ช่องตัวเลข {len(f.get("boxes", []))} ช่อง', "check": "ช่องกา (ใส่ ✓ เมื่อค่าไม่ว่าง)"}.get(f.get("kind")) or f'{len(f.get("segs", []))} บรรทัด'
+            print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else "") + (f' · เติมจากช่อง {f["same"]} เอง ไม่ต้องใส่' if f.get("same") else ""))
         return 0
     if not (a.spec and a.out):
         ap.error("ต้องระบุ spec และไฟล์ผล")

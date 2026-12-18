@@ -1,0 +1,21 @@
+{
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๔",
+ "form": "cccm4_bail_single",
+ "fields": {
+  "black_no": "๑๒",
+  "case_no_2": "๓๔",
+  "case_no_2_year": "๖๓",
+  "day": "๑๙",
+  "month": "ธันวาคม",
+  "year": "๖๙",
+  "defendant": "นายสมชาย ใจดี",
+  "petitioner": "นายสมชาย ใจดี",
+  "stage_trial": "1",
+  "with_security": "1",
+  "security_now": "เงินสด จำนวน ๕๐,๐๐๐ บาท",
+  "security_now_baht": "๕๐,๐๐๐",
+  "later_cash": "1",
+  "later_cash_baht": "๑๕๐,๐๐๐",
+  "signer_name": "นายสมชาย ใจดี"
+ }
+}
