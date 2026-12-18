@@ -236,13 +236,13 @@ def fill(spec_path, out_pdf):
         if raw.get("court_suffix"):
             raise SystemExit('ช่อง court_suffix สคริปต์เติมจากชื่อศาลใน spec เอง — ไม่ต้องใส่ใน fields')
         raw["court_suffix"] = court[len(e["court"]):].strip()
-    if family and "court_name" in M["fields"]:
-        # ช่อง "ศาล……" ของแบบ: เติมจากชื่อศาลใน spec (ตัดคำว่า ศาล ที่แบบพิมพ์ไว้แล้ว) ถ้าใส่เองต้องตรงกัน
+    for ck in [k for k in M["fields"] if family and (k == "court_name" or k.endswith("_court_name"))]:
+        # ช่อง "ศาล……" ของแบบ (ทุกหน้า): เติมจากชื่อศาลใน spec (ตัดคำว่า ศาล ที่แบบพิมพ์ไว้แล้ว) ถ้าใส่เองต้องตรงกัน
         want_name = court[len("ศาล"):]
-        given = (raw.get("court_name") or "").strip()
+        given = (raw.get(ck) or "").strip()
         if given and given.removeprefix("ศาล") != want_name:
-            raise SystemExit(f'ช่อง court_name "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
-        raw["court_name"] = want_name
+            raise SystemExit(f'ช่อง {ck} "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
+        raw[ck] = want_name
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:

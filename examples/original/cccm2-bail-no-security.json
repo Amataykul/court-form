@@ -1,0 +1,33 @@
+{
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+ "form": "cccm2_bail_no_security",
+ "fields": {
+  "black_no": "๑๒",
+  "black_year": "๖๙",
+  "day": "๑๘",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙",
+  "plaintiff": "พนักงานอัยการ สำนักงานคดีปราบปรามการทุจริต ภาค ๒",
+  "defendant": "นายสมชาย ใจดี",
+  "petitioner": "นายสมชาย ใจดี",
+  "petitioner_id": "3409900123456",
+  "race": "ไทย",
+  "nationality": "ไทย",
+  "occupation": "ค้าขาย",
+  "birth_day": "๑",
+  "birth_year": "๒๕๒๐",
+  "age": "๔๙",
+  "defendant_no": "๑",
+  "drafter": "นายสมชาย ใจดี",
+  "drafter_defendant_no": "๑",
+  "oath_name": "นายสมชาย ใจดี",
+  "house_no": "๑๒๓",
+  "moo": "๔",
+  "road": "สุขุมวิท",
+  "subdistrict": "บ้านสวน",
+  "district": "เมืองชลบุรี",
+  "province": "ชลบุรี",
+  "postcode": "๒๐๐๐๐",
+  "phone": "๐๘๑ ๒๓๔ ๕๖๗๘"
+ }
+}
