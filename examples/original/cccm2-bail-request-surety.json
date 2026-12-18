@@ -1,0 +1,19 @@
+{
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๒",
+ "form": "cccm2_bail_request_surety",
+ "fields": {
+  "black_no": "อท ๑๒",
+  "black_year": "๖๙",
+  "day": "๑๘",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙",
+  "plaintiff": "พนักงานอัยการ สำนักงานคดีปราบปรามการทุจริต ภาค ๒",
+  "defendant": "นายสมชาย ใจดี",
+  "petitioner": "นางสมศรี ใจดี",
+  "bail_for": "นายสมชาย ใจดี",
+  "stage_trial": "1",
+  "with_security": "1",
+  "sec_cash": "1",
+  "cash_baht": "๒๐๐,๐๐๐"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๔",
+ "form": "cccm7_44_1_join_prosecutor",
+ "fields": {
+  "join_black_no": "๑๒๓",
+  "join_black_year": "๖๙",
+  "join_day": "๑๘",
+  "join_month": "ธันวาคม",
+  "join_year": "๖๙",
+  "join_prosecutor_office": "สำนักงานคดีปราบปรามการทุจริต ภาค ๔",
+  "join_petitioner": "นายมานะ ขยันยิ่ง",
+  "join_defendant": "นายสมชาย ใจดี",
+  "join_petitioner_name": "นายมานะ ขยันยิ่ง",
+  "join_occupation": "รับราชการ",
+  "join_birth_day": "๑",
+  "join_birth_month": "มกราคม",
+  "join_birth_year": "๒๕๒๐",
+  "join_age": "๔๙",
+  "join_house_no": "๕๕",
+  "join_moo": "๒",
+  "join_road": "หน้าเมือง",
+  "join_subdistrict": "ในเมือง",
+  "join_district": "เมืองขอนแก่น",
+  "join_province": "ขอนแก่น",
+  "join_phone": "๐๘๒ ๑๑๑ ๒๒๒๒",
+  "join_hearing": "สืบพยานโจทก์",
+  "join_hearing_date": "๑๐ กุมภาพันธ์ ๒๕๗๐",
+  "join_drafter": "นายมานะ ขยันยิ่ง"
+ }
+}
