@@ -101,6 +101,38 @@ def norm(s):
     return "".join(ch for ch in s if not ch.isspace())
 
 
+# ช่องหลายบรรทัด: ห้ามตัดกลางคำประสมกฎหมาย (keep_words ของ court_form) ชื่อสถานที่หลังคำบอกที่ตั้ง และชื่อบุคคล
+_TH = "[\u0E01-\u0E4E]"
+_KW = "ตำบล|อำเภอ|จังหวัด|แขวง|ถนน|ซอย|หมู่บ้าน|ต\\.|อ\\.|จ\\."
+PLACE_RE = re.compile(rf"(?:{_KW})\s?(?:(?!{_KW}){_TH}){{1,30}}(?=[^\u0E01-\u0E4E]|$|{_KW})")
+PERSON_RE = re.compile(rf"(?:นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s?{_TH}{{1,25}}\s{_TH}{{1,25}}(?=[^\u0E01-\u0E4E]|$)")
+
+
+def protect(val):
+    """ใส่เครื่องหมาย \uE001…\uE002 รอบช่วงที่ห้ามตัดบรรทัดกลางช่วง"""
+    rng = [(m.start(), m.end()) for pat in (PLACE_RE, PERSON_RE) for m in pat.finditer(val)]
+    kr = cf.protect_ranges(val)  # ใช้กติกาเดียวกับ court_form (คำประสม เลขที่ วันที่ จำนวน)
+    i = j = 0
+    while i < len(kr):
+        if kr[i] == "\x01":
+            k = kr.index("\x02", i)
+            seg_ = kr[i + 1:k].replace("\x01", "").replace("\x02", "")
+            rng.append((j, j + len(seg_)))
+            j += len(seg_); i = k + 1
+        else:
+            j += 1; i += 1
+    rng.sort()
+    merged = []
+    for a, b in rng:
+        if merged and a < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+        else:
+            merged.append((a, b))
+    for a, b in reversed(merged):
+        val = val[:a] + "\uE001" + val[a:b] + "\uE002" + val[b:]
+    return val
+
+
 FILL_JS = r"""
 (args) => {
   const [MIN, STEP] = args, out = {};
@@ -109,16 +141,27 @@ FILL_JS = r"""
   meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0';
   document.body.appendChild(meas);
   const width = (t, pt) => { meas.style.fontSize = pt + 'pt'; meas.textContent = t; return meas.getBoundingClientRect().width; };
+  // ช่วงที่ห้ามตัดกลาง (\uE001…\uE002) มาจาก protect_ranges ฝั่ง Python — ลองแบบคงช่วงก่อนจนถึงขนาดต่ำสุด แล้วจึงยอมตัดตามคำ
+  const toks = (t, keep) => {
+    const cut = x => [...seg.segment(x)].map(s => s.segment);
+    if (!keep) return cut(t.replace(/[\uE001\uE002]/g, ''));
+    const out = [], re = /\uE001([^\uE002]*)\uE002/g; let last = 0, m;
+    while ((m = re.exec(t))) { out.push(...cut(t.slice(last, m.index)), m[1]); last = re.lastIndex; }
+    out.push(...cut(t.slice(last)));
+    return out.filter(x => x !== '');
+  };
   for (const g of document.querySelectorAll('[data-field]')) {
-    const name = g.dataset.field, text = g.dataset.text, lines = [...g.querySelectorAll('.ln')];
-    let pt = parseFloat(g.dataset.pt), ok = false, parts = [];
-    for (; pt >= MIN - 1e-6; pt -= STEP) {
+    const name = g.dataset.field, text = g.dataset.text, prot = g.dataset.prot || text, lines = [...g.querySelectorAll('.ln')];
+    let pt = parseFloat(g.dataset.pt), ok = false, parts = [], split = false;
+    for (const keep of (lines.length === 1 ? [true] : [true, false])) {
+     split = !keep;
+     for (pt = parseFloat(g.dataset.pt); pt >= MIN - 1e-6; pt -= STEP) {
       parts = [];
       if (lines.length === 1) {
         if (width(text, pt) <= lines[0].getBoundingClientRect().width) { parts = [text]; ok = true; break; }
         continue;
       }
-      const words = [...seg.segment(text)].map(s => s.segment);
+      const words = toks(prot, keep);
       let i = 0;
       for (const ln of lines) {
         const w = ln.getBoundingClientRect().width;
@@ -127,10 +170,12 @@ FILL_JS = r"""
         parts.push(cur.trim());
       }
       if (i >= words.length) { ok = true; break; }
+     }
+     if (ok) break;
     }
     if (!ok) { out[name] = {ok: false}; continue; }
     lines.forEach((ln, k) => { const t = ln.querySelector('.tx'); t.style.fontSize = pt + 'pt'; t.textContent = parts[k] || ''; });
-    out[name] = {ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length, parts: parts.filter(x => x)};
+    out[name] = {ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length, parts: parts.filter(x => x), split};
   }
   meas.remove();
   return out;
@@ -174,7 +219,9 @@ def build_html(M, values, css_font):
             lns += (f'<div class="ln" style="left:{x0 + pad}pt;width:{x1 - x0 - 2 * pad}pt;'
                     f'top:{y - BASE_UP - 40}pt;text-align:{al}"><i class="st"></i><span class="tx"></span></div>')
             used.setdefault(name, []).append((p, x0, x1, y, None))
-        pages.setdefault(p, []).append(f'<div data-field="{_html.escape(name)}" data-text="{esc}" data-pt="{pt}">{lns}</div>')
+        prot = _html.escape(protect(val), quote=True) if len(f["segs"]) > 1 else esc
+        pages.setdefault(p, []).append(f'<div data-field="{_html.escape(name)}" data-text="{esc}" data-prot="{prot}" '
+                                       f'data-pt="{pt}">{lns}</div>')
     body = ""
     for p in range(1, M["pages"] + 1):
         body += f'<section class="pg">{"".join(pages.get(p, []))}</section>'
