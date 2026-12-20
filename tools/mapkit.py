@@ -14,7 +14,9 @@ class Form:
     def __init__(self, DET, OUT, court, fid, det, pdf, title, pages, page_size, center=()):
         self.DET, self.OUT, self.court, self.center = DET, OUT, court, set(center)
         self.id, self.title, self.pages, self.pdf, self.page_size = fid, title, pages, os.path.join(ROOT, pdf), page_size
-        self.det = {p: json.load(open(os.path.join(DET, f"{det}_{p}.json"))) for p in range(1, pages + 1)}
+        self.det = {p: json.load(open(os.path.join(DET, f"{det}_{p}.json"))) for p in range(1, pages + 1)
+                    if os.path.exists(os.path.join(DET, f"{det}_{p}.json"))}   # หน้าที่ไม่มีช่องกรอกไม่ต้อง detect
+        self.extra = {}   # คีย์เพิ่มของแผนที่ เช่น output_pages
         self.img = {}
         self.F, self.unfilled = {}, [SIGN]
 
@@ -52,6 +54,6 @@ class Form:
 
     def write(self):
         M = dict(form=self.id, title=self.title, court=self.court, page_size=self.page_size, pages=self.pages, font_pt=16,
-                 unfilled=self.unfilled, fields=self.F)
+                 unfilled=self.unfilled, fields=self.F, **self.extra)
         json.dump(M, open(os.path.join(self.OUT, self.id + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print(self.id, len(self.F), "ช่อง")

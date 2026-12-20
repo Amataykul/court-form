@@ -303,7 +303,11 @@ def fill(spec_path, out_pdf):
         if len(ro.pages) != M["pages"]:
             errors.append(f"ต้นฉบับมี {len(ro.pages)} หน้า แผนที่ช่องระบุ {M['pages']} หน้า")
         w = PdfWriter()
+        # output_pages: ต้นฉบับบางแบบต่อท้ายด้วยใบต่อเปล่าหลายหน้า (เช่น cccm3_salary_deduction ๓๑ หน้า) — ผลลัพธ์เก็บเฉพาะหน้าแรก N หน้า
+        keep = int(M.get("output_pages", len(ro.pages)))
         for i, page in enumerate(ro.pages):
+            if i >= keep:
+                break
             if i < len(rv.pages) and page.rotation % 360:
                 # หน้าที่ต้นฉบับตั้งค่าหมุนไว้ (เช่น ภาพสแกนของภาค ๕ หมุน 270) — แผนที่ช่องวัดจากหน้าที่หมุนแล้ว (หน้าตั้งตามที่เห็น)
                 # หมุนชั้นข้อความกลับเข้าพิกัดเดิมของหน้า ไม่แตะเนื้อหน้าต้นฉบับ (ย้ายการหมุนเข้าเนื้อหน้าทำให้ภาพสแกนถูกวาดใหม่ ด่านตรวจ ๖ ไม่ผ่าน)
