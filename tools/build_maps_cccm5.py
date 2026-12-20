@@ -5,55 +5,18 @@
 เลขคือ id ของเส้นที่ detect_fields.py พบ · ("g", id, k) = ช่องว่างลำดับ k ในเส้น id ที่ tools/ink_gaps.py หาได้จากภาพ
 [x0, x1, y] = ช่วงที่วัดจากภาพเอง (ไม่มีเส้นไข่ปลา เช่น ชื่อตัวบรรจงในวงเล็บ) · ช่องกา = [x, y, w, h] ระหว่างวงเล็บเหลี่ยม [ ] ที่วัดจากภาพ
 ต้นฉบับ 02_bail_trial.pdf ตั้งหน้าหมุน 270 องศา — พิกัดทุกค่าเป็นพิกัดของหน้าที่หมุนแล้ว (หน้าตั้ง) ตามที่ pdftoppm วาด
-court_original.py ย้ายการหมุนเข้าเนื้อหน้าก่อนซ้อนชั้นข้อความ"""
+court_original.py หมุนชั้นข้อความเข้าพิกัดเดิมของหน้า ไม่แตะเนื้อหน้าต้นฉบับ"""
 import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ink_gaps
+from mapkit import Form as _Form, SIGN, CHECK_NOTE
 
 DET, OUT = sys.argv[1:3]
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 R5 = "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕"
-SIGN = "ช่องลงชื่อ เว้นไว้ให้ลงลายมือชื่อจริง"
-CHECK_NOTE = "ช่องกาทุกช่องต้องได้จากผู้ใช้ ห้ามกาเอง"
 OVER = "เส้นไข่ปลาลงชื่ออยู่เหนือวงเล็บราว ๑๒ pt ด่านตรวจ ๗ นับจุดของเส้นนั้นเป็นตัวพิมพ์ จึงข้ามด่าน ๗ เฉพาะช่องนี้ (เปิดภาพตรวจแล้ว ๒๐ ธ.ค. ๒๕๖๙)"
 CENTER = {"day", "year", "age", "moo", "postcode", "condo_no"}
 
 
-class Form:
-    def __init__(self, fid, det, pdf, title, pages, page_size):
-        self.id, self.title, self.pages, self.pdf, self.page_size = fid, title, pages, os.path.join(ROOT, pdf), page_size
-        self.det = {p: json.load(open(os.path.join(DET, f"{det}_{p}.json"))) for p in range(1, pages + 1)}
-        self.img = {}
-        self.F, self.unfilled = {}, [SIGN]
-
-    def seg(self, p, i):
-        if isinstance(i, list): return [round(v, 1) for v in i]
-        if isinstance(i, tuple):
-            _, sid, k, *dy = i
-            s = next(s for s in self.det[p]["segs"] if s[0] == sid)
-            if p not in self.img: self.img[p] = ink_gaps.page_img(self.pdf, p)
-            gx = ink_gaps.gaps(self.img[p], s[1], s[2], s[3])
-            return [gx[k][0], gx[k][1], round(s[3] + (dy[0] if dy else 0), 1)]
-        return [round(v, 1) for v in next(s for s in self.det[p]["segs"] if s[0] == i)[1:]]
-
-    def join(self, p, a, b):
-        """เส้นไข่ปลาเส้นเดียวที่ detect แยกเป็นสองท่อน (ช่วงจุดเข้มต่างกัน)"""
-        sa, sb = self.seg(p, a), self.seg(p, b)
-        return [sa[0], sb[1], round((sa[2] + sb[2]) / 2, 1)]
-
-    def add(self, name, label, ids, p=1, **kw):
-        f = dict(label=label, p=p, segs=[self.seg(p, i) for i in ids])
-        if name in CENTER or name.endswith("_baht"): f["align"] = "center"
-        f.update(kw); self.F[name] = f; return self
-
-    def check(self, name, label, box, p=1):
-        self.F[name] = dict(label=label, p=p, kind="check", box=box); return self
-
-    def write(self):
-        M = dict(form=self.id, title=self.title, court=R5, page_size=self.page_size, pages=self.pages, font_pt=16,
-                 unfilled=self.unfilled, fields=self.F)
-        json.dump(M, open(os.path.join(OUT, self.id + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        print(self.id, len(self.F), "ช่อง")
+def Form(*a): return _Form(DET, OUT, R5, *a, center=CENTER)
 
 
 # ---- (๕๗) คำร้องให้ปล่อยชั่วคราวระหว่างพิจารณา (๒ หน้า · ภาพสแกน ๒๐๐ dpi)

@@ -61,9 +61,11 @@ def sha256(path):
     return h.hexdigest()
 
 
-def original_path(e):
-    """ไฟล์ต้นฉบับ: ข้างสคริปต์ → แคช → ดึงจากคลัง แล้วตรวจ sha256 ทุกครั้ง"""
-    rel = e["original"]["file"]
+def original_path(e, key="original"):
+    """ไฟล์ต้นฉบับ: ข้างสคริปต์ → แคช → ดึงจากคลัง แล้วตรวจ sha256 ทุกครั้ง
+    key="render" = PDF ที่แปลงจากไฟล์ Word ของศาลด้วย Microsoft Word (แบบที่ศาลเผยแพร่เป็น .doc) ใช้เป็นฐานกรอก
+    ส่วน --original ยังคัดไฟล์ .doc ของศาลเสมอ"""
+    rel = e[key]["file"]
     cands = [os.path.join(ROOT, rel), os.path.join(CACHE, rel)]
     p = next((c for c in cands if os.path.exists(c)), None)
     if p is None:
@@ -72,7 +74,7 @@ def original_path(e):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         urllib.request.urlretrieve(RAW + urllib.parse.quote(rel), p)
     got = sha256(p)
-    if got != e["original"]["sha256"]:
+    if got != e[key]["sha256"]:
         raise SystemExit(f"ไฟล์ต้นฉบับ {rel} ไม่ตรงกับทะเบียน (sha256 {got[:12]}… ≠ {e['original']['sha256'][:12]}…) — ห้ามใช้ ให้ดึงใหม่จากเว็บไซต์ศาล")
     return p
 
@@ -231,7 +233,7 @@ def fill(spec_path, out_pdf):
             raise SystemExit(f'แบบ {e["id"]} ใช้ได้กับ{family}ทุกภาค (ระบุชื่อเต็ม เช่น {family}ภาค ๓ หรือ {family}กลาง) แต่ spec ระบุศาล "{court}"')
         raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{want} แต่ spec ระบุศาล "{court}" — แบบนี้พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้กับศาลอื่นไม่ได้')
     M = load_map(e)
-    src = original_path(e)
+    src = original_path(e, "render" if "render" in e else "original")
     raw = dict(S.get("fields", {}))
     if prefix:
         if raw.get("court_suffix"):
@@ -368,6 +370,10 @@ def fill(spec_path, out_pdf):
     blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use")]
     print(f'แบบ: {e["title"]} · {e["court"]}')
     print(f'ต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
+    if "render" in e:
+        r = e["render"]
+        print(f'ฐานที่กรอก: {r["file"]} · {r["made"]} · sha256 {r["sha256"][:16]}… ตรงทะเบียน — '
+              'ศาลเผยแพร่แบบนี้เป็นไฟล์ Word ต้องบอกผู้ใช้ว่า PDF ฐานแปลงจากไฟล์ของศาลโดยไม่แก้เนื้อหา')
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
