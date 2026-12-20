@@ -623,15 +623,16 @@
    "id": "cccm5_bail_trial",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
    "title": "คำร้องให้ปล่อยชั่วคราวระหว่างพิจารณา",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
    "original": {
     "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/112076",
     "file_url": "https://cccm5.coj.go.th/th/file/get/file/20191021d41d8cd98f00b204e9800998ecf8427e165257.pdf",
     "fetched": "2026-12-18",
     "file": "originals/cccm5/02_bail_trial.pdf",
     "sha256": "b7e9a7c037c87a1d16b31e98220878eec1661b05733924136d94701fe2b4d88f"
-   }
+   },
+   "map": "cccm5_bail_trial.json",
+   "note": "ภาพสแกน ๒๐๐ dpi หน้าหมุน 270 · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_cccm5.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น"
   },
   {
    "id": "cccm5_report_return",
@@ -651,14 +652,20 @@
    "id": "cccm5_withdraw_security",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
    "title": "คำร้องขอถอนคืนหลักประกัน",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_word.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
    "original": {
     "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/69692",
     "file_url": "https://cccm5.coj.go.th/cms/s217//u566/PDF%20File/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%82%E0%B8%AD%E0%B8%9B%E0%B8%A5%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%A7%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A7/%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%AD%E0%B8%96%E0%B8%AD%E0%B8%99%E0%B8%84%E0%B8%B7%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99.doc",
     "fetched": "2026-12-18",
     "file": "originals/cccm5/04_withdraw_security.doc",
     "sha256": "03f4716223e374f648c4d88b21ba91552be705b90a4bc53fda036ef591d56557"
+   },
+   "map": "cccm5_withdraw_security.json",
+   "render": {
+    "file": "originals/cccm5/04_withdraw_security.word2016.pdf",
+    "sha256": "e417693386d088e8b86099436be9612fc3cc11e6de0ad9dace6f3a57019d995a",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 20 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ที่ไฟล์ใช้ครบ (pdffonts ตรวจแล้ว)"
    }
   },
   {
@@ -723,42 +730,60 @@
    "id": "cccm3_bail_request",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๓",
    "title": "(๗) คำร้องขอให้ปล่อยชั่วคราว (Word ๘ หน้า)",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น (ตรวจภาพหัวแบบ 18 ธ.ค. 2569)",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_word.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
    "original": {
     "url": "https://cccm3.coj.go.th/th/content/category/detail/id/35/iid/226980",
     "file_url": "https://cccm3.coj.go.th/th/file/get/file/20210106d41d8cd98f00b204e9800998ecf8427e103532.doc",
     "fetched": "2026-12-18",
     "file": "originals/cccm3/01_bail_request.doc",
     "sha256": "e601d01bb0add2dac7dc3f59074bca5afcbd911b458672c13d451d54f88dddae"
+   },
+   "map": "cccm3_bail_request.json",
+   "render": {
+    "file": "originals/cccm3/01_bail_request.word2016.pdf",
+    "sha256": "aae156b9d6ba288506c621483b77a176807fd24e5af9b246e8f45de5f8a495b3",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 20 ธ.ค. 2569 ไม่แก้เนื้อหา · เครื่องที่แปลงติดตั้ง TH SarabunIT๙ แล้ว (pdffonts ตรวจแล้ว) · ๕ หน้า"
    }
   },
   {
    "id": "cccm3_bail_request_p1",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๓",
    "title": "(ป.๑) คำร้องขอปล่อยชั่วคราว ชั้นสอบสวน/พิจารณา/อุทธรณ์/ฎีกา แบบใบเดียว (Word)",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_word.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
    "original": {
     "url": "https://cccm3.coj.go.th/th/content/category/detail/id/35/iid/226980",
     "file_url": "https://cccm3.coj.go.th/th/file/get/file/20210106d41d8cd98f00b204e9800998ecf8427e103553.doc",
     "fetched": "2026-12-18",
     "file": "originals/cccm3/02_bail_request_p1.doc",
     "sha256": "81fa183af00a2e67266dd745c0a009460562bc47cb5df410155a3451610fef7b"
+   },
+   "map": "cccm3_bail_request_p1.json",
+   "render": {
+    "file": "originals/cccm3/02_bail_request_p1.word2016.pdf",
+    "sha256": "b9c83202dcd7fc632abdbd3ead08766870b47e783ab158017711f2deb675f938",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 20 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ที่ไฟล์ใช้ครบ (pdffonts ตรวจแล้ว)"
    }
   },
   {
    "id": "cccm3_salary_deduction",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๓",
    "title": "(๗) คำร้องยินยอมให้หักเงินเดือน ประกอบคำร้องขอปล่อยชั่วคราว (ใช้ตำแหน่งเป็นหลักประกัน · Word)",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_word.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
    "original": {
     "url": "https://cccm3.coj.go.th/th/content/category/detail/id/35/iid/176899",
     "file_url": "https://cccm3.coj.go.th/th/file/get/file/20210801a84e69e9f5ab583ff6523e07bfc4c6a7145453.doc",
     "fetched": "2026-12-18",
     "file": "originals/cccm3/03_salary_deduction.doc",
     "sha256": "fa7207a8ee7a0a24b66096ec39e5c11d0d77ca8cb288257272e5568fda847130"
+   },
+   "map": "cccm3_salary_deduction.json",
+   "render": {
+    "file": "originals/cccm3/03_salary_deduction.word2016.pdf",
+    "sha256": "5fd4bafe2fd069989e6c382cd9717febcbf131fea8c03cd7886dc26e6469a040",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 20 ธ.ค. 2569 ไม่แก้เนื้อหา · เครื่องที่แปลงติดตั้ง TH SarabunIT๙ แล้ว (pdffonts ตรวจแล้ว) · ๓๑ หน้า ผลลัพธ์เก็บ ๒ หน้า"
    }
   },
   {
