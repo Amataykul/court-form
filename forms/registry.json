@@ -623,15 +623,16 @@
    "id": "cccm5_bail_trial",
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๕",
    "title": "คำร้องให้ปล่อยชั่วคราวระหว่างพิจารณา",
-   "status": "original_only",
-   "note": "ดึงจากเว็บศาลผ่าน Chrome 18 ธ.ค. 2569 · ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
    "original": {
     "url": "https://cccm5.coj.go.th/th/content/category/detail/id/8000/iid/112076",
     "file_url": "https://cccm5.coj.go.th/th/file/get/file/20191021d41d8cd98f00b204e9800998ecf8427e165257.pdf",
     "fetched": "2026-12-18",
     "file": "originals/cccm5/02_bail_trial.pdf",
     "sha256": "b7e9a7c037c87a1d16b31e98220878eec1661b05733924136d94701fe2b4d88f"
-   }
+   },
+   "map": "cccm5_bail_trial.json",
+   "note": "ภาพสแกน ๒๐๐ dpi หน้าหมุน 270 · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_cccm5.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น"
   },
   {
    "id": "cccm5_report_return",

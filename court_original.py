@@ -302,7 +302,18 @@ def fill(spec_path, out_pdf):
             errors.append(f"ต้นฉบับมี {len(ro.pages)} หน้า แผนที่ช่องระบุ {M['pages']} หน้า")
         w = PdfWriter()
         for i, page in enumerate(ro.pages):
-            if i < len(rv.pages):
+            if i < len(rv.pages) and page.rotation % 360:
+                # หน้าที่ต้นฉบับตั้งค่าหมุนไว้ (เช่น ภาพสแกนของภาค ๕ หมุน 270) — แผนที่ช่องวัดจากหน้าที่หมุนแล้ว (หน้าตั้งตามที่เห็น)
+                # หมุนชั้นข้อความกลับเข้าพิกัดเดิมของหน้า ไม่แตะเนื้อหน้าต้นฉบับ (ย้ายการหมุนเข้าเนื้อหน้าทำให้ภาพสแกนถูกวาดใหม่ ด่านตรวจ ๖ ไม่ผ่าน)
+                from pypdf import Transformation
+                mb = page.mediabox
+                bx, by, bw, bh = float(mb.left), float(mb.bottom), float(mb.width), float(mb.height)
+                rot = page.rotation % 360
+                t = {90: Transformation().rotate(90).translate(bw, 0),
+                     180: Transformation().rotate(180).translate(bw, bh),
+                     270: Transformation().rotate(-90).translate(0, bh)}[rot].translate(bx, by)
+                page.merge_transformed_page(rv.pages[i], t)
+            elif i < len(rv.pages):
                 page.merge_page(rv.pages[i])
             w.add_page(page)
         merged = os.path.join(d, "merged.pdf")
