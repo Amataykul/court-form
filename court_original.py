@@ -19,7 +19,7 @@ spec: {"form": "<รหัสแบบ>", "court": "<ชื่อศาล>", "f
   ๗ ข้อความที่กรอกไม่ทับตัวพิมพ์เดิมของแบบ
 ต้องมี: playwright (chromium) · pypdf · poppler (pdftoppm pdftotext) · Pillow
 """
-import sys, os, json, hashlib, subprocess, tempfile, argparse, unicodedata, html as _html
+import sys, os, json, hashlib, subprocess, tempfile, argparse, unicodedata, re, html as _html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -130,7 +130,7 @@ FILL_JS = r"""
     }
     if (!ok) { out[name] = {ok: false}; continue; }
     lines.forEach((ln, k) => { const t = ln.querySelector('.tx'); t.style.fontSize = pt + 'pt'; t.textContent = parts[k] || ''; });
-    out[name] = {ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length};
+    out[name] = {ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length, parts: parts.filter(x => x)};
   }
   meas.remove();
   return out;
@@ -254,6 +254,15 @@ def fill(spec_path, out_pdf):
                 raw.pop(k)
             if raw.get(f["same"]):
                 raw[k] = raw[f["same"]]
+        # ช่องที่ประกอบจากหลายช่อง (เช่น เลขคดีเต็มบนหัวหน้าที่แบบพิมพ์ อท กับ /๒๕ ติดกันจนไม่มีที่ว่าง)
+        # "compose": "อท {black_no}/๒๕{black_year}" — เติมเมื่อช่องที่อ้างมีค่าครบ ห้ามใส่เอง
+        elif f.get("compose"):
+            if k in raw:
+                errors.append(f'ช่อง "{k}" สคริปต์ประกอบจากช่องอื่นเอง ({f["compose"]}) — ไม่ต้องใส่ใน fields')
+                raw.pop(k)
+            names = re.findall(r"\{(\w+)\}", f["compose"])
+            if names and all(str(raw.get(n) or "").strip() for n in names):
+                raw[k] = re.sub(r"\{(\w+)\}", lambda m: str(raw[m.group(1)]).strip(), f["compose"])
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:
@@ -296,7 +305,10 @@ def fill(spec_path, out_pdf):
             if f.get("kind") == "boxes":
                 if not all(ch in txt for ch in want):
                     errors.append(f'ช่อง "{k}" อ่านกลับไม่ครบ')
-            elif want not in txt and not all(norm(w) in txt for w in v.split()):
+            elif want not in txt and not all(norm(w) in txt for w in v.split()) \
+                    and not (res.get(k, {}).get("parts") and all(norm(x) in txt for x in res[k]["parts"])
+                             and norm("".join(res[k]["parts"])) == want):
+                # ช่องหลายบรรทัดในคอลัมน์แคบ (เช่น ช่องตาราง) คำถูกตัดข้ามบรรทัด — ตรวจทีละบรรทัดและต่อกันต้องได้ข้อความเดิม
                 errors.append(f'ช่อง "{k}" ({f.get("label","")}) อ่านกลับจากไฟล์ไม่ตรงกับที่สั่งกรอก')
         # รวมชั้นข้อความกับหน้าต้นฉบับ
         ro, rv = PdfReader(src), PdfReader(ov)
@@ -431,7 +443,7 @@ def main():
         print(f'{e["title"]} · {e["court"]} · {M["pages"]} หน้า')
         for k, f in M["fields"].items():
             kind = {"boxes": f'ช่องตัวเลข {len(f.get("boxes", []))} ช่อง', "check": "ช่องกา (ใส่ ✓ เมื่อค่าไม่ว่าง)"}.get(f.get("kind")) or f'{len(f.get("segs", []))} บรรทัด'
-            print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else "") + (f' · เติมจากช่อง {f["same"]} เอง ไม่ต้องใส่' if f.get("same") else ""))
+            print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else "") + (f' · เติมจากช่อง {f["same"]} เอง ไม่ต้องใส่' if f.get("same") else "") + (f' · สคริปต์ประกอบเอง ({f["compose"]}) ไม่ต้องใส่' if f.get("compose") else ""))
         return 0
     if not (a.spec and a.out):
         ap.error("ต้องระบุ spec และไฟล์ผล")
