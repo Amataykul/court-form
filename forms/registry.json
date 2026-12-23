@@ -1126,6 +1126,51 @@
     "sha256": "43fbb07ba0cd0d79c8bb8b02feb6309b4b3af18286bac0ff1d5bce920fb463ee"
    },
    "map": "cbc_objection_branch.json"
+  },
+  {
+   "id": "cbc_statement_service",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗.๑ คำแถลง (ขอส่งคำคู่ความ)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31092",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/2022111042bba5b46ec1d7679c59fed277062d06142808.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_1_statement_service.pdf",
+    "sha256": "0ea20097bb526c555e5ce918134761418511b75e5d05571c86995958e7f3ce67"
+   },
+   "map": "cbc_statement_service.json"
+  },
+  {
+   "id": "cbc_statement_service_fee",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗.๔ คำแถลง (ขอวางเงินค่านำหมาย) แบบใหม่",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันจันทร์ที่ 11 ตุลาคม 2564",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/265538",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202308188791162af6dd097db28e2e60f6278f9f140145.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_4_statement_service_fee.pdf",
+    "sha256": "878550f173ceded454aac3f1be55ce5a3ff61e59692421a194c1147157c4fd0b"
+   },
+   "map": "cbc_statement_service_fee.json"
+  },
+  {
+   "id": "cbc_statement_copy",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗.๒ คำแถลงขอคัดถ่ายเอกสาร/ขอตรวจสำนวน",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31093",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110fb92828f4e9fdd3b2150928a254479a4142854.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_2_statement_copy.pdf",
+    "sha256": "03cf39323f1bd8ba51ce4e0a5b302323a665b2dade98462810bc5d3ee19c23c3"
+   },
+   "map": "cbc_statement_copy.json"
   }
  ]
 }
