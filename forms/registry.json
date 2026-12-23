@@ -1066,6 +1066,36 @@
     "file": "originals/taxc/09_mediation_request.pdf",
     "sha256": "8e8ff96eab12969e7bf9c7d9e3e9ff1f30d27742eba32066ede6c7e862971937"
    }
+  },
+  {
+   "id": "cbc_complaint",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๔ คำฟ้องคดีล้มละลาย และแบบ ๕ คำขอท้ายคำฟ้องคดีล้มละลาย",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31086",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110127f61bf105f822ca1887d763ef170bf141102.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/04_complaint.pdf",
+    "sha256": "4ed698c722e7ef1ba1c5e4b083243b53ab4ff98b1c2461d1608a0b00967a6636"
+   },
+   "map": "cbc_complaint.json"
+  },
+  {
+   "id": "cbc_answer",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๑๑ คำให้การจำเลยคดีล้มละลาย และแบบ ๑๑.๓ ท้ายคำให้การคดีล้มละลาย",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31098",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202211106289c3603accc5aa602a26faca31eaa8141538.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/11_answer.pdf",
+    "sha256": "1d0bda9508d7005846d42a6f84f5de9ae76f0f2267b0d83199cc600d7f9d0f4c"
+   },
+   "map": "cbc_answer.json"
   }
  ]
 }
