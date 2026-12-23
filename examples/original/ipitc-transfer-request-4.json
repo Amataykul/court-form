@@ -1,0 +1,30 @@
+{
+ "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+ "form": "ipitc_transfer_request_4",
+ "fields": {
+  "payee": "นางสมศรี ใจดี",
+  "black_no": "อ ๑๒",
+  "black_year": "๒๕๖๙",
+  "id_no": "๓๔๐๙๙๐๐๑๒๓๔๕๑",
+  "house_no": "๙๙/๑",
+  "moo": "๓",
+  "soi": "แจ้งวัฒนะ ๑๔",
+  "road": "แจ้งวัฒนะ",
+  "subdistrict": "ทุ่งสองห้อง",
+  "district": "หลักสี่",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๒๑๐",
+  "phone": "๐๘ ๑๒๓๔ ๕๖๗๘",
+  "p_deposit": "1",
+  "p_deposit_text": "เงินประกันตัวจำเลย",
+  "to_account": "1",
+  "bank": "กรุงไทย",
+  "branch": "หลักสี่",
+  "account_no": "๑๒๓-๔-๕๖๗๘๙-๐",
+  "att_passbook": "1",
+  "notify_sms": "1",
+  "sms_no": "๐๘ ๑๒๓๔ ๕๖๗๘",
+  "payee_print": "นางสมศรี ใจดี",
+  "date": "๒๓ ธันวาคม ๒๕๖๙"
+ }
+}

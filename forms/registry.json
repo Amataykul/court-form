@@ -219,7 +219,7 @@
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "แบบ ๒ แบบแจ้งข้อมูลการรับเงินด้วยวิธีการโอนผ่านระบบอิเล็กทรอนิกส์",
    "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "note": "แบบสำหรับข้าราชการฝ่ายตุลาการศาลยุติธรรมแจ้งบัญชีรับเงินเดือน ไม่ใช่แบบของคู่ความหรือทนายความ — ไม่ทำแผนที่ช่อง (ตรวจภาพ 23 ธ.ค. 2569)",
    "original": {
     "file": "originals/ipitc/17_transfer_info_form2.pdf",
     "sha256": "d6b8ebd698f0d454d893a844be873792de78c31e5d6a1ebc26f4248713ea027e",
@@ -231,27 +231,29 @@
    "id": "ipitc_transfer_request_3",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "แบบ ๓ แบบแจ้งความประสงค์ในการรับเงินด้วยวิธีการโอน",
-   "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · สำหรับบุคคลภายนอก/เจ้าหนี้การค้า · ช่องประเภทบัญชีและ Code เขียนด้วยมือ",
    "original": {
     "file": "originals/ipitc/18_transfer_request_form3.pdf",
     "sha256": "928ae1b3b74d7a47550921ca89db3c781a1553be6d2eff72022e737b6374772e",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/183242",
     "fetched": "2026-12-16"
-   }
+   },
+   "map": "ipitc_transfer_request_3.json"
   },
   {
    "id": "ipitc_transfer_request_4",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "แบบ ๔ แบบแจ้งความประสงค์ในการรับเงินด้วยวิธีการโอน",
-   "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · ใช้สำหรับเงินในคดี · ช่องประเภทบัญชีและ Code เขียนด้วยมือ",
    "original": {
     "file": "originals/ipitc/19_transfer_request_form4.pdf",
     "sha256": "102ed701b05daa3309982b702a1586b700bee6301eb981c051ca3b01d8a74c2b",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/183248",
     "fetched": "2026-12-16"
-   }
+   },
+   "map": "ipitc_transfer_request_4.json"
   },
   {
    "id": "ipitc_bail_property_map",
@@ -270,14 +272,15 @@
    "id": "ipitc_bail_spouse_consent",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "หนังสือให้ความยินยอมของคู่สมรส (สำหรับขอปล่อยชั่วคราว)",
-   "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · แบบไม่พิมพ์ชื่อศาล",
    "original": {
     "file": "originals/ipitc/21_bail_spouse_consent.pdf",
     "sha256": "33e91962be087b671b924a6fb950f03b4dad5ac9b17aa00ded76d67262ca1a30",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/30952",
     "fetched": "2026-12-16"
-   }
+   },
+   "map": "ipitc_bail_spouse_consent.json"
   },
   {
    "id": "ipitc_receipt_66",
@@ -296,14 +299,15 @@
    "id": "ipitc_submit_documents",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "(๗) คำร้องขอส่งเอกสาร",
-   "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · พิมพ์ชื่อศาลและ ความ อาญา ไว้แล้ว ใช้เฉพาะคดีอาญาของศาลนี้",
    "original": {
     "file": "originals/ipitc/23_submit_documents.pdf",
     "sha256": "c3666529c2c676b30ebc3a175f2fb1d6e4e35b47ccb3a7f6dda433430760840d",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/30950",
     "fetched": "2026-12-16"
-   }
+   },
+   "map": "ipitc_submit_documents.json"
   },
   {
    "id": "ipitc_remand_forms_2565",
