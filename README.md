@@ -19,7 +19,7 @@
 curl -fsSL https://raw.githubusercontent.com/Amataykul/court-form/main/court_form.py -o court_form.py
 python3 court_form.py --list                       # แบบที่รองรับ
 python3 court_form.py spec.json out.pdf            # สร้าง PDF
-python3 court_form.py spec.json out.pdf --docx     # สร้าง PDF และ out.docx ควบคู่
+python3 court_form.py spec.json out.pdf --docx     # สร้าง PDF และ out_ร่างแก้ข้อความ.docx (ใช้เมื่อผู้ใช้ขอ Word เท่านั้น)
 ```
 
 ต้องมี Python, playwright และ Chromium (`pip install playwright && playwright install chromium`)
