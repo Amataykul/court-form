@@ -1,0 +1,25 @@
+{
+ "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
+ "form": "ipitc_transfer_request_3",
+ "fields": {
+  "payee": "นายสมชาย ใจดี",
+  "id_no": "๓๔๐๙๙๐๐๑๒๓๔๕๑",
+  "house_no": "๙๙/๑",
+  "moo": "๓",
+  "soi": "แจ้งวัฒนะ ๑๔",
+  "road": "แจ้งวัฒนะ",
+  "subdistrict": "ทุ่งสองห้อง",
+  "district": "หลักสี่",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๒๑๐",
+  "phone": "๐๘ ๑๒๓๔ ๕๖๗๘",
+  "p_other": "1",
+  "p_other_text": "ค่าป่วยการพยานผู้เชี่ยวชาญ",
+  "to_promptpay": "1",
+  "att_passbook": "1",
+  "notify_email": "1",
+  "notify_email_addr": "somchai@example.com",
+  "payee_print": "นายสมชาย ใจดี",
+  "date": "๒๓ ธันวาคม ๒๕๖๙"
+ }
+}
