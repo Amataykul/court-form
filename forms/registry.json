@@ -181,7 +181,7 @@
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "หมายเรียกคดีแพ่ง (ภาษาอังกฤษ)",
    "status": "original_only",
-   "note": "ยังไม่ได้ทำแผนที่ช่อง — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "note": "ไฟล์ของศาลพิมพ์คำไทยกำกับค้างไว้ในช่องกรอกทุกช่อง (วันที่ เดือน โจทก์ จำเลย ฯลฯ) กรอกทับไม่ได้ และเป็นหมายที่ศาลออก — ส่งไฟล์ต้นฉบับ (ตรวจ 23 ธ.ค. 2569)",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/425531",
     "fetched": "2026-12-13",
@@ -262,14 +262,15 @@
    "id": "ipitc_bail_property_map",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "แบบแผนที่ที่ตั้งทรัพย์ (สำหรับขอปล่อยชั่วคราว)",
-   "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · กรอกได้เฉพาะช่องข้อความ ตัวแผนที่ต้องวาดด้วยมือ",
    "original": {
     "file": "originals/ipitc/20_bail_property_map.pdf",
     "sha256": "f69a2311a7eff4d55ad7e3bcf8d53b56e61031695a28dd06876f01df5e95190e",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/145674",
     "fetched": "2026-12-16"
-   }
+   },
+   "map": "ipitc_bail_property_map.json"
   },
   {
    "id": "ipitc_bail_spouse_consent",
@@ -289,14 +290,15 @@
    "id": "ipitc_receipt_66",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "(๖๖) ใบรับสิ่งของ",
-   "status": "original_only",
-   "note": "ขึ้นทะเบียน 16 ธ.ค. 2569 — ยังไม่ได้ทำแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ภาพสแกน ๒ หน้า · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · ช่อง ศาล เว้นว่าง สคริปต์เติมเอง",
    "original": {
     "file": "originals/ipitc/22_receipt_66.pdf",
     "sha256": "89a0795445d87e4104c110594ef92e1ab959cffea51b28477659b1e115ad5ed4",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/30951",
     "fetched": "2026-12-16"
-   }
+   },
+   "map": "ipitc_receipt_66.json"
   },
   {
    "id": "ipitc_submit_documents",
