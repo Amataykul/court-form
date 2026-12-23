@@ -1096,6 +1096,36 @@
     "sha256": "1d0bda9508d7005846d42a6f84f5de9ae76f0f2267b0d83199cc600d7f9d0f4c"
    },
    "map": "cbc_answer.json"
+  },
+  {
+   "id": "cbc_answer_related_civil",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๑๑.๑ คำให้การจำเลย (คดีแพ่งที่เกี่ยวพันกันกับคดีล้มละลาย) และแบบ ๑๑.๔ ท้ายคำให้การ",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31099",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202211101c5fd1de561d991acb0e6ae7779cfdda141617.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/11_1_answer_related_civil.pdf",
+    "sha256": "c308b16adc535cb5b85042dbce845ec1c8d5d1c5b873c28e16bdc25a014c7fc0"
+   },
+   "map": "cbc_answer_related_civil.json"
+  },
+  {
+   "id": "cbc_objection_branch",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๑๑.๒ คำคัดค้านคำร้องขอให้ศาลมีคำสั่งตาม พ.ร.บ.ล้มละลาย (คดีสาขา)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · แบบไม่มีช่องชื่อผู้คัดค้าน · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31100",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/2022111061a5101028f38dc297af9514ededc4d5141702.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/11_2_objection_branch.pdf",
+    "sha256": "43fbb07ba0cd0d79c8bb8b02feb6309b4b3af18286bac0ff1d5bce920fb463ee"
+   },
+   "map": "cbc_objection_branch.json"
   }
  ]
 }
