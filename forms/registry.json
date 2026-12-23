@@ -140,13 +140,19 @@
    "id": "ipitc_judgment_by_consent",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "คำร้องขอให้พิพากษาตามยอม",
-   "status": "original_only",
-   "note": "ต้นฉบับของศาลเป็นไฟล์ Word (.doc) ไม่มี PDF — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/443182",
     "fetched": "2026-12-13",
     "file": "originals/ipitc/02_judgment_by_consent.doc",
     "sha256": "c681b322e9d99e445e1c771d95a86a7c80a288e8d7ba415d1d84d6df3d56dfe4"
+   },
+   "map": "ipitc_judgment_by_consent.json",
+   "render": {
+    "file": "originals/ipitc/02_judgment_by_consent.word2016.pdf",
+    "sha256": "bea3a6a512dcceb40ee973bcb526b4f47d280889c097dd009448da2cc2f14a93",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๓ หน้า"
    }
   },
   {
@@ -481,65 +487,95 @@
    "id": "lbchnc_rep_appointment",
    "court": "ศาลแรงงานภาค ๒",
    "title": "(รง.๕) บันทึกการแต่งตั้งผู้แทนโจทก์",
-   "status": "original_only",
-   "note": "ไฟล์ Word ของศาล ยังไม่ได้ทำแบบในระบบ — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32329",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/01_rg5_rep_appointment.doc",
     "sha256": "530747ac6ed35b4d36e3222dcdc4b14d35dffb40ae6dd0d6ec4550bc31420c40"
+   },
+   "map": "lbchnc_rep_appointment.json",
+   "render": {
+    "file": "originals/lbchnc/01_rg5_rep_appointment.word2016.pdf",
+    "sha256": "4b85a22b4e1f979f05944bcd935c341255717379bb6b984910be557d95f2a485",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๔ หน้า"
    }
   },
   {
    "id": "lbchnc_rep_appointment_cont",
    "court": "ศาลแรงงานภาค ๒",
    "title": "ใบต่อ บันทึกการแต่งตั้งผู้แทนโจทก์",
-   "status": "original_only",
-   "note": "ไฟล์ Word ของศาล (ใบต่อของ รง.๕) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32330",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/02_rg5_rep_appointment_cont.docx",
     "sha256": "9a6d7cd4b5a87cc6421e1d7452435d4f50c4efce9cd6fd9c63e72be930fed942"
+   },
+   "map": "lbchnc_rep_appointment_cont.json",
+   "render": {
+    "file": "originals/lbchnc/02_rg5_rep_appointment_cont.word2016.pdf",
+    "sha256": "d2deba61e6f0ab031439f08b53320ae687c8e0f6531893ca110ed94dfd13c05a",
+    "made": "แปลงจากไฟล์ .docx ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๑ หน้า"
    }
   },
   {
    "id": "lbchnc_premediation",
    "court": "ศาลแรงงานภาค ๒",
    "title": "คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง",
-   "status": "original_only",
-   "note": "ไฟล์ Word ของศาล (ช่องประเภทข้อพิพาทในแบบเป็นของคดีแพ่ง เช่น สินเชื่อ มรดก ที่ดิน) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py) · ช่องกาประเภทข้อพิพาทในแบบเป็นของคดีแพ่ง",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/422232",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/03_premediation_request.doc",
     "sha256": "77f53c00abd89b01bc9b111ab30502e1140d3ddfd24d7460eaa12eb6800358dd"
+   },
+   "map": "lbchnc_premediation.json",
+   "render": {
+    "file": "originals/lbchnc/03_premediation_request.word2016.pdf",
+    "sha256": "37325b323bd3b4ac7e09e406aa0a67f17edf61634f013aae96d593c341a5689f",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๒ หน้า"
    }
   },
   {
    "id": "lbchnc_complaint_consolidated_main",
    "court": "ศาลแรงงานภาค ๒",
    "title": "(รง.๑) คำฟ้อง Version 1.5 รวมพิจารณา สำนวนหลัก",
-   "status": "original_only",
-   "note": "รง.๑ ฉบับทั่วไป (Version 1.4) ใช้ court_form.py labor_complaint ที่ศาลแรงงานภาค ๒ ได้ · ฉบับรวมพิจารณาสองไฟล์นี้ยังไม่ได้ทำ — ส่งไฟล์ต้นฉบับ",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py) · ฉบับรวมพิจารณา — คดีทั่วไปใช้ court_form.py labor_complaint",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32323",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/04_rg1_v1_5_main.docx",
     "sha256": "e957c6d873aaa17891816e5c524fe2b5c346dc88ff529d1d3fba5dd99941dbb6"
+   },
+   "map": "lbchnc_complaint_consolidated_main.json",
+   "render": {
+    "file": "originals/lbchnc/04_rg1_v1_5_main.word2016.pdf",
+    "sha256": "c2b7284c71f3317f80209e83bda70af75846ac0ab82f928bc64d611f813532fc",
+    "made": "แปลงจากไฟล์ .docx ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
    }
   },
   {
    "id": "lbchnc_complaint_consolidated_joined",
    "court": "ศาลแรงงานภาค ๒",
    "title": "(รง.๑) คำฟ้อง Version 1.2 รวมพิจารณา สำนวนพ่วง",
-   "status": "original_only",
-   "note": "รง.๑ ฉบับทั่วไป (Version 1.4) ใช้ court_form.py labor_complaint ที่ศาลแรงงานภาค ๒ ได้ · ฉบับรวมพิจารณาสองไฟล์นี้ยังไม่ได้ทำ — ส่งไฟล์ต้นฉบับ",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py) · ฉบับรวมพิจารณา — คดีทั่วไปใช้ court_form.py labor_complaint",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32323",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/05_rg1_v1_2_joined.docx",
     "sha256": "7a68f6344fca49373d57cac0e8b0e25aea71652fde96c2a4357f5e94400e7058"
+   },
+   "map": "lbchnc_complaint_consolidated_joined.json",
+   "render": {
+    "file": "originals/lbchnc/05_rg1_v1_2_joined.word2016.pdf",
+    "sha256": "0f3cc3e3d8e292f724819ef170f163bfd29de1dd082b72583862aea3a096afa8",
+    "made": "แปลงจากไฟล์ .docx ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
    }
   },
   {
