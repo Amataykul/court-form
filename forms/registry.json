@@ -126,14 +126,15 @@
    "id": "ipitc_request_copy",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "(๗) คำร้อง/คำแถลง/คำขอ คัดถ่ายเอกสาร (ฉบับ ๒๕๖๙)",
-   "status": "original_only",
-   "note": "ยังไม่ได้ทำแผนที่ช่อง (ช่องกาในวงเล็บหลายรายการ) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "มีชั้นข้อความ ๒ หน้า · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · ช่องกาเป็นวงเล็บ ( ) · พิมพ์ชื่อศาลไว้แล้ว",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/557686",
     "fetched": "2026-12-13",
     "file": "originals/ipitc/01_request_copy_2569.pdf",
     "sha256": "5f46ad27916d8ddcbdc8c51b4f24f77a43cae658962896cf219483ed4d5feffb"
-   }
+   },
+   "map": "ipitc_request_copy.json"
   },
   {
    "id": "ipitc_judgment_by_consent",
@@ -152,21 +153,22 @@
    "id": "ipitc_borrow_passport_visa",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "(๗) คำร้องขอยืมหนังสือเดินทางเพื่อต่อวีซ่าและขอหนังสือรับรองสถานะคดี",
-   "status": "original_only",
-   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์คำว่า ค้าขาย ค้างไว้ในช่องอาชีพ กรอกทับแล้วจะผิด — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · ไฟล์ของศาลพิมพ์ ค้าขาย ค้างในช่องอาชีพ (ช่อง fixed: ต้องยืนยันว่าตรง ไม่ตรงไม่ทำไฟล์) และพิมพ์เนื้อความข้อ ๑ ข้อ ๒ ไว้แล้ว ใช้เมื่อข้อเท็จจริงตรงเท่านั้น",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431732",
     "fetched": "2026-12-13",
     "file": "originals/ipitc/04_borrow_passport_visa.pdf",
     "sha256": "23396541c0e54d2271e6eb222ae8561728aab21bb7aa2947c19d9e460ed76764"
-   }
+   },
+   "map": "ipitc_borrow_passport_visa.json"
   },
   {
    "id": "ipitc_copy_final_cert",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "(๗) คำร้องขอคัดถ่ายเอกสาร ขอหนังสือรับรองคดีถึงที่สุด",
    "status": "original_only",
-   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์ พุทธศักราช ๒๕๖๖ · เชื้อชาติ สัญชาติ ไทย · ความอาญา · จำเลย ค้างไว้ กรอกทับแล้วจะผิด — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์ พุทธศักราช ๒๕๖๖ ค้างไว้ (รวม ไทย · อาญา · จำเลย) วันที่ยื่นจริงไม่มีทางตรงปี ๒๕๖๖ แล้ว จึงกรอกลงไฟล์นี้ไม่ได้ (ตรวจภาพ 23 ธ.ค. 2569) — ส่งไฟล์ต้นฉบับให้แก้ปีและกรอกเอง หรือขอแบบปีปัจจุบันจากศาล",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431725",
     "fetched": "2026-12-13",
@@ -191,14 +193,15 @@
    "id": "ipitc_premediation_request",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง",
-   "status": "original_only",
-   "note": "ยังไม่ได้ทำแผนที่ช่อง (สองหน้า ช่องกาจำนวนมาก) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "มีชั้นข้อความ ๒ หน้า · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · ช่อง ศาล เว้นว่าง สคริปต์เติมจากชื่อศาลใน spec",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/294014",
     "fetched": "2026-12-13",
     "file": "originals/ipitc/15_premediation_request.pdf",
     "sha256": "0803059e95507e2f6b4de7df843ab70cfa52e3dbcbf5ab2ae0b985452f2928eb"
-   }
+   },
+   "map": "ipitc_premediation_request.json"
   },
   {
    "id": "ipitc_lawyer_appointment",

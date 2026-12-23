@@ -286,7 +286,7 @@ def fill(spec_path, out_pdf):
         if raw.get("court_suffix"):
             raise SystemExit('ช่อง court_suffix สคริปต์เติมจากชื่อศาลใน spec เอง — ไม่ต้องใส่ใน fields')
         raw["court_suffix"] = court[len(e["court"]):].strip()
-    for ck in [k for k in M["fields"] if family and (k == "court_name" or k.endswith("_court_name"))]:
+    for ck in [k for k in M["fields"] if (k == "court_name" or k.endswith("_court_name"))]:
         # ช่อง "ศาล……" ของแบบ (ทุกหน้า): เติมจากชื่อศาลใน spec (ตัดคำว่า ศาล ที่แบบพิมพ์ไว้แล้ว) ถ้าใส่เองต้องตรงกัน
         want_name = court[len("ศาล"):]
         given = (raw.get(ck) or "").strip()
@@ -310,6 +310,16 @@ def fill(spec_path, out_pdf):
             names = re.findall(r"\{(\w+)\}", f["compose"])
             if names and all(str(raw.get(n) or "").strip() for n in names):
                 raw[k] = re.sub(r"\{(\w+)\}", lambda m: str(raw[m.group(1)]).strip(), f["compose"])
+    # ช่องที่ไฟล์ของศาลพิมพ์ข้อความค้างไว้ ("fixed": "<ข้อความ>") — ต้องใส่ค่ามายืนยันว่าตรงกับที่พิมพ์ไว้ ตรงแล้วไม่พิมพ์ซ้ำ ไม่ตรงไม่ทำไฟล์
+    for k, f in M["fields"].items():
+        if "fixed" not in f:
+            continue
+        v = str(raw.pop(k, "") or "").strip()
+        if not v:
+            errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ในช่องนี้ ต้องใส่ค่าจริงมายืนยันว่าตรงกัน')
+        elif cf.th_text(v) != cf.th_text(f["fixed"]):
+            errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ แต่ข้อมูลจริงคือ {v} — กรอกลงแบบนี้แล้วจะผิด '
+                          f'ให้ส่งไฟล์ต้นฉบับ (--original {e["id"]}) ให้ผู้ใช้แก้และกรอกเอง หรือขอแบบจากศาล')
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:
@@ -430,7 +440,7 @@ def fill(spec_path, out_pdf):
         os.replace(merged, out_pdf) if os.path.dirname(os.path.abspath(out_pdf)) == d else __import__("shutil").copyfile(merged, out_pdf)
         base = os.path.splitext(out_pdf)[0]
         subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
-    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use")]
+    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
     print(f'แบบ: {e["title"]} · {e["court"]}')
     print(f'ต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     if "render" in e:
@@ -440,6 +450,9 @@ def fill(spec_path, out_pdf):
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
+    for k, f in M["fields"].items():
+        if "fixed" in f:
+            print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
     if blank:
         print("ช่องที่ยังว่าง: " + " · ".join(blank))
     print(f"เขียน {out_pdf} และภาพ {base}-*.png — เปิดภาพตรวจด้วยตาก่อนส่ง")
