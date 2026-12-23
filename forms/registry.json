@@ -1171,6 +1171,64 @@
     "sha256": "03cf39323f1bd8ba51ce4e0a5b302323a665b2dade98462810bc5d3ee19c23c3"
    },
    "map": "cbc_statement_copy.json"
+  },
+  {
+   "id": "cbc_request",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗ คำร้อง / คำแถลง / คำขอ (ฉบับของศาลล้มละลายกลาง)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31091",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110cb63ff3d76361eac99d2b698e9095afc142718.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_request.pdf",
+    "sha256": "faac5e59a255516204eeb46b75c96757d62639269c6e85a6bf204dd4453384bf"
+   },
+   "map": "cbc_request.json"
+  },
+  {
+   "id": "cbc_power_of_attorney",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "หนังสือมอบอำนาจ (ฉบับที่ศาลล้มละลายกลางลงเว็บ)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันอังคารที่ 7 มีนาคม 2566",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/338029",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202308317acce3193127d4b71a6c2b140c22dc95101942.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/a2_power_of_attorney.pdf",
+    "sha256": "a11ac9bf94f23ed91f71c93e4e6b51aaf59ce2a3e9789fea3351ce57443cb89e"
+   },
+   "map": "cbc_power_of_attorney.json"
+  },
+  {
+   "id": "cbc_consent_background_check",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "หนังสือยินยอมให้ตรวจสอบประวัติบุคคล",
+   "status": "original_only",
+   "note": "ไฟล์ภาพสแกน ไม่ใช่เอกสารคดีที่คู่ความยื่นทั่วไป — ส่งไฟล์ต้นฉบับ · ศาลลงรายการ วันศุกร์ที่ 19 มกราคม 2567",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/iid/395274",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20240119d41d8cd98f00b204e9800998ecf8427e161533.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/a1_consent_background_check.pdf",
+    "sha256": "ab6143d398e2835ed4cceb85027d17f19c6f09f60f4c090bdf89bfdbd5e15115"
+   }
+  },
+  {
+   "id": "cbc_bankruptcy_check_application",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "ใบสมัครขอเข้าใช้ระบบตรวจสอบข้อมูลบุคคลล้มละลาย",
+   "status": "original_only",
+   "note": "ใบสมัครขอรหัสเข้าระบบของศาล ไม่ใช่เอกสารคดี — ส่งไฟล์ต้นฉบับ · ศาลลงรายการ วันจันทร์ที่ 3 เมษายน 2566",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/341680",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20230403d41d8cd98f00b204e9800998ecf8427e112719.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/a3_bankruptcy_check_application.pdf",
+    "sha256": "ec6bf8f30fe606318fb7bb74f51e084b32c231cf564dc90055a067bd96040142"
+   }
   }
  ]
 }
