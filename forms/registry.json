@@ -525,13 +525,19 @@
    "id": "lbchnc_premediation",
    "court": "ศาลแรงงานภาค ๒",
    "title": "คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง",
-   "status": "original_only",
-   "note": "ไฟล์ Word ของศาล (ช่องประเภทข้อพิพาทในแบบเป็นของคดีแพ่ง เช่น สินเชื่อ มรดก ที่ดิน) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py) · ช่องกาประเภทข้อพิพาทในแบบเป็นของคดีแพ่ง",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/422232",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/03_premediation_request.doc",
     "sha256": "77f53c00abd89b01bc9b111ab30502e1140d3ddfd24d7460eaa12eb6800358dd"
+   },
+   "map": "lbchnc_premediation.json",
+   "render": {
+    "file": "originals/lbchnc/03_premediation_request.word2016.pdf",
+    "sha256": "37325b323bd3b4ac7e09e406aa0a67f17edf61634f013aae96d593c341a5689f",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๒ หน้า"
    }
   },
   {

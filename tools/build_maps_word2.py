@@ -69,3 +69,37 @@ if want("lbchnc_rep_appointment_cont"):
         f.add(f"name_{k}", f"แถว {k}: ชื่อ", [4 * r + 2])
     f.unfilled += ["ช่อง ลายมือชื่อ ทุกแถว " + SIGN, "แบบไม่พิมพ์ชื่อศาล แต่ดึงจากเว็บศาลแรงงานภาค ๒ ใช้แนบ รง.๕ ของศาลนี้", WORD_NOTE]
     f.write()
+
+# ---- คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง (ศาลแรงงานภาค ๒ · .doc → PDF ๒ หน้า)
+# แบบพิมพ์ ข้อพิพาทแรงงาน ไว้ แต่ช่องกาประเภทข้อพิพาทยังเป็นของคดีแพ่ง (สินเชื่อ มรดก ที่ดิน ฯลฯ) ตามไฟล์ของศาล
+if want("lbchnc_premediation"):
+    f = Form(DET, OUT, LB2, "lbchnc_premediation", "pm", "originals/lbchnc/03_premediation_request.word2016.pdf",
+             "คำร้องขอไกล่เกลี่ยข้อพิพาทก่อนฟ้อง (ฉบับของศาลแรงงานภาค ๒)", 2, [595.4, 842.0],
+             center=CENTER | {"r_age", "r_moo", "r_postcode", "r_birth_day", "r_birth_year"})
+    f.add("day", "วันที่", [3]).add("month", "เดือน", [4], align="center").add("year", "พุทธศักราช (สี่หลัก แบบไม่พิมพ์ ๒๕ ไว้)", [5])
+    f.add("petitioner", "ผู้ร้อง (หัวคดี)", [6], align="center").add("respondent", "ผู้ถูกร้อง (หัวคดี)", [7], align="center")
+    def person(pre, who, name_seg, box0, s0):
+        f.add(pre + "name", f"{who}: ชื่อ", [name_seg])
+        f.idboxes(pre + "id_no", f"{who}: เลขประจำตัวประชาชน ๑๓ หลัก", list(range(box0, box0 + 13)))
+        for k, (n, l) in enumerate((("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ"), ("birth_day", "เกิดวันที่"),
+                                    ("birth_month", "เดือน (เกิด)"), ("birth_year", "พ.ศ. (เกิด)"), ("age", "อายุ"), ("house_no", "อยู่บ้านเลขที่"),
+                                    ("moo", "หมู่ที่"), ("road", "ถนน"), ("soi", "ตรอก/ซอย"), ("subdistrict", "ตำบล/แขวง"), ("district", "อำเภอ/เขต"),
+                                    ("province", "จังหวัด"), ("postcode", "รหัสไปรษณีย์"), ("phone", "โทรศัพท์ (มือถือ)"))):
+            f.add(pre + n, f"{who}: {l}", [s0 + k])
+        f.add(pre + "email", f"{who}: E-mail", [s0 + 16], raw=True).add(pre + "line_id", f"{who}: ID Line", [s0 + 17], raw=True)
+    person("", "ผู้ร้อง", 8, 0, 9)
+    person("r_", "ผู้ถูกร้อง", 27, 13, 28)
+    f.add("subject", "ข้อพิพาทเรื่อง", [46]).add("amount", "ทุนทรัพย์ (บาท)", [47], align="center")
+    for k, (n, l) in enumerate((("type_credit", "สินเชื่อ/ผู้บริโภค"), ("type_contract", "สัญญาต่างๆ/เรียกให้ชำระหนี้"), ("type_tort", "ละเมิด/ค่าเสียหาย"),
+                                ("type_family", "ครอบครัว"), ("type_succession", "มรดก"), ("type_land", "ที่ดิน"))):
+        f.check(n, f"(กา) ประเภทข้อพิพาท: {l}", 26 + k)
+    f.add("cause", "ข้อ ๑. มูลกรณี (สามบรรทัด)", [48, 49, 50])
+    f.add("claim", "ข้อ ๒. ข้อเรียกร้อง (สามบรรทัด)", [0, 1, 2], 2)
+    f.add("approach", "ข้อ ๓. แนวทางการเจรจาไกล่เกลี่ยในเบื้องต้น ถ้ามี (สามบรรทัด)", [3, 4, 5], 2)
+    f.add("dates", "ข้อ ๔. วันที่สะดวกให้นัดไกล่เกลี่ยข้อพิพาท (สองบรรทัด)", [6, 7], 2)
+    f.check("ch_in_person", "(กา) ข้อ ๕. เดินทางมาที่ศาลด้วยตนเอง", 0, 2).check("ch_online", "(กา) ข้อ ๕. วิธีการไกล่เกลี่ยออนไลน์", 1, 2)
+    f.check("notify_court", "(กา) ข้อ ๖. ประสงค์จะให้ศาลเป็นผู้แจ้งและประสานวันนัด", 2, 2).check("notify_self", "(กา) ข้อ ๖. ข้าพเจ้าประสงค์จะแจ้งให้คู่กรณีทราบด้วยตนเอง", 3, 2)
+    f.add("signer", "ชื่อในวงเล็บใต้ช่องลงชื่อผู้ร้อง", [9], 2, align="center")
+    f.unfilled += ["ลงชื่อ ผู้ร้อง " + SIGN, CHECK_NOTE,
+                   "ช่องกาประเภทข้อพิพาทในไฟล์ของศาลเป็นประเภทคดีแพ่ง ข้อพิพาทแรงงานไม่มีช่องตรง — ไม่กาเว้นผู้ใช้สั่ง", WORD_NOTE]
+    f.write()
