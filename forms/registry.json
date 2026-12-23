@@ -140,13 +140,19 @@
    "id": "ipitc_judgment_by_consent",
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "คำร้องขอให้พิพากษาตามยอม",
-   "status": "original_only",
-   "note": "ต้นฉบับของศาลเป็นไฟล์ Word (.doc) ไม่มี PDF — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/443182",
     "fetched": "2026-12-13",
     "file": "originals/ipitc/02_judgment_by_consent.doc",
     "sha256": "c681b322e9d99e445e1c771d95a86a7c80a288e8d7ba415d1d84d6df3d56dfe4"
+   },
+   "map": "ipitc_judgment_by_consent.json",
+   "render": {
+    "file": "originals/ipitc/02_judgment_by_consent.word2016.pdf",
+    "sha256": "bea3a6a512dcceb40ee973bcb526b4f47d280889c097dd009448da2cc2f14a93",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๓ หน้า"
    }
   },
   {
