@@ -3423,6 +3423,7 @@ DOCX_RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 DOCX_DOC_RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
 </Relationships>'''
 
 # ---------------------------------------------------------------- แบบของศาลปกครอง (ค.๑–ค.๖)
@@ -3723,6 +3724,7 @@ DOCX_CT = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Default Extension="xml" ContentType="application/xml"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
 </Types>'''
 
 DOCX_STYLES = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -3771,13 +3773,22 @@ def docx_title(S):
     return DOC_TITLES.get(form) or S.get("kind", "คำร้อง")
 
 
+# ป้ายหัวกระดาษทุกหน้าของไฟล์ Word (23 ธ.ค. 2569: ผู้ใช้เปิดไฟล์ร่างแล้วเข้าใจว่าแบบพิมพ์ศาลไม่ออก)
+DOCX_DRAFT_LABEL = "ร่างข้อความสำหรับแก้ไข ไม่ใช่แบบพิมพ์ศาล — ฉบับยื่นศาลคือไฟล์ PDF"
+DOCX_HEADER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr>'
+               '<w:r><w:rPr><w:b/><w:bCs/><w:color w:val="C00000"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>'
+               f'<w:t>{DOCX_DRAFT_LABEL}</w:t></w:r></w:p></w:hdr>')
+
+
 def write_docx(S, path, title):
-    sect = (f'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+    sect = (f'<w:sectPr><w:headerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/>'
             f'<w:pgMar w:top="{int(2.5*TW)}" w:right="{int(2*TW)}" w:bottom="{int(2*TW)}" w:left="{int(3*TW)}"'
             f' w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>')
     # ไฟล์ Word เป็นร่างข้อความธรรมดา ไม่มีตราครุฑหรือกรอบแบบพิมพ์ (ผู้ใช้กำหนด 15 ธ.ค. 2569)
     doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+           ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
            f'<w:body>{docx_body(S, title)}{sect}</w:body></w:document>').translate(UNPUA)
     zi = lambda n: zipfile.ZipInfo(n, date_time=time.localtime()[:6])
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
@@ -3786,6 +3797,7 @@ def write_docx(S, path, title):
         z.writestr(zi("word/document.xml"), doc)
         z.writestr(zi("word/_rels/document.xml.rels"), DOCX_DOC_RELS)
         z.writestr(zi("word/styles.xml"), DOCX_STYLES)
+        z.writestr(zi("word/header1.xml"), DOCX_HEADER)
     return path
 
 # ---------------------------------------------------------------- CSS / JS
@@ -4167,7 +4179,7 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         return 2
     print(f"สร้าง {out_pdf} แล้ว ({pageno} หน้า)")
     if out_docx:
-        print(f"สร้าง {out_docx} แล้ว (ร่างสำหรับแก้ต่อ ไม่ใช่แบบพิมพ์ศาล)")
+        print(f"สร้าง {out_docx} แล้ว (ร่างสำหรับแก้ต่อ ไม่ใช่แบบพิมพ์ศาล — ส่ง PDF เป็นไฟล์หลัก ส่ง Word เฉพาะเมื่อผู้ใช้ขอ)")
     return 0
 
 
@@ -4285,11 +4297,11 @@ if __name__ == "__main__":
     ap.add_argument("spec", nargs="?"); ap.add_argument("out", nargs="?"); ap.add_argument("--html")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--docx", nargs="?", const=True, default=None,
-                    help="ออกไฟล์ Word ควบคู่ (ไม่ระบุชื่อ = ชื่อเดียวกับ PDF) — ร่างสำหรับแก้ต่อ ไม่ใช่แบบพิมพ์ศาล")
+                    help="ออกไฟล์ Word ควบคู่ (ไม่ระบุชื่อ = ชื่อ PDF ต่อท้าย _ร่างแก้ข้อความ) — ร่างสำหรับแก้ต่อ ไม่ใช่แบบพิมพ์ศาล")
     a = ap.parse_args()
     if a.list or not a.spec:
         for k, v in FORMS.items():
             print(f"{k:20s} {v}")
         sys.exit(0)
-    dx = a.docx if isinstance(a.docx, str) else (re.sub(r"\.pdf$", "", a.out or "out") + ".docx" if a.docx else None)
+    dx = a.docx if isinstance(a.docx, str) else (re.sub(r"\.pdf$", "", a.out or "out") + "_ร่างแก้ข้อความ.docx" if a.docx else None)
     sys.exit(render(a.spec, a.out, a.html, dx))
