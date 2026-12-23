@@ -1,0 +1,19 @@
+{
+ "court": "ศาลแรงงานภาค ๒",
+ "form": "lbchnc_rep_appointment",
+ "fields": {
+  "black_no": "ร ๑๒๓",
+  "black_year": "๖๙",
+  "day": "๒๓",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙",
+  "plaintiff": "นายสมชาย ใจดี กับพวกรวม ๕ คน",
+  "defendant": "บริษัท ตัวอย่างอุตสาหกรรม จำกัด",
+  "count": "๑",
+  "appointee_1": "นายสมชาย ใจดี",
+  "appointer_1": "นางสมศรี รักงาน",
+  "appointer_2": "นายสมปอง มั่นคง",
+  "appointer_3": "นางสาวสมใจ ตั้งมั่น",
+  "appointer_4": "นายสมหมาย ขยันดี"
+ }
+}

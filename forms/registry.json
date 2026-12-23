@@ -487,26 +487,38 @@
    "id": "lbchnc_rep_appointment",
    "court": "ศาลแรงงานภาค ๒",
    "title": "(รง.๕) บันทึกการแต่งตั้งผู้แทนโจทก์",
-   "status": "original_only",
-   "note": "ไฟล์ Word ของศาล ยังไม่ได้ทำแบบในระบบ — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32329",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/01_rg5_rep_appointment.doc",
     "sha256": "530747ac6ed35b4d36e3222dcdc4b14d35dffb40ae6dd0d6ec4550bc31420c40"
+   },
+   "map": "lbchnc_rep_appointment.json",
+   "render": {
+    "file": "originals/lbchnc/01_rg5_rep_appointment.word2016.pdf",
+    "sha256": "4b85a22b4e1f979f05944bcd935c341255717379bb6b984910be557d95f2a485",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๔ หน้า"
    }
   },
   {
    "id": "lbchnc_rep_appointment_cont",
    "court": "ศาลแรงงานภาค ๒",
    "title": "ใบต่อ บันทึกการแต่งตั้งผู้แทนโจทก์",
-   "status": "original_only",
-   "note": "ไฟล์ Word ของศาล (ใบต่อของ รง.๕) — ส่งไฟล์ต้นฉบับให้กรอกเอง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
    "original": {
     "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32330",
     "fetched": "2026-12-16",
     "file": "originals/lbchnc/02_rg5_rep_appointment_cont.docx",
     "sha256": "9a6d7cd4b5a87cc6421e1d7452435d4f50c4efce9cd6fd9c63e72be930fed942"
+   },
+   "map": "lbchnc_rep_appointment_cont.json",
+   "render": {
+    "file": "originals/lbchnc/02_rg5_rep_appointment_cont.word2016.pdf",
+    "sha256": "d2deba61e6f0ab031439f08b53320ae687c8e0f6531893ca110ed94dfd13c05a",
+    "made": "แปลงจากไฟล์ .docx ของศาลด้วย Microsoft Word 2016 (Save As PDF) 23 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๑ หน้า"
    }
   },
   {
