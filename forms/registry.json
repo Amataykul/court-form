@@ -992,6 +992,80 @@
     "sha256": "201336e680e28223dc9015a8f6d6bec4f0e2d7d96e80d528389a63f0555b392b"
    },
    "map": "cccm4_copy_request.json"
+  },
+  {
+   "id": "taxc_ps1_appoint_receiver",
+   "court": "ศาลภาษีอากรกลาง",
+   "title": "(ภษ.๑) หนังสือแต่งตั้งบุคคลเพื่อรับคำคู่ความหรือเอกสารแทน",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_taxc.py) · ศาลลงรายการ 13/11/2566",
+   "original": {
+    "url": "https://taxc.coj.go.th/th/content/category/detail/id/35/cid/2872/iid/381909",
+    "file_url": "https://taxc.coj.go.th/th/file/get/file/2023111395f9ec5509f31ed201e662e25e188268144020.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/taxc/01_ps1_appoint_receiver.pdf",
+    "sha256": "20f46c6218389184cfe08a52cf1894cd46c20002752cad854149d7bba366e29d"
+   },
+   "map": "taxc_ps1_appoint_receiver.json"
+  },
+  {
+   "id": "taxc_ps6_notice_of_facts",
+   "court": "ศาลภาษีอากรกลาง",
+   "title": "(ภษ.๖) คำบอกกล่าวข้อเท็จจริงของคู่ความ",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_taxc.py) · ศาลลงรายการ 13/11/2566",
+   "original": {
+    "url": "https://taxc.coj.go.th/th/content/category/detail/id/35/cid/2872/iid/381915",
+    "file_url": "https://taxc.coj.go.th/th/file/get/file/202311132d8871e309dbfad28c6d692a80035bf7145038.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/taxc/06_ps6_notice_of_facts.pdf",
+    "sha256": "191539a86d542d0051f9121f758df05fe3120064f7106756c1ce4a42402414a4"
+   },
+   "map": "taxc_ps6_notice_of_facts.json"
+  },
+  {
+   "id": "taxc_ps7_witness_statement",
+   "court": "ศาลภาษีอากรกลาง",
+   "title": "(ภษ.๗) บันทึกถ้อยคำพยานที่บันทึกไว้ล่วงหน้า",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_taxc.py) · ศาลลงรายการ 13/11/2566 · ใช้แทน (๒๑ ทวิ) ที่ศาลภาษีอากร",
+   "original": {
+    "url": "https://taxc.coj.go.th/th/content/category/detail/id/35/cid/2872/iid/381923",
+    "file_url": "https://taxc.coj.go.th/th/file/get/file/202411159816ebe0e6a4856956a9d51e5f0830dc104436.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/taxc/07_ps7_witness_statement.pdf",
+    "sha256": "709244c5ff1967fb6fa129747735bf80dcfe7aa5b7d38a35a87bfd4bdac08d41"
+   },
+   "map": "taxc_ps7_witness_statement.json"
+  },
+  {
+   "id": "taxc_statement_service_fee",
+   "court": "ศาลภาษีอากรกลาง",
+   "title": "(๗) คำแถลงขอวางเงินค่าส่งคำคู่ความ (ฉบับของศาลภาษีอากรกลาง)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_taxc.py) · ศาลลงรายการ 22/05/2562",
+   "original": {
+    "url": "https://taxc.coj.go.th/th/content/category/detail/id/35/cid/2872/iid/140418",
+    "file_url": "https://taxc.coj.go.th/th/file/get/file/20220630b2ad185ec1745b9eee1bbad118996d3a150029.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/taxc/08_statement_service_fee.pdf",
+    "sha256": "2ab43576b612ab6c466ae030dc8cb3343db3fc096f78c6bd52142d836d611d65"
+   },
+   "map": "taxc_statement_service_fee.json"
+  },
+  {
+   "id": "taxc_mediation_reply",
+   "court": "ศาลภาษีอากรกลาง",
+   "title": "แบบฟอร์มขอไกล่เกลี่ยคดีภาษีอากรกลาง (หนังสือของศูนย์ไกล่เกลี่ยถึงจำเลย พร้อมส่วนตอบรับ)",
+   "status": "original_only",
+   "note": "หนังสือที่ศูนย์ไกล่เกลี่ยของศาลออกถึงจำเลย ส่วนบนเป็นของศาล มีเพียงส่วนตอบรับท้ายแบบที่จำเลยกรอก — ส่งไฟล์ต้นฉบับ",
+   "original": {
+    "url": "https://taxc.coj.go.th/th/content/category/detail/id/35/cid/2872/iid/137435",
+    "file_url": "https://taxc.coj.go.th/th/file/get/file/20190507d5f172ec67d92519292988e7b33be525150601.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/taxc/09_mediation_request.pdf",
+    "sha256": "8e8ff96eab12969e7bf9c7d9e3e9ff1f30d27742eba32066ede6c7e862971937"
+   }
   }
  ]
 }

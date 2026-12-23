@@ -1,0 +1,28 @@
+{
+ "court": "ศาลภาษีอากรกลาง",
+ "form": "taxc_statement_service_fee",
+ "fields": {
+  "black_no": "ภ ๑๒",
+  "black_year": "๖๙",
+  "day": "๒๓",
+  "month": "ธันวาคม",
+  "year": "๖๙",
+  "plaintiff": "บริษัท ตัวอย่างการค้า จำกัด",
+  "defendant": "กรมสรรพากร",
+  "name": "บริษัท ตัวอย่างการค้า จำกัด",
+  "id_no": "0105560012345",
+  "nationality": "ไทย",
+  "house_no": "๔/๖",
+  "road": "แจ้งวัฒนะ",
+  "subdistrict": "ทุ่งสองห้อง",
+  "district": "หลักสี่",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๒๑๐",
+  "phone": "๐๒ ๑๒๓ ๔๕๖๗",
+  "amount_baht": "๕๐๐",
+  "amount_text": "ห้าร้อยบาทถ้วน",
+  "refund_to": "โจทก์",
+  "by_mail": true,
+  "drafter": "นายสมศักดิ์ ทนายดี"
+ }
+}
