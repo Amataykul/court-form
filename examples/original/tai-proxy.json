@@ -1,0 +1,26 @@
+{
+ "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+ "form": "tai_proxy",
+ "fields": {
+  "black_no": "12",
+  "black_year": "69",
+  "day": "24",
+  "month": "ธันวาคม",
+  "year": "2569",
+  "claimant": "บริษัท ตัวอย่างก่อสร้าง จำกัด",
+  "respondent": "บริษัท ตัวอย่างพัฒนา จำกัด",
+  "principal": "บริษัท ตัวอย่างก่อสร้าง จำกัด โดยนายสมชาย ตัวอย่าง กรรมการ",
+  "proxy_name": "นางสาวสมหญิง ตัวอย่าง",
+  "proxy_id_no": "3210987654321",
+  "proxy_race": "ไทย",
+  "proxy_nationality": "ไทย",
+  "proxy_occupation": "พนักงานบริษัท",
+  "proxy_house_no": "45",
+  "proxy_subdistrict": "บางกระสอ",
+  "proxy_district": "เมืองนนทบุรี",
+  "proxy_province": "นนทบุรี",
+  "proxy_postcode": "11000",
+  "task_1": "ยื่นและรับเอกสารในข้อพิพาทนี้",
+  "task_2": "คัดถ่ายเอกสาร"
+ }
+}

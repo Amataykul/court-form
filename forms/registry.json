@@ -1424,6 +1424,146 @@
     "sha256": "b6554c0dfe79b68cfb88710f48b6e5bcfa92dd84f6786132654f778982cb1e12"
    },
    "map": "ccourt_witness_list_objects.json"
+  },
+  {
+   "id": "tai_proxy",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.6 ใบมอบฉันทะ",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.6%20%E0%B9%83%E0%B8%9A%E0%B8%A1%E0%B8%AD%E0%B8%9A%E0%B8%89%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%B0.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at06_proxy.docx",
+    "sha256": "a5fb5b8c33af359a17742e15fad6f4382c170fa7ee979da9a0b8cc56186ce3b4"
+   },
+   "map": "tai_proxy.json",
+   "render": {
+    "file": "originals/arb/at06_proxy.word2016.pdf",
+    "sha256": "44beba0a9f8657f6f91e053a7c320e5841aac469af6f66ee0e705bbbf039a2fc",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   }
+  },
+  {
+   "id": "tai_statement_of_claim",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.7 คำเสนอข้อพิพาท",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.7%20%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%AA%E0%B8%99%E0%B8%AD%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%9E%E0%B8%B4%E0%B8%9E%E0%B8%B2%E0%B8%97.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at07_statement_of_claim.docx",
+    "sha256": "f6ae354ffc79ab6ceb0b4027dd70712d2ca2f6f99613800981be6283d4eaad74"
+   },
+   "map": "tai_statement_of_claim.json",
+   "render": {
+    "file": "originals/arb/at07_statement_of_claim.word2016.pdf",
+    "sha256": "571ba5716c92f19337ca05c654521699d19f997d21ba9939a8e73526c8befd37",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 4 หน้า"
+   }
+  },
+  {
+   "id": "tai_witness_statement",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.11 คำให้การพยาน",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.11%20%E0%B8%84%E0%B8%B3%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%99.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at11_witness_statement.docx",
+    "sha256": "37a6f780ab0482b10abc81485c23f550ac3f305f2a43118922bf66724833fc99"
+   },
+   "map": "tai_witness_statement.json",
+   "render": {
+    "file": "originals/arb/at11_witness_statement.word2016.pdf",
+    "sha256": "cd696db4c109cea6da6f37162386ff88a253e9bb642b361253e9fa7cb32fce61",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   }
+  },
+  {
+   "id": "tai_request",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.14 คำร้อง",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.14%20%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at14_request.docx",
+    "sha256": "5d771a620b42ccbc8fd27525185721cdcd8f82764cb53ba28bd10683b86cb77a"
+   },
+   "map": "tai_request.json",
+   "render": {
+    "file": "originals/arb/at14_request.word2016.pdf",
+    "sha256": "42394deb0689afde9b4df77c73259f5211ffb0ddbfca3176d51a562161bbf515",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   }
+  },
+  {
+   "id": "tai_defence_counterclaim",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.17 คำคัดค้าน/ข้อเรียกร้องแย้ง",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.17%20%E0%B8%84%E0%B8%B3%E0%B8%84%E0%B8%B1%E0%B8%94%E0%B8%84%E0%B9%89%E0%B8%B2%E0%B8%99-%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%81%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%A2%E0%B9%89%E0%B8%87.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at17_defence_counterclaim.docx",
+    "sha256": "9c03c125e31267c07422d5cd70e48f19a7957ce0a2225f374464f1040eab4b52"
+   },
+   "map": "tai_defence_counterclaim.json",
+   "render": {
+    "file": "originals/arb/at17_defence_counterclaim.word2016.pdf",
+    "sha256": "a8a5aa7e9242e1575cec5e2695793c7d0198406d1aad4ec464457d361937b047",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   }
+  },
+  {
+   "id": "tai_answer_to_counterclaim",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.18 คำแก้ข้อเรียกร้องแย้ง",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.18%20%E0%B8%84%E0%B8%B3%E0%B9%81%E0%B8%81%E0%B9%89%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%81%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%A2%E0%B9%89%E0%B8%87.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at18_answer_to_counterclaim.docx",
+    "sha256": "e374304b9007419777e535d11143ff3fe27914f8c82688738328bc37d50df2b7"
+   },
+   "map": "tai_answer_to_counterclaim.json",
+   "render": {
+    "file": "originals/arb/at18_answer_to_counterclaim.word2016.pdf",
+    "sha256": "7833fd474aec8acdf0f098d4db28f05aba2f1856aed5f867472cc0753b5016e9",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   }
+  },
+  {
+   "id": "tai_power_of_attorney",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.20 หนังสือมอบอำนาจ",
+   "status": "fill",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.20%20%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B8%A1%E0%B8%AD%E0%B8%9A%E0%B8%AD%E0%B8%B3%E0%B8%99%E0%B8%B2%E0%B8%88.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at20_power_of_attorney.docx",
+    "sha256": "fbb56dab2ea6a766b5cffe7b6645a2c07c19606a124845ba965460adeabb7b6b"
+   },
+   "map": "tai_power_of_attorney.json",
+   "render": {
+    "file": "originals/arb/at20_power_of_attorney.word2016.pdf",
+    "sha256": "2bf9adeb09c1d8838af41ece84f26471ed216f97f9af8ded10eda4bae722e10d",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   }
   }
  ]
 }
