@@ -1564,6 +1564,26 @@
     "sha256": "2bf9adeb09c1d8838af41ece84f26471ed216f97f9af8ded10eda4bae722e10d",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
    }
+  },
+  {
+   "id": "cbc_reorg_debtor",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๔.๒ คำร้องขอฟื้นฟูกิจการ (ลูกหนี้ยื่น) และแบบ ๕.๒ ท้ายคำร้องขอฟื้นฟูกิจการ",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_word.py) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31080",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/2018092520ac8294dbdfae107be88b7ec6da18c5220559.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/04_2_reorg_debtor.doc",
+    "sha256": "45f835f3b4488b21674edc8afb18e7c2dc5e7fe250232e0a3f86c57df548ee7f"
+   },
+   "map": "cbc_reorg_debtor.json",
+   "render": {
+    "file": "originals/cbc/04_2_reorg_debtor.word2016.pdf",
+    "sha256": "a0cd11490695a68b2a7db96f11c949d788115ec3c6b49440ed2cd898bae0b5dd",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 8 หน้า"
+   }
   }
  ]
 }
