@@ -1,0 +1,212 @@
+{
+ "a06_proxy": {
+  "name": "อต.6 ใบมอบฉันทะ ฟอร์มเปล่า.docx",
+  "sha256": "a5fb5b8c33af359a17742e15fad6f4382c170fa7ee979da9a0b8cc56186ce3b4",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at06_proxy",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at06_proxy.word2016.pdf",
+  "pages": 2
+ },
+ "a07_claim": {
+  "name": "อต.7 คำเสนอข้อพิพาท ฟอร์มเปล่า.docx",
+  "sha256": "f6ae354ffc79ab6ceb0b4027dd70712d2ca2f6f99613800981be6283d4eaad74",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at07_statement_of_claim",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at07_statement_of_claim.word2016.pdf",
+  "pages": 4
+ },
+ "a10k_nomination": {
+  "name": "อต.10 ก. หนังสือเสนอชื่ออนุญาโตตุลาการ ฟอร์มเปล่า.docx",
+  "sha256": "b3284dfb179c9596c8c05e02b0e38cac5a590be8739ba2ef51cdf594b8408be0",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at10k_nomination",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at10k_nomination.word2016.pdf",
+  "pages": 2
+ },
+ "a11_witness_statement": {
+  "name": "อต.11 คำให้การพยาน ฟอร์มเปล่า.docx",
+  "sha256": "37a6f780ab0482b10abc81485c23f550ac3f305f2a43118922bf66724833fc99",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at11_witness_statement",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at11_witness_statement.word2016.pdf",
+  "pages": 2
+ },
+ "a14_request": {
+  "name": "อต.14 คำร้อง ฟอร์มเปล่า.docx",
+  "sha256": "5d771a620b42ccbc8fd27525185721cdcd8f82764cb53ba28bd10683b86cb77a",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at14_request",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at14_request.word2016.pdf",
+  "pages": 2
+ },
+ "a17_defence_counterclaim": {
+  "name": "อต.17 คำคัดค้าน-ข้อเรียกร้องแย้ง ฟอร์มเปล่า.docx",
+  "sha256": "9c03c125e31267c07422d5cd70e48f19a7957ce0a2225f374464f1040eab4b52",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at17_defence_counterclaim",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at17_defence_counterclaim.word2016.pdf",
+  "pages": 3
+ },
+ "a18_answer_counterclaim": {
+  "name": "อต.18 คำแก้ข้อเรียกร้องแย้ง ฟอร์มเปล่า.docx",
+  "sha256": "e374304b9007419777e535d11143ff3fe27914f8c82688738328bc37d50df2b7",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at18_answer_to_counterclaim",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at18_answer_to_counterclaim.word2016.pdf",
+  "pages": 3
+ },
+ "a19_witness_list": {
+  "name": "อต.19 บัญชีระบุพยาน ฟอร์มเปล่า.docx",
+  "sha256": "4b50a86d9e7a7ab2fccd7f3feb9850e1267741f65d78ff665af303e4f28a4c11",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at19_witness_list",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at19_witness_list.word2016.pdf",
+  "pages": 3
+ },
+ "a20_poa": {
+  "name": "อต.20 หนังสือมอบอำนาจ ฟอร์มเปล่า.docx",
+  "sha256": "fbb56dab2ea6a766b5cffe7b6645a2c07c19606a124845ba965460adeabb7b6b",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "at20_power_of_attorney",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at20_power_of_attorney.word2016.pdf",
+  "pages": 3
+ },
+ "r01_receive_money": {
+  "name": "รจ.อต.1 คำร้องขอรับเงิน ฟอร์มเปล่า.docx",
+  "sha256": "09e70056dbc7a3b6b52a597b9435a977259a8f70e0b2397dd07bc0122c677e84",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "rjat01_receive_money",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/rjat01_receive_money.word2016.pdf",
+  "pages": 1
+ },
+ "r07_transfer_notice": {
+  "name": "รจ.อต.7 แบบแจ้งความประสงค์ในการรับเงินด้วยวิธีการโอนเงิน ฟอร์มเปล่า.docx",
+  "sha256": "369d0c494ebebb8daadd90ac2b31008f5c47c85799496ad05dc32c782f08e59e",
+  "ext": "docx",
+  "court": "arb",
+  "stem": "rjat07_transfer_notice",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/rjat07_transfer_notice.word2016.pdf",
+  "pages": 1
+ },
+ "a14_transfer_consent": {
+  "name": "อต.14 แบบคำร้องยินยอมให้โอนเงินเข้าบัญชี ฟอร์มเปล่า.pdf",
+  "sha256": "108f6c9e31ec815ee1e6abd6dcd46ae677cbbfdb188d75403283dd49ec8537a2",
+  "ext": "pdf",
+  "court": "arb",
+  "stem": "at14_transfer_consent",
+  "dir": "originals/arb/",
+  "pdf": "originals/arb/at14_transfer_consent.pdf",
+  "pages": 1
+ },
+ "b04_2_reorg_debtor": {
+  "name": "แบบ ๔.๒ คำร้องขอฟื้นฟูกิจการ กรณีลูกหนี้ยื่น และแบบ ๕.๒ ท้าย.doc",
+  "sha256": "45f835f3b4488b21674edc8afb18e7c2dc5e7fe250232e0a3f86c57df548ee7f",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "04_2_reorg_debtor",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/04_2_reorg_debtor.word2016.pdf",
+  "pages": 8
+ },
+ "b04_3_complaint_related_civil": {
+  "name": "แบบ ๔.๓ คำฟ้อง คดีแพ่งเกี่ยวพันกันกับคดีล้มละลาย และแบบ ๕.๓.doc",
+  "sha256": "75fff5bb77796546b869aab4f293c368fda39fae350e7dabae96218cdc6d3e5f",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "04_3_complaint_related_civil",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/04_3_complaint_related_civil.word2016.pdf",
+  "pages": 5
+ },
+ "b04_4_request_branch": {
+  "name": "แบบ ๔.๔ คำร้องขอให้ศาลมีคำสั่ง คดีสาขา ปรับปรุง.doc",
+  "sha256": "e9fdc16c606456e93b6a9c8b48e62b8a870656e4c4297205f5d502a63e8872b3",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "04_4_request_branch",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/04_4_request_branch.word2016.pdf",
+  "pages": 3
+ },
+ "b_request": {
+  "name": "แบบคำร้อง.doc",
+  "sha256": "65598fe942a04fd9ea962cfd38cbb987ba550fda6c35754280a0084614ff7160",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "w_request",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/w_request.word2016.pdf",
+  "pages": 2
+ },
+ "b08_asset_list": {
+  "name": "แบบ ๘ บัญชีทรัพย์.doc",
+  "sha256": "d8bc3690efabbb25a7ef193174bf8de07640908f9ab272126466773d8ec94368",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "08_asset_list",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/08_asset_list.word2016.pdf",
+  "pages": 1
+ },
+ "b_l5_domicile": {
+  "name": "ล.5 ภูมิลำเนาคดีล้มละลาย.doc",
+  "sha256": "4b50fd6caec7920d90f03dc58b7058bcf0d4cb65586eb05b0533b270187d0e28",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "l05_domicile",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/l05_domicile.word2016.pdf",
+  "pages": 3
+ },
+ "b_sme_debtor": {
+  "name": "แบบคำร้องขอ ฟว - ลูกหนี้ยื่น.doc",
+  "sha256": "e23319f43c5bfc75c05a9ecee459caa0e89017c797219ce18b1f6ae054ade873",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "sme_reorg_debtor",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/sme_reorg_debtor.word2016.pdf",
+  "pages": 9
+ },
+ "b_sme_creditor": {
+  "name": "แบบคำร้องขอ ฟว - เจ้าหนี้ยื่น.doc",
+  "sha256": "602ea4c8faad7f3dafefbdd87849cbb615ec2f274d1e880b9f02abe8c7fd31cd",
+  "ext": "doc",
+  "court": "cbc",
+  "stem": "sme_reorg_creditor",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/sme_reorg_creditor.word2016.pdf",
+  "pages": 9
+ },
+ "b_internet_banking": {
+  "name": "แบบแจ้งความประสงค์ในการรับเงินด้วยวิธีการโอนผ่าน Internet Ba.docx",
+  "sha256": "fc7e6e4f629958fa36d1ae0295ff4292fb8dbb695114f13086a5c696184c0f80",
+  "ext": "docx",
+  "court": "cbc",
+  "stem": "internet_banking_notice",
+  "dir": "originals/cbc/",
+  "pdf": "originals/cbc/internet_banking_notice.word2016.pdf",
+  "pages": 1
+ }
+}
