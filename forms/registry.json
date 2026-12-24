@@ -1852,6 +1852,36 @@
     "sha256": "35c34c6c62c531eaa0d3bac135cf99e9d7091fd40164310b1f0596ef1fd0e840"
    },
    "map": "crimsb_capture_reward_request.json"
+  },
+  {
+   "id": "crimsb_receive_bail_money",
+   "court": "ศาลอาญากรุงเทพใต้",
+   "title": "(๗) คำร้องขอรับเงินประกัน (ฉบับของศาลอาญากรุงเทพใต้)",
+   "status": "fill",
+   "note": "ไฟล์ของศาลเป็นภาพสแกน · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · ศาลลงรายการ 28/04/2569",
+   "original": {
+    "url": "https://crimsb.coj.go.th/th/content/category/detail/id/35/cid/11721/iid/554332",
+    "file_url": "https://crimsb.coj.go.th/th/file/get/file/20260428d41d8cd98f00b204e9800998ecf8427e132043.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/crimsb/04_receive_bail_money.pdf",
+    "sha256": "e021c30685361e7f3426c4a5f31d554a137a6f728acbb0973458f9ace77f383c"
+   },
+   "map": "crimsb_receive_bail_money.json"
+  },
+  {
+   "id": "crimsb_receive_damages_relief",
+   "court": "ศาลอาญากรุงเทพใต้",
+   "title": "(๗) คำร้องขอรับเงินค่าบรรเทาความเสียหาย (ฉบับของศาลอาญากรุงเทพใต้)",
+   "status": "fill",
+   "note": "ไฟล์ของศาลเป็นภาพสแกน · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · ศาลลงรายการ 28/04/2569",
+   "original": {
+    "url": "https://crimsb.coj.go.th/th/content/category/detail/id/35/cid/11721/iid/554331",
+    "file_url": "https://crimsb.coj.go.th/th/file/get/file/20260428d41d8cd98f00b204e9800998ecf8427e131615.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/crimsb/05_receive_damages_relief.pdf",
+    "sha256": "564f69f5a0de7c0b31aac19b5aa8712e5ff1fb1d8baa4a488bb4e373a69ca91a"
+   },
+   "map": "crimsb_receive_damages_relief.json"
   }
  ]
 }
