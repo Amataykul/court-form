@@ -1,0 +1,19 @@
+{
+ "court": "ศาลทหารสูงสุด",
+ "form": "mil_dika_end",
+ "fields": {
+  "composer_name": "นายวิชัย ทนายตัวอย่าง",
+  "composer_position": "ทนายความ",
+  "composer_unit": "สำนักงานกฎหมายตัวอย่าง",
+  "composer_subdistrict": "ทุ่งสองห้อง",
+  "composer_district": "หลักสี่",
+  "composer_province": "กรุงเทพมหานคร",
+  "typist_name": "นางสาวสมหญิง ตัวอย่าง",
+  "typist_position": "เสมียนทนาย",
+  "typist_unit": "สำนักงานกฎหมายตัวอย่าง",
+  "typist_subdistrict": "ทุ่งสองห้อง",
+  "typist_district": "หลักสี่",
+  "typist_province": "กรุงเทพมหานคร",
+  "copies": "สาม"
+ }
+}
