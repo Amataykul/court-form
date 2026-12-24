@@ -261,7 +261,7 @@ def fill(spec_path, out_pdf):
         raise SystemExit(f'แบบ {e["id"]} สถานะ "{e["status"]}": {e.get("note", "")} — ต้นฉบับ: {e["original"].get("url", "")}'
                          + (f' · คัดไฟล์ต้นฉบับด้วย court_original.py --original {e["id"]} <โฟลเดอร์>' if "file" in e.get("original", {}) else ""))
     court = (S.get("court") or "").strip()
-    if court and not court.startswith("ศาล"):
+    if court and not court.startswith("ศาล") and court != e["court"]:   # หน่วยงานที่ไม่ใช่ศาล (สถาบันอนุญาโตตุลาการ) ใช้ชื่อตามทะเบียน
         court = "ศาล" + court            # court_form.py รับชื่อศาลแบบไม่มีคำว่า ศาล — รับได้ทั้งสองแบบ
     # แบบที่พิมพ์ชื่อศาลเว้นช่อง (เช่น "ศาลปกครอง……") ใช้ได้ทุกศาลที่ขึ้นต้นด้วยชื่อนั้น
     # ทะเบียนตั้ง court_prefix: true และแผนที่มีช่อง court_suffix ซึ่งสคริปต์เติมจากชื่อศาลใน spec เอง

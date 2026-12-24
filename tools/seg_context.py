@@ -6,7 +6,15 @@ pdf, p, det = sys.argv[1], int(sys.argv[2]), json.load(open(sys.argv[3]))
 x = subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), "-bbox", pdf, "-"], capture_output=True, text=True).stdout
 W = [(float(a), float(b), float(c), float(d), t) for a, b, c, d, t in
      re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>', x)]
-W = [w for w in W if not re.fullmatch(r"[.…_\-]+", w[4])]
+# คำที่มีจุดไข่ปลาติดอยู่ (ไฟล์จาก Word: "ข้าพเจ้า………") แยกส่วนตัวอักษรออก ประมาณตำแหน่งตามสัดส่วนจำนวนอักขระ
+_W = []
+for a_, b_, c_, d_, t in W:
+    if re.fullmatch(r"[.…_\-]+", t): continue
+    if not re.search(r"[.…_]{3,}", t): _W.append((a_, b_, c_, d_, t)); continue
+    n = len(t)
+    for m in re.finditer(r"[^.…_]+", t):
+        if m.group().strip("-/ "): _W.append((a_ + (c_ - a_) * m.start() / n, b_, a_ + (c_ - a_) * m.end() / n, d_, m.group()))
+W = _W
 def ctx(x0, x1, y, pad=9):
     line = sorted([w for w in W if w[1] - 2 <= y <= w[3] + pad], key=lambda w: w[0])
     L = " ".join(w[4] for w in line if w[2] <= x0 + 3)[-34:]
