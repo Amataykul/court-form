@@ -249,7 +249,7 @@ CCOURT_ORIGINAL = {"complaint": "ccourt_petition ((๑) คำร้องขอ
 TAI_ORIGINAL = {"complaint": "tai_statement_of_claim (อต.7 คำเสนอข้อพิพาท)",
                 "answer": "tai_defence_counterclaim (อต.17 คำคัดค้าน/ข้อเรียกร้องแย้ง) · แก้ข้อเรียกร้องแย้ง ใช้ tai_answer_to_counterclaim (อต.18)",
                 "request": "tai_request (อต.14 คำร้อง)", "witness_statement": "tai_witness_statement (อต.11 คำให้การพยาน)",
-                "proxy": "tai_proxy (อต.6 ใบมอบฉันทะ)", "witness_list": "tai_witness_list (อต.19 — ยังส่งต้นฉบับให้กรอกเอง)"}
+                "proxy": "tai_proxy (อต.6 ใบมอบฉันทะ)", "witness_list": "tai_witness_list (อต.19 บัญชีระบุพยาน)"}
 COURT_CLASSES = [
     # (รหัส, คำที่ใช้จับในชื่อศาล/ประเภทคดี, แบบของศาลนั้น, own)
     ("corruption", ("ทุจริต",), "แบบทั่วไปของสำนักงานศาลยุติธรรม ร่วมกับแบบของศาลเองเฉพาะเรื่องปล่อยชั่วคราว เดินทางออกนอกราชอาณาจักร และค่าสินไหมทดแทน",
