@@ -1807,6 +1807,51 @@
     "sha256": "eeeb641c23d26afbc78d0e461c6a744f8318defc3ff96908685b5482ef37af89",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
    }
+  },
+  {
+   "id": "crimsb_bail_request",
+   "court": "ศาลอาญากรุงเทพใต้",
+   "title": "(๗) คำร้องขอปล่อยชั่วคราว ชั้นสอบสวน/พิจารณา (ฉบับของศาลอาญากรุงเทพใต้)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · หน้า ๒ เป็นคำสั่งศาล ระบบไม่กรอก · ศาลลงรายการ 7/01/2564",
+   "original": {
+    "url": "https://crimsb.coj.go.th/th/content/category/detail/id/35/cid/2532/iid/227289",
+    "file_url": "https://crimsb.coj.go.th/th/file/get/file/202101079b21af08356b17044af352c8439dc8ad110423.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/crimsb/01_bail_request.pdf",
+    "sha256": "d9c7d03718e5a1561861fcf7dddd88ad8b7cb8f63650c2ee997fed3e02aa6dd9"
+   },
+   "map": "crimsb_bail_request.json"
+  },
+  {
+   "id": "crimsb_bribe_reward_request",
+   "court": "ศาลอาญากรุงเทพใต้",
+   "title": "คำร้องขอรับเงินสินบน (ผู้แจ้งความนำจับผู้หลบหนีการปล่อยชั่วคราว)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · ศาลพิมพ์คำว่า ร่าง ไว้ในแบบ · ศาลลงรายการ 16/07/2569",
+   "original": {
+    "url": "https://crimsb.coj.go.th/th/content/category/detail/id/35/cid/11721/iid/572280",
+    "file_url": "https://crimsb.coj.go.th/th/file/get/file/20260716d41d8cd98f00b204e9800998ecf8427e162945.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/crimsb/02_bribe_reward_request.pdf",
+    "sha256": "8a172f35f96e3f2c5fa0985a5835788038c2a96b6eead1be4cabc8d08f2804f6"
+   },
+   "map": "crimsb_bribe_reward_request.json"
+  },
+  {
+   "id": "crimsb_capture_reward_request",
+   "court": "ศาลอาญากรุงเทพใต้",
+   "title": "คำร้องขอรับเงินรางวัล (เจ้าหน้าที่ผู้จับผู้หลบหนีการปล่อยชั่วคราว)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · ศาลพิมพ์คำว่า ร่าง ไว้ในแบบ · วงเล็บเลือกประเภทเจ้าหน้าที่ระบบไม่ทำเครื่องหมาย · ศาลลงรายการ 16/07/2569",
+   "original": {
+    "url": "https://crimsb.coj.go.th/th/content/category/detail/id/35/cid/11721/iid/572276",
+    "file_url": "https://crimsb.coj.go.th/th/file/get/file/20260716d41d8cd98f00b204e9800998ecf8427e162424.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/crimsb/03_capture_reward_request.pdf",
+    "sha256": "35c34c6c62c531eaa0d3bac135cf99e9d7091fd40164310b1f0596ef1fd0e840"
+   },
+   "map": "crimsb_capture_reward_request.json"
   }
  ]
 }

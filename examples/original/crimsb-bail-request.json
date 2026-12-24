@@ -1,0 +1,23 @@
+{
+ "court": "ศาลอาญากรุงเทพใต้",
+ "form": "crimsb_bail_request",
+ "fields": {
+  "case_black_no": "อ ๑๒๓๔",
+  "case_black_year": "๖๙",
+  "day": "๒๔",
+  "month": "ธันวาคม",
+  "year": "๖๙",
+  "plaintiff": "พนักงานอัยการ สำนักงานอัยการสูงสุด",
+  "defendant": "นายสมชาย ตัวอย่าง",
+  "name": "นายสมชาย ตัวอย่าง",
+  "stage_trial": true,
+  "no_security": true,
+  "contact1_name": "นางสมศรี ตัวอย่าง",
+  "contact1_relation": "มารดา",
+  "contact1_phone": "08-1234-5678",
+  "contact2_name": "นายสมศักดิ์ ตัวอย่าง",
+  "contact2_relation": "พี่ชาย",
+  "contact2_phone": "08-9876-5432",
+  "em_consent": true
+ }
+}
