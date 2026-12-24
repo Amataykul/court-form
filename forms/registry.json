@@ -1066,6 +1066,184 @@
     "file": "originals/taxc/09_mediation_request.pdf",
     "sha256": "8e8ff96eab12969e7bf9c7d9e3e9ff1f30d27742eba32066ede6c7e862971937"
    }
+  },
+  {
+   "id": "cbc_complaint",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๔ คำฟ้องคดีล้มละลาย และแบบ ๕ คำขอท้ายคำฟ้องคดีล้มละลาย",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31086",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110127f61bf105f822ca1887d763ef170bf141102.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/04_complaint.pdf",
+    "sha256": "4ed698c722e7ef1ba1c5e4b083243b53ab4ff98b1c2461d1608a0b00967a6636"
+   },
+   "map": "cbc_complaint.json"
+  },
+  {
+   "id": "cbc_answer",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๑๑ คำให้การจำเลยคดีล้มละลาย และแบบ ๑๑.๓ ท้ายคำให้การคดีล้มละลาย",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31098",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202211106289c3603accc5aa602a26faca31eaa8141538.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/11_answer.pdf",
+    "sha256": "1d0bda9508d7005846d42a6f84f5de9ae76f0f2267b0d83199cc600d7f9d0f4c"
+   },
+   "map": "cbc_answer.json"
+  },
+  {
+   "id": "cbc_answer_related_civil",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๑๑.๑ คำให้การจำเลย (คดีแพ่งที่เกี่ยวพันกันกับคดีล้มละลาย) และแบบ ๑๑.๔ ท้ายคำให้การ",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31099",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202211101c5fd1de561d991acb0e6ae7779cfdda141617.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/11_1_answer_related_civil.pdf",
+    "sha256": "c308b16adc535cb5b85042dbce845ec1c8d5d1c5b873c28e16bdc25a014c7fc0"
+   },
+   "map": "cbc_answer_related_civil.json"
+  },
+  {
+   "id": "cbc_objection_branch",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๑๑.๒ คำคัดค้านคำร้องขอให้ศาลมีคำสั่งตาม พ.ร.บ.ล้มละลาย (คดีสาขา)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · แบบไม่มีช่องชื่อผู้คัดค้าน · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31100",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/2022111061a5101028f38dc297af9514ededc4d5141702.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/11_2_objection_branch.pdf",
+    "sha256": "43fbb07ba0cd0d79c8bb8b02feb6309b4b3af18286bac0ff1d5bce920fb463ee"
+   },
+   "map": "cbc_objection_branch.json"
+  },
+  {
+   "id": "cbc_statement_service",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗.๑ คำแถลง (ขอส่งคำคู่ความ)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31092",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/2022111042bba5b46ec1d7679c59fed277062d06142808.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_1_statement_service.pdf",
+    "sha256": "0ea20097bb526c555e5ce918134761418511b75e5d05571c86995958e7f3ce67"
+   },
+   "map": "cbc_statement_service.json"
+  },
+  {
+   "id": "cbc_statement_service_fee",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗.๔ คำแถลง (ขอวางเงินค่านำหมาย) แบบใหม่",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันจันทร์ที่ 11 ตุลาคม 2564",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/265538",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202308188791162af6dd097db28e2e60f6278f9f140145.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_4_statement_service_fee.pdf",
+    "sha256": "878550f173ceded454aac3f1be55ce5a3ff61e59692421a194c1147157c4fd0b"
+   },
+   "map": "cbc_statement_service_fee.json"
+  },
+  {
+   "id": "cbc_statement_copy",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗.๒ คำแถลงขอคัดถ่ายเอกสาร/ขอตรวจสำนวน",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31093",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110fb92828f4e9fdd3b2150928a254479a4142854.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_2_statement_copy.pdf",
+    "sha256": "03cf39323f1bd8ba51ce4e0a5b302323a665b2dade98462810bc5d3ee19c23c3"
+   },
+   "map": "cbc_statement_copy.json"
+  },
+  {
+   "id": "cbc_request",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๗ คำร้อง / คำแถลง / คำขอ (ฉบับของศาลล้มละลายกลาง)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31091",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110cb63ff3d76361eac99d2b698e9095afc142718.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/07_request.pdf",
+    "sha256": "faac5e59a255516204eeb46b75c96757d62639269c6e85a6bf204dd4453384bf"
+   },
+   "map": "cbc_request.json"
+  },
+  {
+   "id": "cbc_power_of_attorney",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "หนังสือมอบอำนาจ (ฉบับที่ศาลล้มละลายกลางลงเว็บ)",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันอังคารที่ 7 มีนาคม 2566",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/338029",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/202308317acce3193127d4b71a6c2b140c22dc95101942.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/a2_power_of_attorney.pdf",
+    "sha256": "a11ac9bf94f23ed91f71c93e4e6b51aaf59ce2a3e9789fea3351ce57443cb89e"
+   },
+   "map": "cbc_power_of_attorney.json"
+  },
+  {
+   "id": "cbc_consent_background_check",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "หนังสือยินยอมให้ตรวจสอบประวัติบุคคล",
+   "status": "original_only",
+   "note": "ไฟล์ภาพสแกน ไม่ใช่เอกสารคดีที่คู่ความยื่นทั่วไป — ส่งไฟล์ต้นฉบับ · ศาลลงรายการ วันศุกร์ที่ 19 มกราคม 2567",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/iid/395274",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20240119d41d8cd98f00b204e9800998ecf8427e161533.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/a1_consent_background_check.pdf",
+    "sha256": "ab6143d398e2835ed4cceb85027d17f19c6f09f60f4c090bdf89bfdbd5e15115"
+   }
+  },
+  {
+   "id": "cbc_bankruptcy_check_application",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "ใบสมัครขอเข้าใช้ระบบตรวจสอบข้อมูลบุคคลล้มละลาย",
+   "status": "original_only",
+   "note": "ใบสมัครขอรหัสเข้าระบบของศาล ไม่ใช่เอกสารคดี — ส่งไฟล์ต้นฉบับ · ศาลลงรายการ วันจันทร์ที่ 3 เมษายน 2566",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/341680",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20230403d41d8cd98f00b204e9800998ecf8427e112719.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/a3_bankruptcy_check_application.pdf",
+    "sha256": "ec6bf8f30fe606318fb7bb74f51e084b32c231cf564dc90055a067bd96040142"
+   }
+  },
+  {
+   "id": "cbc_reorg_creditor",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๔.๑ คำร้องขอฟื้นฟูกิจการ (เจ้าหนี้ยื่น) และแบบ ๕.๑ ท้ายคำร้องขอฟื้นฟูกิจการ",
+   "status": "fill",
+   "note": "แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_cbc.py) · ศาลลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31087",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20221110715eac8cea284c4a3b265c317f0c54a2141151.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/04_1_reorg_creditor.pdf",
+    "sha256": "6208f5e654dacce1ab9d1d127ed9354639f0e944b1fefd2f3dc8e7ccb82ac0d6"
+   },
+   "map": "cbc_reorg_creditor.json"
   }
  ]
 }

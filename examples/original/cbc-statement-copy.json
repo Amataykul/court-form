@@ -1,0 +1,29 @@
+{
+ "court": "ศาลล้มละลายกลาง",
+ "form": "cbc_statement_copy",
+ "fields": {
+  "black_no": "ล ๑๒๓",
+  "black_year": "๖๙",
+  "day": "๒๓",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙",
+  "plaintiff": "ธนาคารตัวอย่าง จำกัด (มหาชน)",
+  "defendant": "นายสมปอง ใจดี",
+  "name": "นายสมศักดิ์ ทนายดี",
+  "role_plaintiff_lawyer": true,
+  "has_id": true,
+  "id_no": "3409900123451",
+  "house_no": "๔/๖",
+  "road": "แจ้งวัฒนะ",
+  "subdistrict": "ทุ่งสองห้อง",
+  "district": "หลักสี่",
+  "province": "กรุงเทพฯ",
+  "postcode": "๑๐๒๑๐",
+  "phone": "๐๘๑ ๒๓๔ ๕๖๗๘",
+  "want_copy": true,
+  "item_order": true,
+  "certified": true,
+  "certified_sets": "๒",
+  "drafter": "นายสมศักดิ์ ทนายดี"
+ }
+}

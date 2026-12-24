@@ -1,0 +1,25 @@
+{
+ "court": "ศาลล้มละลายกลาง",
+ "form": "cbc_statement_service",
+ "fields": {
+  "black_no": "ล ๑๒๓",
+  "black_year": "๖๙",
+  "day": "๒๓",
+  "month": "ธันวาคม",
+  "year": "๖๙",
+  "plaintiff": "ธนาคารตัวอย่าง จำกัด (มหาชน)",
+  "defendant": "นายสมปอง ใจดี",
+  "name": "ธนาคารตัวอย่าง จำกัด (มหาชน) โดยนายสมชาย รักดี ผู้รับมอบอำนาจ",
+  "id_no": "3409900123451",
+  "nationality": "ไทย",
+  "house_no": "๙๙",
+  "road": "สีลม",
+  "subdistrict": "สีลม",
+  "district": "บางรัก",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๕๐๐",
+  "phone": "๐๒ ๑๒๓ ๔๕๖๗",
+  "by_mail": true,
+  "drafter": "นายสมศักดิ์ ทนายดี"
+ }
+}
