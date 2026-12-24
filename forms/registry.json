@@ -1584,6 +1584,226 @@
     "sha256": "a0cd11490695a68b2a7db96f11c949d788115ec3c6b49440ed2cd898bae0b5dd",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 8 หน้า"
    }
+  },
+  {
+   "id": "cbc_complaint_related_civil",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๔.๓ คำฟ้อง (คดีแพ่งเกี่ยวพันกันกับคดีล้มละลาย) และแบบ ๕.๓ คำขอท้ายฟ้อง",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_word.py) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31088",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20180925332cf535052aa44555262cd9d6d8c8cf220600.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/04_3_complaint_related_civil.doc",
+    "sha256": "75fff5bb77796546b869aab4f293c368fda39fae350e7dabae96218cdc6d3e5f"
+   },
+   "map": "cbc_complaint_related_civil.json",
+   "render": {
+    "file": "originals/cbc/04_3_complaint_related_civil.word2016.pdf",
+    "sha256": "27fc9aabf43ec4ce43d3c7b0ca90e8a78d0c486973ab4eadf32b96fc197ff16d",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 5 หน้า"
+   }
+  },
+  {
+   "id": "cbc_request_branch",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๔.๔ คำร้องขอให้ศาลมีคำสั่งตาม พ.ร.บ.ล้มละลาย (คดีสาขา)",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_word.py) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31089",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20180925ce5fe96eb782a485f1af5c8c4db02f2e220600.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/04_4_request_branch.doc",
+    "sha256": "e9fdc16c606456e93b6a9c8b48e62b8a870656e4c4297205f5d502a63e8872b3"
+   },
+   "map": "cbc_request_branch.json",
+   "render": {
+    "file": "originals/cbc/04_4_request_branch.word2016.pdf",
+    "sha256": "cfe65675fe66a528c8bc5136c3fcbe568046e454bc98ca32239f298cf1ab9bef",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   }
+  },
+  {
+   "id": "tai_witness_list",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.19 บัญชีระบุพยาน",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ตารางในแบบไม่มีเส้นบรรทัด",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.19%20%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B8%E0%B8%8A%E0%B8%B5%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%99.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at19_witness_list.docx",
+    "sha256": "4b50a86d9e7a7ab2fccd7f3feb9850e1267741f65d78ff665af303e4f28a4c11"
+   },
+   "render": {
+    "file": "originals/arb/at19_witness_list.word2016.pdf",
+    "sha256": "eeeb641c23d26afbc78d0e461c6a744f8318defc3ff96908685b5482ef37af89",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   }
+  },
+  {
+   "id": "tai_nomination",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.10 ก. หนังสือเสนอชื่ออนุญาโตตุลาการ",
+   "status": "original_only",
+   "note": "ส่งไฟล์ Word ต้นฉบับ · ไฟล์ใช้ฟอนต์ TH Sarabun New ซึ่งเครื่องที่แปลงไม่มี PDF ที่แปลงไว้ผังเพี้ยน ห้ามใช้เป็นฐานกรอก",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29//u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95_10_%E0%B8%81.%20%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%80%E0%B8%AA%E0%B8%99%E0%B8%AD%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%AD%E0%B8%99%E0%B8%B8%E0%B8%8D%E0%B8%B2%E0%B9%82%E0%B8%95%E0%B8%95%E0%B8%B8%E0%B8%A5%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at10k_nomination.docx",
+    "sha256": "b3284dfb179c9596c8c05e02b0e38cac5a590be8739ba2ef51cdf594b8408be0"
+   }
+  },
+  {
+   "id": "tai_receive_money",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ รจ.อต.1 คำร้องขอรับเงิน",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29//u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%A3%E0%B8%88_%E0%B8%AD%E0%B8%95.1%20%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%AD%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%87%E0%B8%B4%E0%B8%99.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/rjat01_receive_money.docx",
+    "sha256": "09e70056dbc7a3b6b52a597b9435a977259a8f70e0b2397dd07bc0122c677e84"
+   },
+   "render": {
+    "file": "originals/arb/rjat01_receive_money.word2016.pdf",
+    "sha256": "adc4fb3b55de437e7dbe9186af1204b95ff13c8f51b62e7fb07faab0a9fcb206",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
+   }
+  },
+  {
+   "id": "tai_transfer_notice",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ รจ.อต.7 แบบแจ้งความประสงค์ในการรับเงินด้วยวิธีการโอนเงิน",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569)",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29//u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%A3%E0%B8%88_%E0%B8%AD%E0%B8%95.7%20%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B9%83%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%87%E0%B8%B4%E0%B8%99%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%82%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%87%E0%B8%B4%E0%B8%99.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/rjat07_transfer_notice.docx",
+    "sha256": "369d0c494ebebb8daadd90ac2b31008f5c47c85799496ad05dc32c782f08e59e"
+   },
+   "render": {
+    "file": "originals/arb/rjat07_transfer_notice.word2016.pdf",
+    "sha256": "a83ea711105324856cbbf89f31e8133b9c0ee4244d727e35a3e21d40f620e7db",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
+   }
+  },
+  {
+   "id": "tai_transfer_consent",
+   "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
+   "title": "แบบ อต.14 แบบคำร้องยินยอมให้โอนเงินเข้าบัญชี",
+   "status": "original_only",
+   "note": "ไฟล์ PDF ของสถาบัน · ยังไม่มีแผนที่ช่อง ส่งต้นฉบับให้กรอกเอง",
+   "original": {
+    "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
+    "file_url": "https://tai.coj.go.th/cms/s29//u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.14%20%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%A2%E0%B8%B4%E0%B8%99%E0%B8%A2%E0%B8%AD%E0%B8%A1%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B9%82%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%87%E0%B8%B4%E0%B8%99%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5.pdf",
+    "fetched": "2026-12-15",
+    "file": "originals/arb/at14_transfer_consent.pdf",
+    "sha256": "108f6c9e31ec815ee1e6abd6dcd46ae677cbbfdb188d75403283dd49ec8537a2"
+   }
+  },
+  {
+   "id": "cbc_asset_list",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ๘ บัญชีทรัพย์ (ฉบับของศาลล้มละลายกลาง)",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31095",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/201809251c2b28d50569a6ce41cd7947cda4762c220600.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/08_asset_list.doc",
+    "sha256": "d8bc3690efabbb25a7ef193174bf8de07640908f9ab272126466773d8ec94368"
+   },
+   "render": {
+    "file": "originals/cbc/08_asset_list.word2016.pdf",
+    "sha256": "8e9a5be20134da442927cbfa4609ca705b0e8bc3f27c5b75b8788d586bcfe633",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
+   }
+  },
+  {
+   "id": "cbc_domicile_list",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบ ล.๕ บัญชีภูมิลำเนาคดีล้มละลาย",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31188",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/201809258e81b258e4a6a27a671ee81e58ff0544220601.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/l05_domicile.doc",
+    "sha256": "4b50fd6caec7920d90f03dc58b7058bcf0d4cb65586eb05b0533b270187d0e28"
+   },
+   "render": {
+    "file": "originals/cbc/l05_domicile.word2016.pdf",
+    "sha256": "012db9cc874206d69654e4ff5025717391f65cf3326b1713ed9d6f07a209de61",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   }
+  },
+  {
+   "id": "cbc_sme_reorg_debtor",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบคำร้องขอฟื้นฟูกิจการ SME (ฟว) กรณีลูกหนี้ยื่น",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ๙ หน้า · ลงรายการ 2/09/2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2720/iid/31194",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20180925f2fe3196a5f955a9f54c2bfad4f444fb220601.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/sme_reorg_debtor.doc",
+    "sha256": "e23319f43c5bfc75c05a9ecee459caa0e89017c797219ce18b1f6ae054ade873"
+   },
+   "render": {
+    "file": "originals/cbc/sme_reorg_debtor.word2016.pdf",
+    "sha256": "4c04509c79e35c08354301e2ae74bd0f3c8b495c9a0feffa174de3ba558306d4",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 9 หน้า"
+   }
+  },
+  {
+   "id": "cbc_sme_reorg_creditor",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบคำร้องขอฟื้นฟูกิจการ SME (ฟว) กรณีเจ้าหนี้ยื่น",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ๙ หน้า · ลงรายการ 2/09/2559",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2720/iid/31193",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/201809258e54a79b905d53a1cfd72b4d3eaccc3a220601.doc",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/sme_reorg_creditor.doc",
+    "sha256": "602ea4c8faad7f3dafefbdd87849cbb615ec2f274d1e880b9f02abe8c7fd31cd"
+   },
+   "render": {
+    "file": "originals/cbc/sme_reorg_creditor.word2016.pdf",
+    "sha256": "270910d30a4d34b92aaab749d5506f0183eb1bbb8a41d0d634bfcfbb6eaa4790",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 9 หน้า"
+   }
+  },
+  {
+   "id": "cbc_internet_banking_notice",
+   "court": "ศาลล้มละลายกลาง",
+   "title": "แบบแจ้งความประสงค์ในการรับเงินด้วยวิธีการโอนผ่าน Internet Banking (ศาลล้มละลายกลาง)",
+   "status": "original_only",
+   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ลงรายการ วันพุธที่ 18 ธันวาคม 2562",
+   "original": {
+    "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/iid/173980",
+    "file_url": "https://cbc.coj.go.th/th/file/get/file/20191218a87ff679a2f3e71d9181a67b7542122c170501.docx",
+    "fetched": "2026-12-15",
+    "file": "originals/cbc/internet_banking_notice.docx",
+    "sha256": "fc7e6e4f629958fa36d1ae0295ff4292fb8dbb695114f13086a5c696184c0f80"
+   },
+   "render": {
+    "file": "originals/cbc/internet_banking_notice.word2016.pdf",
+    "sha256": "2916aa556842d10fe29f9a76f9f91dd0eface6dd4cc1653b2217ba32d29de999",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
+   }
   }
  ]
 }

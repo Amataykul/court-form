@@ -232,7 +232,8 @@ ADMIN_OWN = {"complaint": "admin_complaint", "answer": "admin_answer", "request"
 ADMIN_ORIGINAL = {"proxy": "admin_poa (ใบมอบอำนาจ/ใบมอบฉันทะ — แบบพิมพ์ชื่อ ศาลปกครองกลาง)",
                   "lawyer_appointment": "admin_rep_appointment (ใบแต่งตั้งผู้แทน — ศาลปกครองไม่มีแบบใบแต่งทนายความ ตรวจกับศาลว่าตั้งทนายด้วยแบบนี้ได้หรือไม่)"}
 # ศาลล้มละลายกลาง (เว็บ cbc.coj.go.th ดึง 15 ธ.ค. 2569): แบบของศาลกรอกลงไฟล์ต้นฉบับด้วย court_original.py (แผนที่ช่อง 23 ธ.ค. 2569)
-CBC_ORIGINAL = {"complaint": "cbc_complaint (แบบ ๔ คำฟ้องคดีล้มละลาย) · ขอฟื้นฟูกิจการกรณีเจ้าหนี้ยื่น ใช้ cbc_reorg_creditor (แบบ ๔.๑/๕.๑)",
+CBC_ORIGINAL = {"complaint": "cbc_complaint (แบบ ๔ คำฟ้องคดีล้มละลาย) · ขอฟื้นฟูกิจการ ใช้ cbc_reorg_creditor (๔.๑ เจ้าหนี้ยื่น) หรือ cbc_reorg_debtor (๔.๒ ลูกหนี้ยื่น) · "
+                             "คดีแพ่งเกี่ยวพัน ใช้ cbc_complaint_related_civil (๔.๓) · คดีสาขา ใช้ cbc_request_branch (๔.๔)",
                 "answer": "cbc_answer (แบบ ๑๑ คำให้การ) · คดีแพ่งเกี่ยวพัน ใช้ cbc_answer_related_civil (๑๑.๑) · คัดค้านในคดีสาขา ใช้ cbc_objection_branch (๑๑.๒)",
                 "request": "cbc_request (แบบ ๗ คำร้อง/คำแถลง/คำขอ) · ขอส่งหมายหรือคำคู่ความ ใช้ cbc_statement_service (๗.๑) · "
                            "วางเงินค่าส่ง ใช้ cbc_statement_service_fee (๗.๔) · ขอคัดถ่ายเอกสาร ใช้ cbc_statement_copy (๗.๒)"}
@@ -244,6 +245,11 @@ CCOURT_ORIGINAL = {"complaint": "ccourt_petition ((๑) คำร้องขอ
                    "witness_statement": "ccourt_affidavit ((๕) บันทึกถ้อยคำยืนยันข้อเท็จจริงหรือความเห็น)",
                    "proxy": "ccourt_proxy ((๙) ใบมอบฉันทะ)",
                    "witness_list": "ccourt_witness_list_persons (๑๐) · ccourt_witness_list_documents (๑๑) · ccourt_witness_list_objects (๑๒)"}
+# สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม (แบบ อต. · ไฟล์ Word ของสถาบันแปลงเป็น PDF ด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569)
+TAI_ORIGINAL = {"complaint": "tai_statement_of_claim (อต.7 คำเสนอข้อพิพาท)",
+                "answer": "tai_defence_counterclaim (อต.17 คำคัดค้าน/ข้อเรียกร้องแย้ง) · แก้ข้อเรียกร้องแย้ง ใช้ tai_answer_to_counterclaim (อต.18)",
+                "request": "tai_request (อต.14 คำร้อง)", "witness_statement": "tai_witness_statement (อต.11 คำให้การพยาน)",
+                "proxy": "tai_proxy (อต.6 ใบมอบฉันทะ)", "witness_list": "tai_witness_list (อต.19 — ยังส่งต้นฉบับให้กรอกเอง)"}
 COURT_CLASSES = [
     # (รหัส, คำที่ใช้จับในชื่อศาล/ประเภทคดี, แบบของศาลนั้น, own)
     ("corruption", ("ทุจริต",), "แบบทั่วไปของสำนักงานศาลยุติธรรม ร่วมกับแบบของศาลเองเฉพาะเรื่องปล่อยชั่วคราว เดินทางออกนอกราชอาณาจักร และค่าสินไหมทดแทน",
@@ -425,6 +431,11 @@ def court_gate(S):
                     + (f'ใช้ court_original.py กรอกลงไฟล์ต้นฉบับของศาล: {orig}' if orig else
                        'เรื่องนี้ศาลรัฐธรรมนูญไม่มีแบบพิมพ์เฉพาะ ไม่สร้างไฟล์ · คำร้องหรือคำขอที่ไม่มีแบบเฉพาะใช้ ccourt_general_request (๓) · '
                        'รายการแบบ: court_original.py --list รหัส ccourt_*'))
+    elif cc and cc[0] == "arbitration":
+        orig = TAI_ORIGINAL.get(form)
+        errs.append(f'สถาบันอนุญาโตตุลาการใช้แบบ อต. ของสถาบัน ไม่ใช้ {form} ({FORMS.get(form, form)}) — '
+                    + (f'ใช้ court_original.py กรอกลงไฟล์ของสถาบัน: {orig}' if orig else
+                       'แบบนี้ระบบยังไม่มีฉบับของสถาบัน ไม่สร้างไฟล์ · รายการแบบ: court_original.py --list รหัส tai_* (บางแบบยังส่งต้นฉบับให้กรอกเอง)'))
     elif cc and cc[0] == "bankruptcy":
         orig = CBC_ORIGINAL.get(form)
         errs.append(f'ศาลล้มละลายใช้แบบของศาลล้มละลาย ไม่ใช้ {form} ({FORMS.get(form, form)}) — '
