@@ -1882,6 +1882,185 @@
     "sha256": "564f69f5a0de7c0b31aac19b5aa8712e5ff1fb1d8baa4a488bb4e373a69ca91a"
    },
    "map": "crimsb_receive_damages_relief.json"
+  },
+  {
+   "id": "mil_request",
+   "court": "ศาลทหารกรุงเทพ",
+   "title": "(ธน.๑๐๕) คำร้อง (ไฟล์ของศาลพิมพ์ ศาลทหารกรุงเทพ)",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn105_request.doc",
+    "sha256": "be25ad9e28d5df66eb5e4094674ebfa3757700606de7d632f767875928d58d88"
+   },
+   "map": "mil_request.json",
+   "render": {
+    "file": "originals/mil/tn105_request.word2016.pdf",
+    "sha256": "cb8712db484eda74317fe0350d61e994cba15fc8f31a9fe9ae66cc1dc0eee38d",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   }
+  },
+  {
+   "id": "mil_witness_list",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๐๗) บัญชีระบุพยาน",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn107_witness_list.doc",
+    "sha256": "6ad63ab8e08eca9825cb1c23487e457869f55f106e8993d2abbb633f03c0c3a6"
+   },
+   "map": "mil_witness_list.json",
+   "render": {
+    "file": "originals/mil/tn107_witness_list.word2016.pdf",
+    "sha256": "b7d44c8549d4ef2c5de7abfa6b1ce0649f3d751438b7b41a28a0a2c8a7b3538d",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_lawyer_appointment",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๑๓) ใบแต่งทนาย",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn113_lawyer_appointment.doc",
+    "sha256": "1962b8b4b8c95ad9940c6c70694cebf54f4a9a6dca2f2a48608890cd0da8cb77"
+   },
+   "map": "mil_lawyer_appointment.json",
+   "render": {
+    "file": "originals/mil/tn113_lawyer_appointment.word2016.pdf",
+    "sha256": "6593ded7413581d385dbd481f5a93158d2e9434291ab53bd25f12f44b7012ccd",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_appeal",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๒๐) อุทธรณ์",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn120_appeal.doc",
+    "sha256": "15eb6de795cb472fd2b5718166b9a84efedd534b8eb3c154d40e3109b24caa8b"
+   },
+   "map": "mil_appeal.json",
+   "render": {
+    "file": "originals/mil/tn120_appeal.word2016.pdf",
+    "sha256": "fd4d72629fcbff256a55cd255ef2b7180f68c058a4f56e46e7ed0b5add6a1872",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_reply",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๒๒) คำแก้อุทธรณ์/คำแก้ฎีกา",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn122_reply.doc",
+    "sha256": "b0bcf2601eeacf9206d86c8699c8440cff9ca7783289d8c713f88dfd007d64bc"
+   },
+   "map": "mil_reply.json",
+   "render": {
+    "file": "originals/mil/tn122_reply.word2016.pdf",
+    "sha256": "87411f7ebab68969f0e3fca1e40ba41bb6a39a2e48f371de255987e82daeac06",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_reply_end",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๒๓) ท้ายคำแก้",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn123_reply_end.doc",
+    "sha256": "47c8c627f07800709938dbbe232fe1395313bf8df6c8306d969ab5fc6a8b4216"
+   },
+   "map": "mil_reply_end.json",
+   "render": {
+    "file": "originals/mil/tn123_reply_end.word2016.pdf",
+    "sha256": "d7354912ffa5f65962ba433714e1573a3d37132a86e85fe2f06960018b007c33",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_dika",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๒๕) ฎีกา",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn125_dika.doc",
+    "sha256": "3ad75530b0dc81d96cc63392a4b2adc572e40f7a1c63bb7424947835b1ee43a2"
+   },
+   "map": "mil_dika.json",
+   "render": {
+    "file": "originals/mil/tn125_dika.word2016.pdf",
+    "sha256": "73d3094818fa8b1142bd477ba020d74648c2377380af9f0d241d8baa9b2e1256",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_dika_end",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๒๖) ท้ายฎีกา",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn126_dika_end.doc",
+    "sha256": "5a767cc168a66ab47b6f2e60346b3cd313719c6a5a39b7fab7335f340c613871"
+   },
+   "map": "mil_dika_end.json",
+   "render": {
+    "file": "originals/mil/tn126_dika_end.word2016.pdf",
+    "sha256": "83d419016275361a073ab41dfe3f97d616e3cce3c173cd619baaa5f247585256",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
+   },
+   "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "mil_proxy",
+   "court": "ศาลทหาร",
+   "title": "(ธน.๑๓๖) ใบมอบฉันทะ",
+   "status": "fill",
+   "note": "แบบ ธน. ของศาลทหาร · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง (ไม่ใช่จากเว็บ — เว็บกรมพระธรรมนูญไม่ลงแบบพิมพ์) · กรอกลง PDF ที่แปลงด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_mil.py)",
+   "original": {
+    "source": "ผู้ใช้ได้รับจากศาลทหารโดยตรง (โฟลเดอร์ ได้จากดูงานศาลทหาร · ไฟล์ลงวันที่ 27 มี.ค. 2568) ผู้ใช้ยืนยัน 24 ธ.ค. 2569",
+    "fetched": "2026-12-24",
+    "file": "originals/mil/tn136_proxy.doc",
+    "sha256": "668575eb75d1713399b0ce483697b79b0aacd5ab78b75859885ff8c0eb9ebad6"
+   },
+   "map": "mil_proxy.json",
+   "render": {
+    "file": "originals/mil/tn136_proxy.word2016.pdf",
+    "sha256": "b468ce99ac5bbc730e0844f408914641a1ad1f2da51927d65871e7c430ec8a75",
+    "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
+   },
+   "court_family": "ศาลทหาร"
   }
  ]
 }

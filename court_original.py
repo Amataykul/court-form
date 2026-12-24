@@ -442,7 +442,7 @@ def fill(spec_path, out_pdf):
         subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
     blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
     print(f'แบบ: {e["title"]} · {e["court"]}')
-    print(f'ต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
+    print(f'ต้นฉบับ: {e["original"]["file"]} · {("ที่มา: " + e["original"]["source"]) if e["original"].get("source") else ("ดึงจากเว็บไซต์ศาลเมื่อ " + thai_date(e["original"]["fetched"]))} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     if "render" in e:
         r = e["render"]
         print(f'ฐานที่กรอก: {r["file"]} · {r["made"]} · sha256 {r["sha256"][:16]}… ตรงทะเบียน — '
