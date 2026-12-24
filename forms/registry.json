@@ -1694,9 +1694,9 @@
   {
    "id": "cbc_sme_reorg_debtor",
    "court": "ศาลล้มละลายกลาง",
-   "title": "แบบคำร้องขอฟื้นฟูกิจการ SME (ฟว) กรณีลูกหนี้ยื่น",
-   "status": "original_only",
-   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ๙ หน้า · ลงรายการ 2/09/2559",
+   "title": "(แบบ ๔.๖/๕.๕) คำร้องขอฟื้นฟูกิจการ SME (ฟว) กรณีลูกหนี้ยื่น",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_sme.py) · ๙ หน้า · ลงรายการ 2/09/2559",
    "original": {
     "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2720/iid/31194",
     "file_url": "https://cbc.coj.go.th/th/file/get/file/20180925f2fe3196a5f955a9f54c2bfad4f444fb220601.doc",
@@ -1708,14 +1708,15 @@
     "file": "originals/cbc/sme_reorg_debtor.word2016.pdf",
     "sha256": "4c04509c79e35c08354301e2ae74bd0f3c8b495c9a0feffa174de3ba558306d4",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 9 หน้า"
-   }
+   },
+   "map": "cbc_sme_reorg_debtor.json"
   },
   {
    "id": "cbc_sme_reorg_creditor",
    "court": "ศาลล้มละลายกลาง",
-   "title": "แบบคำร้องขอฟื้นฟูกิจการ SME (ฟว) กรณีเจ้าหนี้ยื่น",
-   "status": "original_only",
-   "note": "ยังไม่มีแผนที่ช่อง ส่งไฟล์ต้นฉบับให้กรอกเอง (แปลงเป็น PDF ด้วย Word 2016 ไว้แล้ว 24 ธ.ค. 2569) · ๙ หน้า · ลงรายการ 2/09/2559",
+   "title": "(แบบ ๔.๕/๕.๔) คำร้องขอฟื้นฟูกิจการ SME (ฟว) กรณีเจ้าหนี้ยื่น",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_sme.py) · ๙ หน้า · ลงรายการ 2/09/2559",
    "original": {
     "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2720/iid/31193",
     "file_url": "https://cbc.coj.go.th/th/file/get/file/201809258e54a79b905d53a1cfd72b4d3eaccc3a220601.doc",
@@ -1727,7 +1728,8 @@
     "file": "originals/cbc/sme_reorg_creditor.word2016.pdf",
     "sha256": "270910d30a4d34b92aaab749d5506f0183eb1bbb8a41d0d634bfcfbb6eaa4790",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 9 หน้า"
-   }
+   },
+   "map": "cbc_sme_reorg_creditor.json"
   },
   {
    "id": "cbc_internet_banking_notice",
