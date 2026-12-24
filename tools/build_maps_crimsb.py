@@ -66,3 +66,37 @@ def reward(fid, det, pdf, title, sinbon):
     f.write()
 reward("crimsb_bribe_reward_request", "b2", "originals/crimsb/02_bribe_reward_request.pdf", "คำร้องขอรับเงินสินบน (ผู้แจ้งความนำจับผู้หลบหนีการปล่อยชั่วคราว)", True)
 reward("crimsb_capture_reward_request", "b3", "originals/crimsb/03_capture_reward_request.pdf", "คำร้องขอรับเงินรางวัล (เจ้าหน้าที่ผู้จับผู้หลบหนีการปล่อยชั่วคราว)", False)
+
+# ---- งานการเงิน (ไฟล์สแกนของศาล): คำร้องขอรับเงินประกัน · คำร้องขอรับเงินค่าบรรเทาความเสียหาย
+def money(fid, det, pdf, title, o, amount_label, extra):
+    """o = เลขเส้นของ โจทก์ (หัวคดี) · ลำดับช่องถัดจากนั้นเหมือนกันทั้งสองแบบ"""
+    f = Form(DET, OUT, CT, fid, det, pdf, title, 1, A4, CEN)
+    f.add("plaintiff", "โจทก์", [o], align="center").add("defendant", "จำเลย", [o + 1], align="center").add("name", "ข้าพเจ้า (ผู้ร้อง)", [o + 2])
+    f.idboxes("id_no", "เลขประจำตัวประชาชน ๑๓ หลัก", list(range(13)))
+    for k, (n, l) in enumerate((("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ"), ("birth_day", "เกิดวันที่"), ("birth_month", "เกิด เดือน"),
+                                ("birth_year", "เกิด พ.ศ."), ("age", "อายุ (ปี)"), ("house_no", "อยู่บ้านเลขที่"), ("moo", "หมู่ที่"), ("road", "ถนน"), ("soi", "ตรอก/ซอย"),
+                                ("subdistrict", "ตำบล/แขวง"), ("district", "อำเภอ/เขต"), ("province", "จังหวัด"), ("postcode", "รหัสไปรษณีย์"), ("phone", "โทรศัพท์"), ("fax", "โทรสาร"))):
+        f.add(n, l, [o + 3 + k], **({"raw": True} if n in ("phone", "fax") else {}))
+    f.add("email", "ไปรษณีย์อิเล็กทรอนิกส์", [o + 20], raw=True)
+    f.add("case_detail", "ข้อ ๑ คดีนี้ (บรรทัดเดียว)", [o + 21]).add("amount", amount_label, [o + 22], align="center")
+    extra(f, o)
+    f.unfilled.append("ส่วนท้ายแบบ (ลงชื่อผู้ร้อง/ผู้เรียง ผู้เขียน) เว้นไว้ให้ลงลายมือชื่อ")
+    return f
+def head8(f, o):
+    f.add("case_black_no", "คดีหมายเลขดำที่ (เลข)", [1]).add("case_black_year", "คดีหมายเลขดำ ปี (หลังเครื่องหมาย /)", [2])
+    f.add("case_red_no", "คดีหมายเลขแดงที่ (เลข)", [4]).add("case_red_year", "คดีหมายเลขแดง ปี (หลังเครื่องหมาย /)", [5])
+    f.add("day", "วันที่", [7]).add("month", "เดือน", [8], align="center").add("year", "พุทธศักราช (สองหลักท้าย หลัง ๒๕)", [9])
+    f.add("amount_words", "จำนวนเงินเป็นตัวอักษร (ในวงเล็บ)", [[60, 436, 550.5]], align="center")
+    f.add("writer", "คำร้องฉบับนี้ ข้าพเจ้า … เป็นผู้เขียน (ชื่อผู้เขียน)", [35])
+def head9(f, o):
+    f.add("case_black_no", "คดีหมายเลขดำที่ (เลข)", [2]).add("case_black_year", "คดีหมายเลขดำ ปี (หลังเครื่องหมาย /)", [1])
+    f.add("case_red_no", "คดีหมายเลขแดงที่ (เลข)", [4]).add("case_red_year", "คดีหมายเลขแดง ปี (หลังเครื่องหมาย /)", [5])
+    f.add("day", "วันที่", [8]).add("month", "เดือน", [9], align="center").add("year", "พุทธศักราช (สองหลักท้าย หลัง ๒๕)", [10])
+    f.add("amount_words", "จำนวนเงินเป็นตัวอักษร (ในวงเล็บ)", [34], align="center")
+    f.add("writer", "คำร้องฉบับนี้ ข้าพเจ้า … เป็นผู้เขียน (ชื่อผู้เขียน)", [39])
+money("crimsb_receive_bail_money", "b4", "originals/crimsb/04_receive_bail_money.pdf", "(๗) คำร้องขอรับเงินประกัน (ฉบับของศาลอาญากรุงเทพใต้)", 10,
+      "ข้อ ๒ เงินประกันที่นายประกันวางไว้ จำนวน (บาท)", head8).write()
+g = money("crimsb_receive_damages_relief", "b5", "originals/crimsb/05_receive_damages_relief.pdf", "(๗) คำร้องขอรับเงินค่าบรรเทาความเสียหาย (ฉบับของศาลอาญากรุงเทพใต้)", 11,
+          "ข้อ ๒ เงินบรรเทาความเสียหายที่จำเลยวางไว้ต่อศาล จำนวน (บาท)", head9)
+g.unfilled.append("ศาลพิมพ์คำว่า พนักงานอัยการ ไว้หน้าช่องโจทก์ — ช่อง plaintiff ใส่ส่วนที่ต่อจากนั้น")
+g.write()
