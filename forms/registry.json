@@ -1629,14 +1629,20 @@
    "id": "tai_nomination",
    "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
    "title": "แบบ อต.10 ก. หนังสือเสนอชื่ออนุญาโตตุลาการ",
-   "status": "original_only",
-   "note": "ส่งไฟล์ Word ต้นฉบับ · ไฟล์ใช้ฟอนต์ TH Sarabun New ซึ่งเครื่องที่แปลงไม่มี PDF ที่แปลงไว้ผังเพี้ยน ห้ามใช้เป็นฐานกรอก",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 หลังติดตั้งฟอนต์ TH Sarabun New (รอบก่อน Word แทนด้วย Browallia New ผังเพี้ยน) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_arb.py)",
    "original": {
     "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
     "file_url": "https://tai.coj.go.th/cms/s29//u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95_10_%E0%B8%81.%20%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%80%E0%B8%AA%E0%B8%99%E0%B8%AD%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%AD%E0%B8%99%E0%B8%B8%E0%B8%8D%E0%B8%B2%E0%B9%82%E0%B8%95%E0%B8%95%E0%B8%B8%E0%B8%A5%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3.docx",
     "fetched": "2026-12-15",
     "file": "originals/arb/at10k_nomination.docx",
     "sha256": "b3284dfb179c9596c8c05e02b0e38cac5a590be8739ba2ef51cdf594b8408be0"
+   },
+   "map": "tai_nomination.json",
+   "render": {
+    "file": "originals/arb/at10k_nomination.word2016.pdf",
+    "sha256": "e16e7a582b414277fb5d74db2c7ad0494ddbbf41f0d6fc3712f4f04ff2b221f1",
+    "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 25 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (TH Sarabun New · TH SarabunIT๙ ตรงตามไฟล์) · 1 หน้า"
    }
   },
   {
