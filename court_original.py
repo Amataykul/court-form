@@ -56,6 +56,65 @@ def registry():
     return json.load(open(p, encoding="utf-8"))
 
 
+def _src_line(o):
+    """บรรทัดที่มาของไฟล์ต้นฉบับหนึ่งไฟล์ + รายการที่ขาด"""
+    lack = [k for k in ("fetched", "sha256") if not o.get(k)]
+    if not (o.get("url") or o.get("source")):
+        lack.append("ที่มา")
+    where = o.get("file_url") or o.get("url") or o.get("source")
+    return (f'{o.get("file", "")} · ที่มา: {where} · ดึงเมื่อ {o.get("fetched", "-")} · sha256 {o.get("sha256", "-")}', lack)
+
+
+def list_sources():
+    """ทะเบียนที่มาของไฟล์ต้นฉบับทุกไฟล์ในระบบ — ตรวจ sha256 กับไฟล์จริงเมื่อมีไฟล์ในเครื่อง"""
+    bad = []
+    seen = set()
+
+    def check(label, o):
+        line, lack = _src_line(o)
+        fp = os.path.join(ROOT, o.get("file", ""))
+        if o.get("file"):
+            seen.add(o["file"])
+            if os.path.exists(fp) and o.get("sha256") and hashlib.sha256(open(fp, "rb").read()).hexdigest() != o["sha256"]:
+                lack.append("sha256 ไม่ตรงกับไฟล์")
+        print(f'  {label:34s} {line}' + (f'  ** ขาด: {", ".join(lack)}' if lack else ""))
+        if lack:
+            bad.append(label)
+
+    for e in registry()["forms"]:
+        o = e.get("original", {})
+        if not o.get("file"):
+            print(f'  {e["id"]:34s} (ไม่เก็บไฟล์ในคลัง) · ที่มา: {o.get("url") or o.get("source") or "-"} · ตรวจเมื่อ {o.get("fetched", "-")}')
+            if not (o.get("url") or o.get("source")):
+                bad.append(e["id"])
+            continue
+        check(e["id"], o)
+        for x in o.get("also", []):
+            seen.add(x)
+        r = e.get("render")
+        if r and r.get("file"):
+            seen.add(r["file"])
+            print(f'  {"":34s} ↳ PDF ที่แปลงจากไฟล์ข้างบน: {r["file"]} · sha256 {r.get("sha256", "-")} · {r.get("made", "")[:60]}')
+    sp = os.path.join(FORMS, "sources_coj.json")
+    if os.path.exists(sp):
+        J = json.load(open(sp, encoding="utf-8"))
+        print("แบบทั่วไปของศาลยุติธรรม (ฐานของ court_form.py)")
+        for f in J["files"]:
+            check(f["no"] + " " + ",".join(f["used_by"]), f)
+        for q in J.get("pending", []):
+            print(f'  {q["no"]} [{",".join(q["used_by"])}] ยังไม่มีไฟล์ของศาล — {q["reason"]}')
+    odir = os.path.join(ROOT, "originals")
+    if os.path.isdir(odir):
+        for d, _, fs in os.walk(odir):
+            for x in fs:
+                rel = os.path.relpath(os.path.join(d, x), ROOT).replace(os.sep, "/")
+                if rel not in seen:
+                    print(f'  ** ไฟล์ไม่มีในทะเบียน: {rel}')
+                    bad.append(rel)
+    print(f'ไฟล์ที่ไม่มีที่มาหรือข้อมูลไม่ครบ: {len(bad)}')
+    return 1 if bad else 0
+
+
 def entry(form_id):
     for e in registry()["forms"]:
         if e["id"] == form_id:
@@ -687,6 +746,8 @@ def main():
     ap.add_argument("spec", nargs="?")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--sources", action="store_true",
+                    help="ใช้คู่กับ --list: แสดงที่มา วันที่ดึง และ sha256 ของไฟล์ต้นฉบับทุกไฟล์ (รวมแบบทั่วไปใน forms/sources_coj.json) · คืนค่า 1 ถ้ามีไฟล์ที่ไม่มีที่มา")
     ap.add_argument("--fields")
     ap.add_argument("--example", metavar="ID", help="พิมพ์ตัวอย่าง spec ของแบบ (จากข้างสคริปต์ หรือดึงจากคลัง)")
     ap.add_argument("--original", nargs=2, metavar=("ID", "OUTDIR"),
@@ -722,6 +783,8 @@ def main():
         print(open(p, encoding="utf-8").read())
         print("\n(ตัวอย่างเป็นข้อมูลสมมติ ใช้ดูรูป spec เท่านั้น ห้ามคัดค่าไปใช้)")
         return 0
+    if a.list and a.sources:
+        return list_sources()
     if a.list:
         R = registry()
         by = {}
