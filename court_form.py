@@ -4232,6 +4232,91 @@ def chunk(info, start, cap):
     return end - start
 
 
+# ---------------------------------------------------------------- แบบทั่วไปที่กรอกลงไฟล์ของศาล
+# คำสั่งงาน 25 ธ.ค. 2569: แบบพิมพ์ศาลต้องใช้ไฟล์ที่ศาลเผยแพร่เป็นฐาน ไม่วาดแบบและไม่ทำตราครุฑขึ้นเอง
+# แบบในตารางนี้ย้ายแล้ว — spec คีย์เดิม แต่สคริปต์แปลงเป็นช่องของ court_original.py แล้วกรอกลงไฟล์ของศาล (forms/sources_coj.json)
+ADDR_KEYS = ("house_no", "moo", "road", "soi", "subdistrict", "district", "province", "postcode", "phone", "fax", "email")
+
+
+def _year4(y):
+    y = str(y or "").strip()
+    return ("๒๕" + y) if re.fullmatch(r"\S\S", y) else y
+
+
+def _routed_fields(S):
+    """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
+    form = S.get("form")
+    if form not in ("proxy", "lawyer_appointment"):
+        return None
+    d = S.get("date", {})
+    pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
+    df = [P_(x) for x in S.get("defendants", [])] or [{"name": ""}]
+    F = {"black_no": S.get("black_no", ""), "black_year": yy(S.get("black_year", "")), "red_no": S.get("red_no", ""),
+         "red_year": yy(S.get("red_year", "")), "day": d.get("day", ""), "month": d.get("month", ""), "year": yy(d.get("year", "")),
+         "case_type": S.get("case_kind", ""), "plaintiff": side_name(pl) if pl[0].get("name") else "",
+         "defendant": side_name(df) if df[0].get("name") else ""}
+    dropped = []
+    if form == "proxy":
+        g, r = with_default(S["grantor"]), with_default(S["grantee"])
+        F.update(grantor=(g.get("name", "") + " " + g.get("role_text", "")).strip(), grantor_id=g.get("id", ""),
+                 grantee=r.get("name", ""), grantee_id=r.get("id", ""), acts=" ".join(str(x) for x in S.get("tasks", [])))
+        F.update({k: r.get(k, "") for k in ADDR_KEYS})
+        dropped += [k for k in ("witness1", "witness2") if S.get(k)]
+        fid = "coj_proxy"
+    else:
+        lw = lawyer(S, "lawyer")
+        name = S.get("lawyer_name", lw.get("name", ""))
+        lic = S.get("license", lw.get("license", ""))
+        F.update(client=" ".join(x for x in (S.get("appointer_line", ""), S.get("appointer_line2", "")) if x), lawyer=name)
+        if "powers" in S:
+            F["powers"] = S["powers"]
+        if S.get("filing") == "paper":
+            fid = "coj_lawyer_appointment"
+            of = P_(lw.get("office")) if lw.get("office") else {}
+            F.update(year=_year4(d.get("year", "")), lawyer_name=name, lawyer_id=lw.get("id", ""), license_no=lic,
+                     license_type=lw.get("scope", ""), acting_for=S.get("acting_for", ""))
+            if S.get("responsible_for"):
+                F["responsible_for"] = S["responsible_for"]
+            F.update({k: lw.get(k, "") for k in ADDR_KEYS})
+            F.update({"office_" + k: of.get(k, "") for k in ADDR_KEYS})
+        else:
+            fid = "coj_lawyer_appointment_efiling"
+            F["license_no"] = lic
+            dropped += [k for k in ("acting_for", "responsible_for") if S.get(k)]
+            if any(lw.get(k) for k in ADDR_KEYS) or lw.get("office"):
+                dropped.append("lawyer (ที่อยู่ทนายความและสำนักงาน)")
+        if S.get("appointer_names") and any(S["appointer_names"]):
+            dropped.append("appointer_names (ชื่อใต้ช่องลงชื่อ)")
+    return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped
+
+
+def render_via_original(S, routed, out_pdf, out_docx):
+    """กรอกลงไฟล์ของศาลด้วย court_original.py — ไม่มีไฟล์ของศาลหรือสคริปต์ ให้หยุด ห้ามวาดแทน"""
+    fid, fields, dropped = routed
+    here = os.path.dirname(os.path.abspath(__file__))
+    co = os.path.join(here, "court_original.py")
+    if not os.path.exists(co) or not os.path.exists(os.path.join(here, "forms", fid + ".json")):
+        print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
+        print(f'  - แบบ {S["form"]} กรอกลงไฟล์ที่ศาลเผยแพร่ ({fid}) แต่ไม่พบ court_original.py หรือโฟลเดอร์ forms/ originals/ ข้างสคริปต์ — '
+              "ดึง repo court-form ทั้งชุด (git clone https://github.com/Amataykul/court-form) แล้วรันใหม่ · ระบบไม่วาดแบบและไม่ทำตราครุฑขึ้นเอง")
+        sys.exit(2)
+    if out_docx:
+        assemble(S)                    # ใช้เฉพาะเนื้อความของร่าง Word (ไม่มีครุฑ ไม่ใช่แบบพิมพ์ศาล)
+        write_docx(S, out_docx, docx_title(S))
+    import tempfile, subprocess
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        json.dump({"court": S.get("court", ""), "form": fid, "fields": fields}, tf, ensure_ascii=False)
+    try:
+        rc = subprocess.run([sys.executable, co, tf.name, out_pdf]).returncode
+    finally:
+        os.unlink(tf.name)
+    if rc == 0:
+        print(f"แบบ {S['form']} กรอกลงไฟล์ที่ศาลเผยแพร่ ({fid}) — ตราครุฑและตัวแบบมาจากไฟล์ของศาล · คำตอบที่ส่งไฟล์ต้องบอกที่มาและวันที่ดึงไฟล์ต้นฉบับ (บรรทัด ต้นฉบับ: ข้างบน)")
+        for k in dropped:
+            print(f"หมายเหตุ: ไฟล์ของศาลไม่มีช่องสำหรับ {k} จึงไม่ได้พิมพ์ลงแบบ — ต้องบอกผู้ใช้")
+    sys.exit(rc)
+
+
 def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
@@ -4249,6 +4334,9 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         sys.exit(2)
     for n in gate_notes:
         print("หมายเหตุด่านศาลและแบบ: " + n)
+    routed = _routed_fields(S)
+    if routed:
+        return render_via_original(S, routed, out_pdf, out_docx)
     # ด่านตราครุฑ (ผู้ใช้แจ้ง 15 ธ.ค. 2569 ว่าผู้ใช้บางรายได้ไฟล์ที่ครุฑไม่ขึ้น) — ภาพต้องใช้ได้ก่อนสร้างไฟล์
     gp_err = garuda_problem(garuda_png()) if form_has_garuda(S) else None
     if gp_err:
