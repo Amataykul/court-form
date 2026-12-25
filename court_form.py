@@ -1097,7 +1097,8 @@ def form_complaint(S, flows, seq):
     copies = pr.get("copies") or th_word(len(df))
     p5.add(row(560, [("f", copies, 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
                right=LM + 330))
-    p5.add(sigline(650, 360, 505, pr.get("signer_label", "โจทก์"), pr.get("signer_name")))
+    # ต้นฉบับ (๕) ไม่มีคำว่า "ลงชื่อ" หน้าเส้น
+    p5.add(sigline(650, 360, 505, pr.get("signer_label", "โจทก์"), pr.get("signer_name"), prefix="ลงชื่อ" if crim else None))
     p5.add(text_at(745, 515, "(พลิก)"))
     seq.append(p5)
     bk = Page("back")
@@ -1156,7 +1157,7 @@ def form_answer(S, flows, seq):
         raise SystemExit("answering_nos ต้องมีจำนวนเท่ากับ answering")
     n_def = len(S.get("defendants", [])) or len(ans)
     pg = Page("first")
-    t = header(pg, S, "(๑๑)", "คำให้การจำเลย")
+    t = header(pg, S, "(๑๑)", "คำให้การจำเลย", court_use=True)
     role = "จำเลย"
     if len(ans) == 1:
         # จำเลยคนเดียวให้การในคดีที่มีจำเลยหลายคน: ลำดับไปอยู่ท้ายบรรทัด "จำเลยที่ ๑" ไม่ต่อท้ายชื่อ (ผู้ใช้กำหนด 29 พ.ย. 2569)
@@ -1251,11 +1252,18 @@ def form_appeal(S, flows, seq, kind):
                        + drafter_docx(S, c["doc"], "ผู้เขียนหรือผู้พิมพ์", with_id=False))
     tl = Page("tail")
     tl.add(circle(52, 72) + text_at(45, 100, c["tail_no"]) + text_at(67, 100, c["tail"]))
-    tl.add(f'<div class="tx" style="top:100pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
-           f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
-    tl.add(row(124, [("f", S.get("copies", ""), 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
-               right=LM + 340))
-    tl.add(sigline(195, 330, 470, S.get("signer_label", c["signer"]), S.get("signer_name")))
+    if kind == "appeal":
+        # ต้นฉบับ (๓๓): ช่องจำนวนฉบับอยู่ท้ายบรรทัดแรก "…มาด้วย……ฉบับ" บรรทัดถัดไปขึ้น "และรอฟังคำสั่งอยู่…" · ไม่มีคำว่า "ลงชื่อ" หน้าเส้น
+        tl.add(row(100, [("sp", 72), ("t", f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย'),
+                         ("f", S.get("copies", ""), None, "จำนวนสำเนา"), ("t", "ฉบับ")]))
+        tl.add(text_at(124, LM, "และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว"))
+        tl.add(sigline(195, 330, 470, S.get("signer_label", c["signer"]), S.get("signer_name"), prefix=None))
+    else:   # (๓๕)(๓๗)(๓๙) ไม่มีไฟล์ต้นฉบับให้เทียบ คงรูปเดิม
+        tl.add(f'<div class="tx" style="top:100pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
+               f'ข้าพเจ้าได้ยื่นสำเนา{c["doc"]} โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
+        tl.add(row(124, [("f", S.get("copies", ""), 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
+                   right=LM + 340))
+        tl.add(sigline(195, 330, 470, S.get("signer_label", c["signer"]), S.get("signer_name")))
     drafter_block(tl, 250, c["doc"], lawyer(S, "drafter"), lawyer(S, "typist"), with_id=False,
                   typist_label="ผู้เขียนหรือผู้พิมพ์")
     seq.append(tl)
@@ -1923,48 +1931,70 @@ def form_proxy(S, flows, seq):
                        + [{"text": x} for x in S["tasks"]]
                        + [{"sign": "ผู้มอบฉันทะ", "name": g["name"]}, {"sign": "ผู้รับมอบฉันทะ", "name": r["name"]},
                           {"sign": "พยาน", "name": S.get("witness1")}, {"sign": "พยาน", "name": S.get("witness2")}])
-    pg.flow = ("tasks", t - 2, 705, {"pitch": 25, "strict": "กิจการที่มอบฉันทะยาวเกินช่องในแบบ — ย่อข้อความ"})
-    pg.add(sigline(742, 120, 250, "ผู้มอบฉันทะ", g["name"]) + sigline(742, 345, 475, "ผู้รับมอบฉันทะ", r["name"]))
-    pg.add(sigline(800, 120, 250, "พยาน", S.get("witness1")) + sigline(800, 345, 475, "พยาน", S.get("witness2")))
+    # ต้นฉบับ: ลงชื่อ ๔ บรรทัดเรียงลงมาชิดขวา (ผู้มอบฉันทะ ผู้รับมอบฉันทะ พยาน พยาน) มีคำว่า "ลงชื่อ" หน้าเส้น
+    bot = t - 2 + 4 * 22
+    pg.flow = ("tasks", t - 2, bot, {"pitch": 22, "strict": "กิจการที่มอบฉันทะยาวเกินช่องในแบบ — ย่อข้อความ"})
+    # (ชื่อ) พิมพ์ตัวเล็กชิดใต้เส้นของตัวเอง ไม่ให้อ่านเป็นชื่อของบรรทัดถัดไป · ระยะบรรทัดแคบกว่า sigline ทั่วไปเพราะต้องลง ๔ คนในหน้าเดียว
+    y = bot + 24
+    for lab_, nm_ in (("ผู้มอบฉันทะ", g["name"]), ("ผู้รับมอบฉันทะ", r["name"]), ("พยาน", S.get("witness1")), ("พยาน", S.get("witness2"))):
+        pg.add(sigline(y, 330, 470, lab_))
+        if nm_:
+            pg.add(f'<div class="tx" style="top:{y + 1}pt;left:300pt;width:200pt;text-align:center;font-size:13pt;'
+                   f'line-height:15pt">({esc(nm_)})</div>')
+        y += 31
     seq.append(pg)
 
 
-WCOLS = [40, 140, 122, 122, 44]
+# ต้นฉบับ (๑๕)(๑๕ ทวิ) ตาราง ๔ ช่อง: อันดับ · ชื่อและสกุลพยาน · ที่อยู่ (ช่องเดียว หัวสองบรรทัด) · หมายเหตุ (ช่องที่อยู่กว้างกว่าสัดส่วนต้นฉบับเล็กน้อยให้ "ตำบล อำเภอ จังหวัด" ลงบรรทัดเดียว)
+WCOLS = [38, 140, 228, 62]
+WPITCH = 31                   # ความสูงแถวในต้นฉบับ
+# พื้นขาวของช่องบังเส้นแถวที่ผ่ากลางพยานอันดับเดียวกัน (ที่อยู่สองบรรทัดอยู่ในช่องเดียว) แล้วแถววาดเส้นใต้และเส้นตั้งของตัวเอง
+_WLINE = '<div style="position:absolute;left:0;right:0;bottom:.5pt;height:0;border-top:.5pt dotted #777"></div>'
+
+
+def _wit_name(w):
+    """ชื่อบุคคล: ตัดบรรทัดที่ช่องว่างระหว่างคำนำหน้า-ชื่อกับนามสกุลก่อน ไม่ตัดกลางนามสกุล (เว้นคำที่ยาวกว่าช่องจริง)"""
+    nm = str(w.get("name", "") or "")
+    tk = nm.split()
+    if w.get("summary") or not (2 <= len(tk) <= 4) or re.search(r"[0-9๐-๙/]", nm):
+        return rich(nm)
+    return " ".join(f'<span style="display:inline-block;max-width:100%;vertical-align:top">{rich(x)}</span>' for x in tk)
 
 
 def witness_flow(ws):
     out = []
     for i, w in enumerate(ws, 1):
         w = P_(w)
-        cells = [th(w.get("no", i)), rich(w.get("name", "")), rich(w.get("address1", "")), rich(w.get("address2", "")),
-                 rich(w.get("note", ""))]
-        out.append('<div class="keep wr">' + "".join(
-            f'<div class="wc" style="width:{wd}pt">{c}</div>' for wd, c in zip(WCOLS, cells)) + "</div>")
+        addr = "".join(f"<div>{rich(w[k])}</div>" for k in ("address1", "address2") if w.get(k))
+        cells = [th(w.get("no", i)), _wit_name(w), addr, rich(w.get("note", ""))]
+        out.append('<div class="keep wr" style="position:relative">' + "".join(
+            f'<div class="wc" style="width:{wd}pt;background:#fff{";border-left:.6pt solid #000" if j else ""}">{c}</div>'
+            for j, (wd, c) in enumerate(zip(WCOLS, cells))) + _WLINE + "</div>")
     return "".join(out)
 
 
 def witness_head(pg, top):
-    labs = ["อันดับ", "ชื่อและสกุลพยาน", "บ้านเลขที่ หมู่ที่ ถนน ซอย", "ตำบล/แขวง อำเภอ/เขต จังหวัด", "หมายเหตุ"]
+    labs = ["อันดับ", "ชื่อและสกุลพยาน", "บ้านเลขที่&nbsp; หมู่ที่&nbsp; ถนน&nbsp; ซอย<br>ตำบล/แขวง&nbsp; อำเภอ/เขต&nbsp; จังหวัด", "หมายเหตุ"]
     x, h = LM, ""
     for w, l in zip(WCOLS, labs):
-        h += f'<div class="th" style="top:{top}pt;left:{x}pt;width:{w}pt">{l}</div>'
+        h += f'<div class="th" style="top:{top}pt;left:{x}pt;width:{w}pt;height:40pt;font-weight:bold">{l}</div>'
         x += w
     pg.add(h)
-    return top + 44
+    return top + 40
 
 
 def form_witness_list(S, flows, seq):
     pg = Page("first")
-    t = header(pg, S, "(๑๕)", "บัญชีพยาน")
+    t = header(pg, S, "(๑๕)", "บัญชีพยาน", court_use=True)
     # แถวสรุปท้ายตาราง (เช่น "///พยานบุคคล ๓ ปาก") ไม่มีเลขอันดับและไม่นับเป็นอันดับ
     ws = list(S["witnesses"]) + [{"no": "", "name": x, "summary": True} for x in S.get("summary", [])]
     ws = [dict(w, no="") if isinstance(w, dict) and w.get("summary") else w for w in ws]
     n_wit = len([w for w in ws if not (isinstance(w, dict) and w.get("summary"))])
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", S.get("filer_line", ""), None, "ข้าพเจ้า")], left=168)); t += ROW
     pg.add(row(t, [("t", "ขอระบุพยานของข้าพเจ้ารวม"), ("f", th(n_wit), 50, "จำนวนอันดับ"),
-                   ("t", "อันดับ ตามบัญชีตารางข้างล่างนี้")])); t += ROW + 6
+                   ("t", "อันดับ ตามบัญชีตารางข้างล่างนี้")])); t += ROW + 12
     t = witness_head(pg, t)
-    wrows = [["อันดับ", "ชื่อพยาน", "ที่อยู่", "หมายเหตุ"]]
+    wrows = [["อันดับ", "ชื่อและสกุลพยาน", "บ้านเลขที่ หมู่ที่ ถนน ซอย ตำบล/แขวง อำเภอ/เขต จังหวัด", "หมายเหตุ"]]
     for i, w in enumerate(ws, 1):
         w = P_(w)
         addr = " ".join(x for x in (w.get("address1", ""), w.get("address2", "")) if x)
@@ -1972,11 +2002,13 @@ def form_witness_list(S, flows, seq):
     S["_docx_extra"] = (_tbl(wrows, [700, 2600, 4150, 1600])
                         + _sig(S.get("signer_label", "ผู้ระบุ"), S.get("signer_name")))
     flows["wit"] = witness_flow(ws)
-    pg.flow = ("wit", t, 690, {"cols": WCOLS, "frame": True})
+    # ต้นฉบับ: หน้า ๑ มี ๗ แถว · ลงชื่อผู้ระบุ · (พลิก) · เส้นคั่น · หมายเหตุ
+    pg.flow = ("wit", t, t + 7 * WPITCH, {"cols": WCOLS, "frame": True, "pitch": WPITCH, "rule": "dotted"})
     signer = S.get("signer_label", "ผู้ระบุ")
-    pg.add(sigline(735, 330, 470, signer, S.get("signer_name"), prefix=None))
-    pg.add(text_at(765, LM, "หมายเหตุ กรณีเด็กอายุไม่เกิน ๑๘ ปี ให้ระบุด้วย เพื่อประสานงานในการสืบพยานเด็ก", "font-size:14pt"))
-    pg.add(text_at(785, 515, "(พลิก)"))
+    pg.add(sigline(t + 7 * WPITCH + 38, 330, 470, signer, S.get("signer_name"), prefix=None))
+    pg.turn = 736
+    pg.add(hline(772))
+    pg.add(text_at(775, LM, "<u>หมายเหตุ</u>&nbsp; กรณีเด็กอายุไม่เกิน ๑๘ ปี ให้ระบุด้วย เพื่อประสานงานในการสืบพยานเด็ก", "font-size:14pt"))
     seq += [pg, ("cont", "wit", "wit15")]
     SIG = (signer, S.get("signer_name"))
     S["_wit_sig"] = SIG
@@ -1999,9 +2031,9 @@ def form_lawyer_appointment_9(S, flows, seq):
     # ท้ายบรรทัดพิมพ์คำว่า ทนายความ ต่อจากชื่อ บนเส้นบรรทัดเดียวกัน (ผู้ใช้กำหนด 15 ธ.ค. 2569)
     pg.add(row(t, [("t", "ขอแต่งให้"), ("f", name, None, "ทนายความ"), ("f", "ทนายความ", 56, "คำว่าทนายความ")])); t += ROW
     flows["pw"] = f'<div class="noind">เป็นทนายความของข้าพเจ้าในคดีนี้ และให้มีอำนาจ <sup>*</sup> {rich(powers)}</div>'
-    pg.flow = ("pw", t - 5, t - 5 + 3 * 22, {"pitch": 22, "rule": "dotted", "left": LM, "right": RM,
+    pg.flow = ("pw", t, t + 3 * 22, {"pitch": 22, "rule": "dotted", "left": LM, "right": RM,
                                              "strict": "ข้อความอำนาจทนายความยาวเกิน ๓ บรรทัด"})
-    t += 3 * 22 + 2
+    t += 3 * 22 + 5      # ช่องอำนาจเริ่มใต้เส้นของบรรทัดบน (เดิมเริ่มสูงไป ๕ pt เส้นจึงขีดทับสระบนและวรรณยุกต์)
     pg.add(row(t, [("t", "ข้าพเจ้ายอมรับผิดชอบตามที่"), ("f", S.get("responsible_for", ""), None, "ยอมรับผิดชอบตามที่")])); t += ROW
     pg.add(text_at(t + 3, LM, "ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย")); t += ROW + 24
     nsig = max(1, int(S.get("appointer_signatures", 1)))
@@ -2118,9 +2150,9 @@ def form_lawyer_appointment(S, flows, seq):
                       + [{"text": "คำรับเป็นทนายความ", "align": "center"},
                          {"text": "ข้าพเจ้าขอรับเป็นทนายความเพื่อดำเนินกระบวนพิจารณาต่อไปตามหน้าที่ในกฎหมาย"},
                          {"sign": "ทนายความ", "name": None}])
-    pg.flow = ("pw", t - 5, t - 5 + 3 * 22, {"pitch": 22, "rule": "dotted", "left": 72, "right": 530,
+    pg.flow = ("pw", t, t + 3 * 22, {"pitch": 22, "rule": "dotted", "left": 72, "right": 530,
                                              "strict": "ข้อความอำนาจทนายความยาวเกิน ๓ บรรทัด"})
-    t += 3 * 22 + 2
+    t += 3 * 22 + 5      # ช่องอำนาจเริ่มใต้เส้นของบรรทัดบน (เดิมเริ่มสูงไป ๕ pt เส้นจึงขีดทับสระบนและวรรณยุกต์)
     pg.add(text_at(t, 72, "ข้าพเจ้ายอมรับผิดชอบตามที่ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย")); t += 60
     n_sign = max(1, int(S.get("appointer_signatures", 1)))
     for i in range(n_sign):
@@ -2150,18 +2182,40 @@ def form_settlement(S, flows, seq):
     pg.add(text_at(t + 3, LM, "ขอทำสัญญาประนีประนอมยอมความต่อหน้าศาลมีข้อความตามที่จะกล่าวต่อไปนี้")); t += ROW
     sg = S.get("signers", {})
     body = list(S["body"])
+    lab = S.get("side_labels", ["โจทก์", "จำเลย"])
+    tail, tl = "", 0
     if S.get("closing") is not False:
-        body += [{"keep": [{"text": "ข้าพเจ้าได้ลงลายมือชื่อไว้เป็นสำคัญ", "align": "none"},
-                           {"sign": S.get("side_labels", ["โจทก์", "จำเลย"])[0], "name": sg.get("plaintiff_name")},
-                           {"sign": S.get("side_labels", ["โจทก์", "จำเลย"])[1], "name": sg.get("defendant_name")},
-                           {"text": "คู่ความได้ลงชื่อต่อหน้าข้าพเจ้า", "align": "none"},
-                           {"sign": "ผู้พิพากษา", "name": sg.get("judge1")},
-                           {"sign": "ผู้พิพากษา", "name": sg.get("judge2")}]}]
+        tail_docx = [{"keep": [{"text": "ข้าพเจ้าได้ลงลายมือชื่อไว้เป็นสำคัญ", "align": "none"},
+                               {"sign": lab[0], "name": sg.get("plaintiff_name"), "prefix": ""},
+                               {"sign": lab[1], "name": sg.get("defendant_name"), "prefix": ""},
+                               {"text": "คู่ความได้ลงชื่อต่อหน้าข้าพเจ้า", "align": "none"},
+                               {"sign": "ผู้พิพากษา", "name": sg.get("judge1"), "prefix": ""},
+                               {"sign": "ผู้พิพากษา", "name": sg.get("judge2"), "prefix": ""}]}]
+        # ท้ายสัญญาตามต้นฉบับ: เส้นลงชื่อยาวชิดขวา ไม่มีคำว่า "ลงชื่อ" · โจทก์ จำเลย เรียงบรรทัดติดกัน · "คู่ความได้ลงชื่อต่อหน้าข้าพเจ้า"
+        # เริ่มตรงหัวเส้น · ผู้พิพากษาสองบรรทัดเว้นหนึ่งบรรทัด · แยกเป็นสองก้อน keep ชั้นบนสุด เส้นลงชื่อกับ (ชื่อ) จึงไม่แยกหน้า
+        def sgn(label, name):
+            nonlocal tl
+            tl += 2 if name else 1
+            return ('<div class="sg" style="padding:0;justify-content:flex-start"><span class="sgl" style="width:250pt"></span>'
+                    f'<span>{esc(label)}</span></div>'
+                    + (f'<div style="width:250pt;text-align:center">({esc(name)})</div>' if name else ""))
+        box = '<div style="display:flex;justify-content:flex-end"><div>'
+        tail = ('<div class="keep"><div class="noind">ข้าพเจ้าได้ลงลายมือชื่อไว้เป็นสำคัญ</div>' + box
+                + sgn(lab[0], sg.get("plaintiff_name")) + sgn(lab[1], sg.get("defendant_name")) + '</div></div></div>'
+                + '<div class="keep">' + box + '<div>คู่ความได้ลงชื่อต่อหน้าข้าพเจ้า</div>'
+                + sgn("ผู้พิพากษา", sg.get("judge1")) + '<div class="blank"></div>' + sgn("ผู้พิพากษา", sg.get("judge2"))
+                + '</div></div></div>')
+        tl += 3
+    else:
+        tail_docx = []
     S["_docx_lead"] = [f'เรื่อง {S.get("subject", "")}',
                        f'ข้าพเจ้า {S.get("declarant", "")} ขอทำสัญญาประนีประนอมยอมความต่อหน้าศาลมีข้อความตามที่จะกล่าวต่อไปนี้']
-    S["_docx_body"] = body
-    flows["body"] = body_flow(body)
-    pg.flow = ("body", t + 3, BOTTOM)
+    S["_docx_body"] = body + tail_docx
+    flows["body"] = body_flow(body) + tail
+    pg.flow = ("body", t + 3, BOTTOM, {"tail_norule": tl} if tl else {})
+    if tl:
+        S["_cont_opts"] = {"body": {"tail_norule": tl}}
+    pg.turn = True          # (พลิก) เมื่อสัญญาต่อหน้าถัดไป
     seq += [pg, ("cont", "body", "p2")]
 
 
@@ -2184,20 +2238,39 @@ def form_witness_statement(S, flows, seq):
     lead = S.get("lead", "ขอยืนยันข้อเท็จจริงหรือความเห็นของข้าพเจ้าต่อศาลแทนการซักถามว่า")
     body = [{"text": lead + " " + S["body"][0], "align": ""}] + list(S["body"][1:]) if S.get("body") else []
     sg = S.get("signers", {})
+    lab = S.get("side_labels", ["โจทก์", "จำเลย"])
+    tail, tl, tail_docx = "", 0, []
     if S.get("closing") is not False:
-        body += [{"keep": [{"blank": 1},
-                           {"sign": "พยาน", "name": sg.get("witness_name", w.get("name"))},
-                           {"sign": S.get("side_labels", ["โจทก์", "จำเลย"])[0], "name": sg.get("plaintiff_name")},
-                           {"sign": S.get("side_labels", ["โจทก์", "จำเลย"])[1], "name": sg.get("defendant_name")}]}]
+        sl = [("พยาน", sg.get("witness_name", w.get("name"))), (lab[0], sg.get("plaintiff_name")), (lab[1], sg.get("defendant_name"))]
+        tail_docx = [{"keep": [{"sign": l, "name": n} for l, n in sl]}]
+        if any(n and _vis(str(n)) > 26 for _, n in sl):
+            # ชื่อยาวเกินช่องใต้เส้นในแถวเดียว: ลงชื่อเรียงลงมาทีละคน (กันชื่อทับกัน)
+            body += [{"keep": [{"blank": 1}] + [{"sign": l, "name": n} for l, n in sl]}]
+        else:
+            # ท้ายแบบตามต้นฉบับ: ลงชื่อ พยาน โจทก์ จำเลย แถวเดียว ไม่มีคำว่า "ลงชื่อ" · (ชื่อ) พิมพ์ใต้เส้นของแต่ละคน
+            slot = 'display:flex;align-items:flex-end;gap:3pt;white-space:nowrap'
+            line = "".join(f'<span style="{slot}"><span class="sgl" style="width:105pt;min-width:105pt;flex:0 0 105pt"></span>'
+                           f'<span>{esc(l)}</span></span>' for l, _ in sl)
+            names = "".join(f'<span style="{slot}"><span style="flex:0 0 105pt;display:flex;justify-content:center;font-size:14pt">'
+                            f'{"(" + esc(n) + ")" if n else ""}</span><span style="visibility:hidden">{esc(l)}</span></span>'
+                            for l, n in sl)
+            sgrow = '<div class="sg" style="justify-content:space-between;padding:0 2pt 0 0">'
+            has = any(n for _, n in sl)
+            tail = ('<div class="keep">' + sgrow + line + "</div>"
+                    + (sgrow + names + "</div>" if has else "") + "</div>")
+            tl = 2 if has else 1
     S["_docx_lead"] = ([f'๑. ข้าพเจ้าชื่อ {w.get("name", "")}',
                         f'๒. เกิดวันที่ {w.get("birth_day", "")} เดือน{w.get("birth_month", "")} พ.ศ. {w.get("birth_year", "")} '
                         f'อายุ {w.get("age", "")} ปี',
                         f'๓. ตำแหน่งหรืออาชีพ {w.get("occupation", "")}', f'๔. ภูมิลำเนา {w.get("domicile", "")}',
                         f'๕. เกี่ยวพันกับคู่ความ {w.get("relation", "")}']
                        + ([f'ทำบันทึกถ้อยคำนี้ที่ {S["place"]}'] if S.get("place") else []))
-    S["_docx_body"] = body
-    flows["body"] = body_flow(body)
-    pg.flow = ("body", t + 3, BOTTOM)
+    S["_docx_body"] = (body + tail_docx) if tail else body
+    flows["body"] = body_flow(body) + tail
+    pg.flow = ("body", t + 3, BOTTOM, {"tail_norule": tl} if tl else {})
+    if tl:
+        S["_cont_opts"] = {"body": {"tail_norule": tl}}
+    pg.turn = True          # (พลิก) เมื่อบันทึกถ้อยคำต่อหน้าถัดไป
     seq += [pg, ("cont", "body", "p2")]
 
 
@@ -2315,9 +2388,9 @@ def form_bail_contract(S, flows, seq):
     S.setdefault("side_labels", ["ผู้ร้อง/โจทก์", "ผู้ต้องหา/จำเลย"])
     pg = Page("first")
     t = header(pg, S, "(๕๘)", "สัญญาประกัน")
-    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", su.get("name", ""), None, "ผู้ประกัน"), ("t", "ผู้ประกัน")], left=120)); t += ROW
-    pg.add(row(t, [("t", "เลขประจำตัวประชาชน"), ("sp", 4), ("id", su.get("id", ""))])); t += ROW
-    pg.add(text_at(t + 3, LM, "ขอทำสัญญาประกันให้ไว้ต่อศาล ดังนี้")); t += ROW
+    pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", su.get("name", ""), None, "ผู้ประกัน"), ("t", "ผู้ประกัน")], left=120)); t += 22
+    pg.add(row(t, [("t", "เลขประจำตัวประชาชน"), ("sp", 4), ("id", su.get("id", ""))])); t += 22
+    pg.add(text_at(t, LM, "ขอทำสัญญาประกันให้ไว้ต่อศาล ดังนี้")); t += 22
     g = lambda k, d="": S.get(k, d)
     items = [
         f'ข้อ ๑. ข้าพเจ้าสัญญารับประกันตัว [[{g("accused_name")}]] {S.get("accused_label", "ผู้ต้องหา/จำเลย")} '
@@ -2334,12 +2407,22 @@ def form_bail_contract(S, flows, seq):
     ]
     body = [{"text": x} for x in items] + list(S.get("extra_body", []))
     S["_docx_lead"] = [f'ข้าพเจ้า {person_text(su, "ผู้ประกัน")} ขอทำสัญญาประกันให้ไว้ต่อศาล ดังนี้']
-    body += [{"keep": [{"sign": "ผู้ประกัน", "name": S.get("signer_name", su.get("name"))},
-                       {"sign": "พยาน", "name": S.get("witness1")},
-                       {"sign": "พยาน", "name": S.get("witness2")}]}]
-    S["_docx_body"] = body
-    flows["body"] = body_flow(body)
-    pg.flow = ("body", t + 3, 700)
+    sl = [("ผู้ประกัน", S.get("signer_name", su.get("name"))), ("พยาน", S.get("witness1")), ("พยาน", S.get("witness2"))]
+    S["_docx_body"] = body + [{"keep": [{"sign": l, "name": n} for l, n in sl]}]
+    # ต้นฉบับ: สัญญาจบในหน้าเดียว (คำสั่งอยู่ด้านหลัง) เนื้อความไม่มีเส้นบรรทัด ระยะบรรทัดชิด · ลงชื่อ ๓ บรรทัดชิดขวา ไม่มีคำว่า "ลงชื่อ"
+    # (ชื่อ) พิมพ์ตัวเล็กชิดใต้เส้น · ก้อนลงชื่อสูงเป็นจำนวนเต็มบรรทัด (๕ บรรทัดเมื่อมีชื่อ ๓ บรรทัดเมื่อไม่มี)
+    has = any(n for _, n in sl)
+    tail = f'<div class="keep" style="height:calc(var(--P) * {5 if has else 3});overflow:hidden">'
+    for l, n in sl:
+        tail += ('<div class="sg" style="padding:0;justify-content:flex-end"><span class="sgl" style="width:170pt"></span>'
+                 f'<span style="flex:0 0 52pt">{esc(l)}</span></div>')
+        if has:
+            tail += ('<div style="height:11pt;margin-top:-7pt;padding-right:56pt;text-align:right"><span style="display:inline-block;'
+                     f'width:170pt;text-align:center;font-size:13pt;line-height:15pt;white-space:nowrap">{"(" + esc(n) + ")" if n else ""}</span></div>')
+    tail += "</div>"
+    flows["body"] = body_flow(body) + tail
+    pg.flow = ("body", t + 2, 820, {"pitch": 22, "rule": None})
+    S["_cont_opts"] = {"body": {"pitch": 22, "rule": None}}     # ยาวเกินหน้าเดียวจริง ๆ จึงต่อหน้า ๒ ก่อนหน้าคำสั่ง
     seq += [pg, ("cont", "body", "p2"), bail_order_page(S)]
 
 
@@ -2354,8 +2437,9 @@ def bail_order_page(S):
     pg.add(sigline(250, 330, 470, "ผู้พิพากษา", prefix=None))
     pg.add(text_at(390, 0, "รับทราบคำสั่งศาลและกำหนดนัดรายงานตัวแล้ว", f"width:{PT_W}pt;text-align:center"))
     pg.add(row(440, [("t", "นัด"), ("f", "", 210, ""), ("t", "ในวันที่"), ("f", "", None, "")], left=150))
-    pg.add(sigline(520, 85, 290, S.get("accused_label", "ผู้ต้องหา / จำเลย"), prefix=None)
-           + sigline(520, 330, 525, "ผู้ประกัน", prefix=None))
+    # เส้นสั้นลงให้คำท้ายเส้นไม่ทับเส้นถัดไปและไม่เลยขอบขวาของแบบ (RM)
+    pg.add(sigline(520, 85, 215, S.get("accused_label", "ผู้ต้องหา / จำเลย"), prefix=None)
+           + sigline(520, 330, 495, "ผู้ประกัน", prefix=None))
     return pg
 
 
@@ -4190,16 +4274,23 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
                     px.add(text_at(48, RM - 120, f"แผ่นที่ {th(pageno)}", "width:120pt;text-align:right"))
                     top, bot = 84, BOTTOM
                 elif style == "wit15":
-                    px.add(circle(45, 72) + text_at(38, 100, "(๑๕ ทวิ)") + text_at(60, 100, "บัญชีพยาน"))
-                    px.add(row(86, [("t", "คดีหมายเลขดำที่"), ("f", S.get("black_no", ""), 70), ("t", "/๒๕"),
-                                    ("f", yy(S.get("black_year", "")), None)], left=360))
-                    px.add(row(110, [("t", "คดีหมายเลขแดงที่"), ("f", S.get("red_no", ""), 70), ("t", "/๒๕"),
-                                     ("f", yy(S.get("red_year", "")), None)], left=353))
-                    top = witness_head(px, 150)
-                    bot = 730
-                    o = {"cols": WCOLS, "frame": True}
+                    # ต้นฉบับ: หน้า ๒ = ด้านหลังของ (๑๕) หัวตาราง + ๑๗ แถว · ใบต่อ (๑๕ ทวิ) ด้านหน้า ๑๕ แถว มี (พลิก) · ด้านหลัง ๑๕ แถว
+                    wfront = pageno >= 3 and pageno % 2 == 1
+                    if wfront:
+                        px.add(circle(45, 72) + text_at(38, 100, "(๑๕ ทวิ)") + text_at(60, 100, "บัญชีพยาน"))
+                        px.add(row(86, [("t", "คดีหมายเลขดำที่"), ("f", S.get("black_no", ""), 70), ("t", "/๒๕"),
+                                        ("f", yy(S.get("black_year", "")), None)], left=360))
+                        px.add(row(110, [("t", "คดีหมายเลขแดงที่"), ("f", S.get("red_no", ""), 70), ("t", "/๒๕"),
+                                         ("f", yy(S.get("red_year", "")), None)], left=353))
+                    top = witness_head(px, 150 if wfront else 58)
+                    wn = 17 if pageno == 2 else 15
+                    bot = top + wn * WPITCH
+                    o = {"cols": WCOLS, "frame": True, "pitch": WPITCH, "rule": "dotted"}
                     lab, nm = S.get("_wit_sig", ("ผู้ระบุ", None))
-                    px.add(sigline(770, 330, 470, lab, nm, prefix=None))
+                    px.add(sigline(bot + 38, 330, 470, lab, nm, prefix=None))
+                    wst = used.get(fid, 0)
+                    if wfront and wst + chunk(info[fid], wst, wn) < info[fid]["n"]:
+                        px.add(text_at(bot + 44, 520, "(พลิก)"))
                 else:
                     px.add(f'<div class="hd" style="top:52pt;left:72pt">(๔๐ ก.)</div>')
                     if style != "list":
