@@ -289,11 +289,26 @@ def fill(spec_path, out_pdf):
     M = load_map(e)
     src = original_path(e, "render" if "render" in e else "original")
     raw = dict(S.get("fields", {}))
+    # แบบที่ไฟล์เดียวรวมเอกสารหลายฉบับ (เช่น คำร้อง ๔๔/๑ กับคำร้องขอเข้าร่วมเป็นโจทก์): แผนที่ตั้ง "parts": [{"label", "pages"}]
+    # ฉบับใดผู้ใช้ไม่ได้กรอกช่องใดเลย ตัดหน้าของฉบับนั้นออกจากผลลัพธ์ทั้งฉบับ ไม่ปล่อยหน้าที่มีแต่ชื่อศาลที่ระบบเติมเองติดออกไป
+    drop_pages, run_warnings = set(), []
+    if M.get("parts"):
+        user_pages = {M["fields"][k].get("p", 1) for k, v in raw.items() if k in M["fields"] and str(v or "").strip()}
+        live = [pt for pt in M["parts"] if user_pages & set(pt["pages"])]
+        if not live:
+            raise SystemExit(f'แบบ {e["id"]} รวมเอกสาร {len(M["parts"])} ฉบับ ({" · ".join(pt["label"] for pt in M["parts"])}) แต่ spec ไม่ได้กรอกฉบับใดเลย')
+        for pt in M["parts"]:
+            if pt not in live:
+                drop_pages |= set(pt["pages"])
+                run_warnings.append(f'ไฟล์ของศาลรวมเอกสารหลายฉบับ — spec ไม่ได้กรอกช่องใดของ "{pt["label"]}" (หน้า {cf.th_text("–".join(str(x) for x in (pt["pages"][0], pt["pages"][-1])))}) '
+                                    f'จึงตัดหน้าดังกล่าวออกจากผลลัพธ์ ถ้าจะยื่นฉบับนั้นด้วยต้องกรอกช่องของฉบับนั้นมาใน spec')
     if prefix:
         if raw.get("court_suffix"):
             raise SystemExit('ช่อง court_suffix สคริปต์เติมจากชื่อศาลใน spec เอง — ไม่ต้องใส่ใน fields')
         raw["court_suffix"] = court[len(e["court"]):].strip()
     for ck in [k for k in M["fields"] if (k == "court_name" or k.endswith("_court_name"))]:
+        if M["fields"][ck].get("p", 1) in drop_pages:
+            continue
         # ช่อง "ศาล……" ของแบบ (ทุกหน้า): เติมจากชื่อศาลใน spec (ตัดคำว่า ศาล ที่แบบพิมพ์ไว้แล้ว) ถ้าใส่เองต้องตรงกัน
         want_name = court[len("ศาล"):]
         given = (raw.get(ck) or "").strip()
@@ -301,6 +316,8 @@ def fill(spec_path, out_pdf):
             raise SystemExit(f'ช่อง {ck} "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
         raw[ck] = want_name
     for k, f in M["fields"].items():
+        if f.get("p", 1) in drop_pages:
+            continue
         # ช่องที่แบบให้กรอกซ้ำ (เช่น ชื่อ เลขคดี ในหลายหน้า) ตั้ง "same": <ช่องหลัก> ในแผนที่ — เติมจากช่องหลัก ห้ามใส่เอง
         if f.get("same"):
             if k in raw:
@@ -319,7 +336,7 @@ def fill(spec_path, out_pdf):
                 raw[k] = re.sub(r"\{(\w+)\}", lambda m: str(raw[m.group(1)]).strip(), f["compose"])
     # ช่องที่ไฟล์ของศาลพิมพ์ข้อความค้างไว้ ("fixed": "<ข้อความ>") — ต้องใส่ค่ามายืนยันว่าตรงกับที่พิมพ์ไว้ ตรงแล้วไม่พิมพ์ซ้ำ ไม่ตรงไม่ทำไฟล์
     for k, f in M["fields"].items():
-        if "fixed" not in f:
+        if "fixed" not in f or f.get("p", 1) in drop_pages:
             continue
         v = str(raw.pop(k, "") or "").strip()
         if not v:
@@ -428,9 +445,13 @@ def fill(spec_path, out_pdf):
         w = PdfWriter()
         # output_pages: ต้นฉบับบางแบบต่อท้ายด้วยใบต่อเปล่าหลายหน้า (เช่น cccm3_salary_deduction ๓๑ หน้า) — ผลลัพธ์เก็บเฉพาะหน้าแรก N หน้า
         keep = int(M.get("output_pages", len(ro.pages)))
+        kept_idx = []
         for i, page in enumerate(ro.pages):
             if i >= keep:
                 break
+            if (i + 1) in drop_pages:
+                continue
+            kept_idx.append(i)
             if i < len(rv.pages) and page.rotation % 360:
                 # หน้าที่ต้นฉบับตั้งค่าหมุนไว้ (เช่น ภาพสแกนของภาค ๕ หมุน 270) — แผนที่ช่องวัดจากหน้าที่หมุนแล้ว (หน้าตั้งตามที่เห็น)
                 # หมุนชั้นข้อความกลับเข้าพิกัดเดิมของหน้า ไม่แตะเนื้อหน้าต้นฉบับ (ย้ายการหมุนเข้าเนื้อหน้าทำให้ภาพสแกนถูกวาดใหม่ ด่านตรวจ ๖ ไม่ผ่าน)
@@ -453,7 +474,9 @@ def fill(spec_path, out_pdf):
         k = DPI / 72
         a = raster(src, DPI, d, "cmp_a")
         b = raster(merged, DPI, d, "cmp_b")
-        for i, (pa, pb) in enumerate(zip(a, b), start=1):
+        if len(b) != len(kept_idx):
+            errors.append(f"ผลลัพธ์มี {len(b)} หน้า ไม่ตรงกับที่ควรเป็น {len(kept_idx)} หน้า")
+        for i, pa, pb in [(i0 + 1, a[i0], pb_) for i0, pb_ in zip(kept_idx, b)]:
             ia, ib = Image.open(pa).convert("L"), Image.open(pb).convert("L")
             if ia.size != ib.size:
                 errors.append(f"หน้า {i}: ขนาดหน้าหลังกรอกไม่เท่าต้นฉบับ")
@@ -494,7 +517,7 @@ def fill(spec_path, out_pdf):
         os.replace(merged, out_pdf) if os.path.dirname(os.path.abspath(out_pdf)) == d else __import__("shutil").copyfile(merged, out_pdf)
         base = os.path.splitext(out_pdf)[0]
         subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
-    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
+    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
     print(f'แบบ: {e["title"]} · {e["court"]}')
     print(f'ต้นฉบับ: {e["original"]["file"]} · {("ที่มา: " + e["original"]["source"]) if e["original"].get("source") else ("ดึงจากเว็บไซต์ศาลเมื่อ " + thai_date(e["original"]["fetched"]))} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     if "render" in e:
@@ -510,10 +533,10 @@ def fill(spec_path, out_pdf):
     for k, xs in kept_marks.items():
         print(f'หมายเหตุ: ช่อง "{k}" คงตามที่พิมพ์ใน {{=…=}}: {" ".join(xs)} — ใช้ได้เฉพาะชื่อบัญชีผู้ใช้ (เช่น ไลน์ไอดี)')
     for k, f in M["fields"].items():
-        if "fixed" in f:
+        if "fixed" in f and f.get("p", 1) not in drop_pages:
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
     if blank:
-        keys = [k for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
+        keys = [k for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
         checks = [k for k in keys if M["fields"][k].get("kind") == "check"]
         series, single = {}, []
         for k in keys:
@@ -532,6 +555,12 @@ def fill(spec_path, out_pdf):
             print("  ช่องชุดลำดับ (แถว/รายการที่ไม่ได้ใช้): " + " · ".join(f"{a_}{min(ns)}–{max(ns)}{b_} ({len(ns)} ช่อง)" for (a_, b_), ns in series.items()))
         if checks:
             print("  ช่องกาที่ไม่ได้กา (กาได้เฉพาะที่ผู้ใช้บอกเอง ห้ามอนุมาน): " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in checks))
+    for wmsg in M.get("warnings", []):
+        print("คำเตือนของแบบ (ต้องบอกผู้ใช้): " + wmsg)
+    for wmsg in run_warnings:
+        print("คำเตือน (ต้องบอกผู้ใช้): " + wmsg)
+    if M.get("unfilled"):
+        print("ส่วนที่ระบบไม่กรอก/ข้อควรรู้ของแบบ: " + " · ".join(M["unfilled"]))
     print(f"เขียน {out_pdf} และภาพ {base}-*.png — เปิดภาพตรวจด้วยตาก่อนส่ง")
     return 0
 
@@ -597,6 +626,8 @@ def main():
             raise SystemExit("ไม่พบแบบนี้ในกลุ่มที่กรอกลงต้นฉบับได้")
         M = load_map(e)
         print(f'{e["title"]} · {e["court"]} · {M["pages"]} หน้า')
+        for wmsg in M.get("warnings", []):
+            print("  คำเตือนของแบบ: " + wmsg)
         for k, f in M["fields"].items():
             kind = {"boxes": f'ช่องตัวเลข {len(f.get("boxes", []))} ช่อง', "check": "ช่องกา (ใส่ ✓ เมื่อค่าไม่ว่าง)"}.get(f.get("kind")) or f'{len(f.get("segs", []))} บรรทัด'
             print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else "") + (f' · เติมจากช่อง {f["same"]} เอง ไม่ต้องใส่' if f.get("same") else "") + (f' · สคริปต์ประกอบเอง ({f["compose"]}) ไม่ต้องใส่' if f.get("compose") else ""))

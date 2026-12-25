@@ -32,7 +32,7 @@ class Form:
 
     def write(self):
         M = dict(form=self.id, title=self.title, court=self.court, page_size=[595, 842], pages=self.pages, font_pt=16,
-                 unfilled=self.unfilled, fields=self.F)
+                 unfilled=self.unfilled, **getattr(self, "extra", {}), fields=self.F)
         json.dump(M, open(os.path.join(OUT, self.id + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print(self.id, len(self.F), "ช่อง")
 
@@ -234,7 +234,9 @@ f.add("join_drafter", "คำร้องฉบับนี้ ข้าพเ�
 f.add("join_more", "หน้า ๔ (-๒-) ข้อความเพิ่มเติม ถ้ามี (ไม่เกิน ๒๗ บรรทัด)", list(range(0, 27)), p=4)
 f.unfilled = list(D["unfilled"]) + [
     "หน้า ๓ เชื้อชาติ สัญชาติ ศาลพิมพ์ ไทย ไว้แล้ว — ผู้ร้องไม่ใช่สัญชาติไทยต้องแก้ด้วยมือ",
-    "ยื่นเฉพาะคำร้องขอเข้าร่วมเป็นโจทก์ ใช้หน้า ๓–๔ · ยื่นเฉพาะคำร้อง ๔๔/๑ ใช้แบบ cccm7_damages_44_1"]
+    "ไฟล์ของศาลรวมคำร้องสองฉบับที่แยกหัวและช่องลงชื่อกัน (หน้า ๑–๒ คำร้อง ๔๔/๑ · หน้า ๓–๔ คำร้องขอเข้าร่วมเป็นโจทก์) — ฉบับใดไม่ได้กรอกช่องใดเลย สคริปต์ตัดหน้าของฉบับนั้นออกและพิมพ์คำเตือน · จะยื่นทั้งสองฉบับต้องกรอกช่องของทั้งสองฉบับ"]
+# สองฉบับในไฟล์เดียว: ฉบับที่ไม่ได้กรอกเลยถูกตัดออกจากผลลัพธ์ (court_original.py อ่าน parts)
+f.extra = {"parts": [{"label": "คำร้องเรียกค่าเสียหายตาม ป.วิ.อาญา มาตรา ๔๔/๑", "pages": [1, 2]}, {"label": "คำร้องขอเข้าร่วมเป็นโจทก์กับพนักงานอัยการ", "pages": [3, 4]}]}
 f.write()
 
 # ==== แบบที่พิมพ์ชื่อศาลไว้ — ใช้เฉพาะศาลเจ้าของแบบ
