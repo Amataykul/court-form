@@ -51,8 +51,14 @@ ROWS = [
 ("61 ", "(๖๑)", "61_child_bond", "202112156ef04c29de8dd7eff5770a61ddf3124e094823", "190a7d331d2a9899030e6920451d76b91b32ccb6aef118475cbf201dc12ee1fb", ["child_bond"]),
 ]
 # แบบที่ระบบวาดอยู่แต่ยังไม่มีไฟล์ของศาลที่ยืนยันที่มาได้ (รอผู้ใช้ตัดสิน — คำสั่งงาน 25 ธ.ค. 2569 ข้อ 4)
-PENDING = [
- {"no": "ใบแต่งทนายความแบบ E-Filing", "used_by": ["lawyer_appointment"], "reason": "พบไฟล์ที่ศาลจังหวัดนครปฐม (ระบุใช้ตั้งแต่ 5 ม.ค. 2569) ยังไม่ได้เทียบกับแบบที่ระบบวาด"},
+PENDING = []
+# ไฟล์จากเว็บศาลอื่นที่คัดลง originals/coj แล้ว (สคริปต์ตรวจ sha256 ของไฟล์ในคลัง)
+EXTRA = [
+ {"no": "ใบแต่งทนายความแบบ E-Filing", "court_filename": "อัพเดท_ใบแต่งทนายความ E-Filing (ปกติ)15012569.pdf", "used_by": ["lawyer_appointment"],
+  "file": "originals/coj/09e_lawyer_appointment_efiling.pdf", "sha256": "d16b407d88fc764d30ff2fb24554ebfc726b959bffdba9c1229a28316943e608",
+  "url": "https://nktc.coj.go.th/th/content/page/index/id/268826",
+  "file_url": "https://nktc.coj.go.th/th/file/get/file/20260122fb3ce31babb9c1f0bdfa24965aac0833094933.pdf", "fetched": "2026-12-25",
+  "remark": "ศาลจังหวัดนครปฐมเผยแพร่ ระบุ ใบแต่งทนายความ (หน้าเดียว) สำหรับระบบ e-Filing (ตั้งแต่ 5 ม.ค. 69 เป็นต้นไป) · ไฟล์ทำ 15 ม.ค. 2569 ขึ้นเว็บ 22 ม.ค. 2569 · ผู้ใช้ยืนยัน 25 ธ.ค. 2569 ว่าแบบ E-Filing มีแบบเดียว ใช้ได้"},
 ]
 # ไฟล์ในชุด form_coj_pdf ที่ไม่พบบนเว็บศาลรุ่นเดียวกัน — ผู้ใช้ยืนยัน 25 ธ.ค. 2569 ว่าดาวน์โหลดชุดนี้จากสำนักงานศาลยุติธรรมด้วยตนเอง (ไม่มีที่อยู่เว็บ)
 SELF = [
@@ -85,6 +91,10 @@ def main():
         open(os.path.join(root, dst), "wb").write(data)
         files.append({"no": no, "court_filename": m[0], "used_by": used, "file": dst, "sha256": sha, "bytes": len(data),
                       "source": SELF_SOURCE, "remark": remark, "fetched": FETCHED})
+    for x in EXTRA:
+        data = open(os.path.join(root, x["file"]), "rb").read()
+        if hashlib.sha256(data).hexdigest() != x["sha256"]: raise SystemExit(f'sha256 ของ {x["file"]} ไม่ตรง')
+        files.append(dict(x, bytes=len(data)))
     J = {"note": "ไฟล์แบบพิมพ์ทั่วไปของศาลยุติธรรมที่ศาลเผยแพร่บนเว็บทางการ ใช้เป็นฐานกรอกข้อความ (คำสั่งงาน 25 ธ.ค. 2569) · ห้ามแก้ไฟล์ ห้ามสร้างใหม่ · sha256 คิดจากไฟล์บนเว็บศาลในวันที่ดึง และตรงกับชุด form_coj_pdf ของผู้ใช้ทุกไบต์",
          "publisher": "ศาลจังหวัดพัทยา (ptyc.coj.go.th) หน้า แบบฟอร์มศาล · ศาลลงรายการ 15/12/2564",
          "cross_check": "ศาลเยาวชนและครอบครัวจังหวัดสตูล (stnjc.coj.go.th/th/content/category/detail/id/12440/iid/269473) ลงชุดเดียวกัน สุ่ม 8 ไฟล์ sha256 ตรง (25 ธ.ค. 2569)",

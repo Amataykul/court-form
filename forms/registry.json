@@ -2252,6 +2252,57 @@
     "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215938499b647ffc8458ba837ccb9e95d53094822.pdf"
    },
    "map": "judgment_by_consent.json"
+  },
+  {
+   "id": "coj_proxy",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๐) ใบมอบฉันทะ",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_general1.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215c9bca05b1ced4f53a13175c632ce17d8094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/10_proxy.pdf",
+    "sha256": "91c69eeec40d90db5b7ce35cfcc53381b9c1964ca56fd09089a8fc8a0517a35e"
+   },
+   "map": "coj_proxy.json"
+  },
+  {
+   "id": "coj_lawyer_appointment",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๙) ใบแต่งทนายความ (ยื่นที่ศาล)",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · หน้า ๒ คำรับเป็นทนายความ · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_general1.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215359cec2e45384de1c574ff4a70705aab094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/09_lawyer_appointment.pdf",
+    "sha256": "ce074347649feb770e45f133f634d82c6e7914536d5193db88b5a0d0946fc043"
+   },
+   "map": "coj_lawyer_appointment.json"
+  },
+  {
+   "id": "coj_lawyer_appointment_efiling",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "ใบแต่งทนายความ (แบบ E-Filing หน้าเดียว)",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดนครปฐมเผยแพร่ ระบุใช้ตั้งแต่ 5 ม.ค. 2569 · ผู้ใช้ยืนยัน 25 ธ.ค. 2569 ว่าแบบ E-Filing มีแบบเดียว · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_general1.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://nktc.coj.go.th/th/content/page/index/id/268826",
+    "file_url": "https://nktc.coj.go.th/th/file/get/file/20260122fb3ce31babb9c1f0bdfa24965aac0833094933.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/09e_lawyer_appointment_efiling.pdf",
+    "sha256": "d16b407d88fc764d30ff2fb24554ebfc726b959bffdba9c1229a28316943e608"
+   },
+   "map": "coj_lawyer_appointment_efiling.json"
   }
  ]
 }
