@@ -9,7 +9,7 @@ DET, OUT = sys.argv[1:3]
 CEN = {"case_year", "day", "year", "p_moo", "p_postcode", "d_moo", "d_postcode", "d_age", "copies", "composer_moo", "composer_postcode", "typist_moo", "typist_postcode"}
 ADDR = (("house_no", "บ้านเลขที่"), ("moo", "หมู่ที่"), ("road", "ถนน"), ("soi", "ตรอก/ซอย"), ("subdistrict", "ตำบล/แขวง"), ("district", "อำเภอ/เขต"),
         ("province", "จังหวัด"), ("postcode", "รหัสไปรษณีย์"), ("phone", "โทรศัพท์"), ("fax", "โทรสาร"), ("email", "ไปรษณีย์อิเล็กทรอนิกส์"))
-RAW = {"phone", "fax", "email"}
+RAW = {"email"}   # เลขไทยทุกช่อง เว้นอีเมล (กติกาเจ้าของ 25 ธ.ค. 2569) — โทรศัพท์ โทรสาร เลขทะเบียน เลขใบอนุญาต ห้ามตั้ง raw
 def ctx(pdf, det, p):
     o = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "seg_context.py"), os.path.join(ROOT, pdf), str(p),
                         os.path.join(DET, f"{det}_{p}.json")], capture_output=True, text=True).stdout
@@ -31,14 +31,14 @@ def build(fid, stem, title, who):
     f.add("petitioner", "ผู้ร้องขอ (หัวคดี)", [10], align="center").add("debtor", "ขอยื่นคำร้องขอให้ฟื้นฟูกิจการของ … ลูกหนี้", [11])
     f.check("p_is_debtor", "กา ข้อ ๑: ผู้ร้องขอเป็น ลูกหนี้", 1).check("p_is_creditor", "กา ข้อ ๑: ผู้ร้องขอเป็น เจ้าหนี้ของลูกหนี้ในหนี้ที่เกิดขึ้นจากการดำเนินกิจการ", 2)
     f.check("p_natural", "กา ข้อ ๑: โดยเป็น บุคคลธรรมดา", 3).check("p_juristic", "กา ข้อ ๑: นิติบุคคล", 4)
-    f.add("p_business_type", "ข้อ ๑ ผู้ร้องขอ: ประเภทของธุรกิจ", [12]).add("p_reg_no", "ข้อ ๑ ผู้ร้องขอ: ทะเบียนนิติบุคคลเลขที่", [13], raw=True)
+    f.add("p_business_type", "ข้อ ๑ ผู้ร้องขอ: ประเภทของธุรกิจ", [12]).add("p_reg_no", "ข้อ ๑ ผู้ร้องขอ: ทะเบียนนิติบุคคลเลขที่", [13])
     addr(f, "p_", "ข้อ ๑ ผู้ร้องขอ", range(14, 25)); f.add("p_annex", "ข้อ ๑ ปรากฏตามเอกสารท้ายคำร้องขอหมายเลข", [25], align="center")
     f.check("d_natural", "กา ข้อ ๒: ลูกหนี้เป็น บุคคลธรรมดา", 5).idboxes("d_id_no", "ข้อ ๒ ลูกหนี้: เลขประจำตัวประชาชน ๑๓ หลัก", list(range(6, 19)))
     f.add("d_race", "ข้อ ๒ ลูกหนี้: เชื้อชาติ", [26]).add("d_nationality", "ข้อ ๒ ลูกหนี้: สัญชาติ", [27]).add("d_occupation", "ข้อ ๒ ลูกหนี้: อาชีพ", [28]).add("d_age", "ข้อ ๒ ลูกหนี้: อายุ (ปี)", [29])
     for k, (n, l) in enumerate((("d_group", "คณะบุคคล"), ("d_unreg_partnership", "ห้างหุ้นส่วนสามัญไม่จดทะเบียน"), ("d_reg_partnership", "ห้างหุ้นส่วนสามัญนิติบุคคล"),
                                 ("d_limited_partnership", "ห้างหุ้นส่วนจำกัด"), ("d_company", "บริษัทจำกัด"), ("d_other_juristic", "นิติบุคคลอื่นตามที่กำหนดในกฎกระทรวง"))):
         f.check(n, "กา ข้อ ๒: ลูกหนี้เป็น " + l, 19 + k)
-    f.add("d_reg_no", "ข้อ ๒ ลูกหนี้: ทะเบียนนิติบุคคลเลขที่", [30], raw=True)
+    f.add("d_reg_no", "ข้อ ๒ ลูกหนี้: ทะเบียนนิติบุคคลเลขที่", [30])
     addr(f, "d_", "ข้อ ๒ ลูกหนี้", range(31, 42)); f.add("d_annex", "ข้อ ๒ ปรากฏตามเอกสารท้ายคำร้องขอหมายเลข", [42], align="center")
     f.check("sme_osmep", "กา: ขึ้นทะเบียนกับสำนักงานส่งเสริมวิสาหกิจขนาดกลางและขนาดย่อม", 25).add("sme_osmep_annex", "ขึ้นทะเบียนกับ สสว. — เอกสารท้ายคำร้องขอหมายเลข", [43], align="center")
     assert "ปรากฏตามเอกสาร" in C[2][0] and len(f.det[2]["boxes"]) == 1
@@ -80,7 +80,7 @@ def build(fid, stem, title, who):
     a, b = who2
     f.add("composer_name", "ผู้เรียง: ข้าพเจ้า (ชื่อ)", [flat[a][1]], flat[a][0])
     bp = next(p for p in (8, 9) if len(f.det[p]["boxes"]) == 13); f.idboxes("composer_id_no", "ผู้เรียง: เลขประจำตัวประชาชน ๑๓ หลัก", list(range(13)), bp)
-    f.add("composer_license", "ผู้เรียง: ทนายความใบอนุญาตเลขที่", [flat[a + 1][1]], flat[a + 1][0], raw=True)
+    f.add("composer_license", "ผู้เรียง: ทนายความใบอนุญาตเลขที่", [flat[a + 1][1]], flat[a + 1][0])
     addr(f, "composer_", "ผู้เรียง", range(a + 2, a + 13), flat=flat)
     assert "ผู้เรียง" in T(a + 13), T(a + 13)
     f.add("typist_name", "ผู้เขียนและพิมพ์: ข้าพเจ้า (ชื่อ)", [flat[b][1]], flat[b][0]); addr(f, "typist_", "ผู้เขียนและพิมพ์", range(b + 1, b + 12), flat=flat)

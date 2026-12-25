@@ -17,6 +17,7 @@ spec: {"form": "<รหัสแบบ>", "court": "<ชื่อศาล>", "f
   ๓ ทุกช่องใน spec มีในแผนที่ช่อง          ๔ ข้อความไม่ล้นช่อง (ย่อได้ถึง ๑๑ pt)
   ๕ ข้อความทุกช่องอ่านกลับได้จากชั้นที่พิมพ์ทับ   ๖ ภาพนอกช่องกรอกเหมือนต้นฉบับทุกจุด
   ๗ ข้อความที่กรอกไม่ทับตัวพิมพ์เดิมของแบบ
+  ๘ ตัวเลขที่กรอกเป็นเลขไทยทุกตัว เว้นอีเมล ที่อยู่เว็บ ชื่อบัญชีผู้ใช้ เลขหนังสือเดินทาง และเลขคดีของแบบที่พิมพ์ /25 เป็นเลขอารบิก
 ต้องมี: playwright (chromium) · pypdf · poppler (pdftoppm pdftotext) · Pillow
 """
 import sys, os, json, hashlib, subprocess, tempfile, argparse, unicodedata, re, html as _html
@@ -32,8 +33,17 @@ FORMS = os.path.join(ROOT, "forms")
 RAW = "https://raw.githubusercontent.com/Amataykul/court-form/main/"
 CACHE = cf.CACHE
 MIN_PT = 11          # ต่ำกว่านี้อ่านยาก — ล้นแล้วให้ผู้ใช้ย่อข้อความหรือทำเอกสารแนบ
+BODY_MIN_PT = 14     # ช่องเนื้อความหลายบรรทัด (สามบรรทัดขึ้นไป หรือมีช่องต่อ "next"): ไม่ย่อต่ำกว่านี้ — ไม่พอให้ไหลไปช่องต่อ หรือไม่ผ่าน
+SMALL_NOTE_PT = 14   # ช่องบรรทัดเดียวที่ถูกย่อต่ำกว่านี้ พิมพ์คำแนะนำให้ใช้คำย่อ
 BASE_UP = 2.0        # ฐานตัวอักษรอยู่เหนือเส้นไข่ปลา (pt)
 PAD_ABOVE, PAD_BELOW, PAD_X = 19.0, 7.0, 4.0   # กรอบที่ยอมให้ภาพต่างจากต้นฉบับรอบช่องที่กรอก (pt)
+# เลขไทยเท่านั้น (กติกาเจ้าของ 25 ธ.ค. 2569): ตัวเลขทุกตัวที่ระบบกรอกเป็นเลขไทย เว้น อีเมล ที่อยู่เว็บ ชื่อบัญชีผู้ใช้ (ไลน์ไอดี)
+# และเลขหนังสือเดินทาง (คงตามเล่ม) · "raw" ในแผนที่ช่องตั้งได้เฉพาะช่องอีเมลและไลน์ไอดี — โทรศัพท์ โทรสาร เลขบัตร เลขทะเบียน เลขใบอนุญาต ห้ามตั้ง
+RAW_OK = re.compile(r"(^|_)(email|line_id|email_addr)$")
+TH2AR = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
+# คำนำหน้าที่แบบพิมพ์ไว้หน้าช่องชื่อ ("after_title" ในแผนที่ช่อง): ตัดออกเมื่อตามด้วยเว้นวรรค พยัญชนะ หรือสระหน้า (ไม่ตัดคำอย่าง นายิกา)
+TITLE_RE = re.compile(r"(นางสาว|น\.ส\.|นาย|นาง)\s*(?=[ก-ฮเแโใไ])")
+TITLE_FULL = {"น.ส.": "นางสาว"}
 
 
 def registry():
@@ -135,7 +145,7 @@ def protect(val):
 
 FILL_JS = r"""
 (args) => {
-  const [MIN, STEP] = args, out = {};
+  const [STEP] = args, out = {};
   const seg = new Intl.Segmenter('th', {granularity: 'word'});
   const meas = document.createElement('span');
   meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0';
@@ -150,32 +160,74 @@ FILL_JS = r"""
     out.push(...cut(t.slice(last)));
     return out.filter(x => x !== '');
   };
-  for (const g of document.querySelectorAll('[data-field]')) {
-    const name = g.dataset.field, text = g.dataset.text, prot = g.dataset.prot || text, lines = [...g.querySelectorAll('.ln')];
-    let pt = parseFloat(g.dataset.pt), ok = false, parts = [], split = false;
-    for (const keep of (lines.length === 1 ? [true] : [true, false])) {
-     split = !keep;
-     for (pt = parseFloat(g.dataset.pt); pt >= MIN - 1e-6; pt -= STEP) {
-      parts = [];
-      if (lines.length === 1) {
-        if (width(text, pt) <= lines[0].getBoundingClientRect().width) { parts = [text]; ok = true; break; }
-        continue;
-      }
-      const words = toks(prot, keep);
-      let i = 0;
-      for (const ln of lines) {
-        const w = ln.getBoundingClientRect().width;
-        let cur = '';
-        while (i < words.length && width((cur + words[i]).trimEnd(), pt) <= w) { cur += words[i]; i++; }
-        parts.push(cur.trim());
-      }
-      if (i >= words.length) { ok = true; break; }
-     }
-     if (ok) break;
+  const groups = {};
+  for (const g of document.querySelectorAll('[data-field]')) groups[g.dataset.field] = g;
+  const fit = (lines, words, pt) => {          // วางคำลงทีละบรรทัด คืนข้อความรายบรรทัดและจำนวนคำที่ลงได้
+    const parts = []; let i = 0;
+    for (const ln of lines) {
+      const w = ln.getBoundingClientRect().width;
+      let cur = '';
+      while (i < words.length && width((cur + words[i]).trimEnd(), pt) <= w) { cur += words[i]; i++; }
+      parts.push(cur.trim());
     }
-    if (!ok) { out[name] = {ok: false}; continue; }
-    lines.forEach((ln, k) => { const t = ln.querySelector('.tx'); t.style.fontSize = pt + 'pt'; t.textContent = parts[k] || ''; });
-    out[name] = {ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length, parts: parts.filter(x => x), split};
+    return {parts, i};
+  };
+  const put = (lines, parts, pt) => lines.forEach((ln, k) => { const t = ln.querySelector('.tx'); t.style.fontSize = pt + 'pt'; t.textContent = parts[k] || ''; });
+  const rec = (name, pt, parts, extra) => { out[name] = Object.assign({ok: true, pt: Math.round(pt * 10) / 10, lines: parts.filter(x => x).length, parts: parts.filter(x => x)}, extra || {}); };
+  const main = g => [...g.querySelectorAll('.ln:not(.alt)')], alts = g => [...g.querySelectorAll('.ln.alt')];
+  // ช่องที่ต่อกันข้ามหน้า (data-next): ย่อได้ถึงขั้นต่ำของช่องเนื้อความ ไม่พอแล้วไหลส่วนที่เหลือไปช่องถัดไป (เฉพาะช่องถัดไปที่ผู้ใช้ไม่ได้กรอกเอง)
+  const chain = (name, words, split, head) => {
+    const g = groups[name], lines = main(g), base = parseFloat(g.dataset.pt), floor = parseFloat(g.dataset.min);
+    for (let pt = base; pt >= floor - 1e-6; pt -= STEP) {
+      const r = fit(lines, words, pt);
+      if (r.i >= words.length) { put(lines, r.parts, pt); rec(name, pt, r.parts, {split, from: head}); return true; }
+    }
+    const nx = g.dataset.next;
+    if (!nx || !groups[nx] || groups[nx].dataset.own === '1') return false;
+    const r = fit(lines, words, base);
+    if (r.i === 0) return false;
+    put(lines, r.parts, base); rec(name, base, r.parts, {split, from: head, flow: nx});
+    return chain(nx, words.slice(r.i), split, head || name);
+  };
+  for (const name of Object.keys(groups)) {
+    const g = groups[name];
+    if (g.dataset.own !== '1') continue;            // ช่องต่อที่ผู้ใช้ไม่ได้กรอก — รับข้อความไหลจากช่องก่อนหน้าเท่านั้น
+    const text = g.dataset.text, prot = g.dataset.prot || text, base = parseFloat(g.dataset.pt), floor = parseFloat(g.dataset.min);
+    let lines = main(g);
+    if (lines.length === 1) {
+      const al = alts(g), lim = al.length ? parseFloat(g.dataset.altmin) : floor;
+      let done = false;
+      for (let pt = base; pt >= lim - 1e-6; pt -= STEP) {
+        if (width(text, pt) <= lines[0].getBoundingClientRect().width) { put(lines, [text], pt); rec(name, pt, [text], {split: false}); done = true; break; }
+      }
+      if (done) continue;
+      if (!al.length) { out[name] = {ok: false}; continue; }
+      // ช่องตารางที่บรรทัดเดียวไม่พอ: ใช้ชุดบรรทัดสำรอง (สองบรรทัดในช่องเดียวกัน)
+      let ok = false;
+      for (const keep of [true, false]) {
+        const words = toks(g.dataset.prot2 || text, keep);
+        for (let pt = parseFloat(g.dataset.altpt); pt >= floor - 1e-6; pt -= STEP) {
+          const r = fit(al, words, pt);
+          if (r.i >= words.length) { put(al, r.parts, pt); rec(name, pt, r.parts, {split: !keep, alt: true}); ok = true; break; }
+        }
+        if (ok) break;
+      }
+      if (!ok) out[name] = {ok: false};
+      continue;
+    }
+    let ok = false;
+    for (const keep of [true, false]) {
+      // ล้างผลรอบก่อน (กรณีไหลข้ามช่องแล้วไม่สำเร็จ)
+      let n = name; const seen = [];
+      while (n && groups[n] && !seen.includes(n)) { seen.push(n); if (n === name || groups[n].dataset.own !== '1') { put(main(groups[n]), [], base); delete out[n]; } n = groups[n].dataset.next; }
+      if (chain(name, toks(prot, keep), !keep, null)) { ok = true; break; }
+    }
+    if (!ok) {
+      let n = name; const seen = [];
+      while (n && groups[n] && !seen.includes(n)) { seen.push(n); if (n === name || groups[n].dataset.own !== '1') { put(main(groups[n]), [], base); delete out[n]; } n = groups[n].dataset.next; }
+      const nx = g.dataset.next;
+      out[name] = {ok: false, next: nx || null, next_own: !!(nx && groups[nx] && groups[nx].dataset.own === '1')};
+    }
   }
   meas.remove();
   return out;
@@ -183,7 +235,12 @@ FILL_JS = r"""
 """
 
 
-def build_html(M, values, css_font):
+def field_floor(f):
+    """ขนาดอักษรต่ำสุดของช่อง: ช่องเนื้อความ (สามบรรทัดขึ้นไป หรือมีช่องต่อ) 14 pt · ช่องอื่น 11 pt"""
+    return BODY_MIN_PT if (len(f.get("segs", [])) >= 3 or f.get("next")) else MIN_PT
+
+
+def build_html(M, values, css_font, flow_only=()):
     W, H = M["page_size"]
     base_pt = float(M.get("font_pt", 16))
     pages = {}
@@ -213,15 +270,21 @@ def build_html(M, values, css_font):
                 used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 3, h + 6))
             continue
         lns = ""
-        for (x0, x1, y) in f["segs"]:
-            al = f.get("align", "left")
-            pad = 0 if al == "center" else 3
-            lns += (f'<div class="ln" style="left:{x0 + pad}pt;width:{x1 - x0 - 2 * pad}pt;'
-                    f'top:{y - BASE_UP - 40}pt;text-align:{al}"><i class="st"></i><span class="tx"></span></div>')
-            used.setdefault(name, []).append((p, x0, x1, y, None))
-        prot = _html.escape(protect(val), quote=True) if len(f["segs"]) > 1 else esc
-        pages.setdefault(p, []).append(f'<div data-field="{_html.escape(name)}" data-text="{esc}" data-prot="{prot}" '
-                                       f'data-pt="{pt}">{lns}</div>')
+        for cls, segs in (("ln", f["segs"]), ("ln alt", f.get("alt_segs", []))):
+            for (x0, x1, y) in segs:
+                al = f.get("align", "left")
+                pad = 0 if al == "center" else 3
+                lns += (f'<div class="{cls}" style="left:{x0 + pad}pt;width:{x1 - x0 - 2 * pad}pt;'
+                        f'top:{y - BASE_UP - 40}pt;text-align:{al}"><i class="st"></i><span class="tx"></span></div>')
+                used.setdefault(name, []).append((p, x0, x1, y, None))
+        multi = len(f["segs"]) > 1
+        prot = _html.escape(protect(val), quote=True) if multi else esc
+        floor = float(f.get("min_pt", field_floor(f)))
+        attrs = (f'data-pt="{pt}" data-min="{floor}" data-own="{0 if name in flow_only else 1}"'
+                 + (f' data-next="{_html.escape(f["next"])}"' if f.get("next") else "")
+                 + (f' data-altmin="{float(f.get("alt_min_pt", BODY_MIN_PT))}" data-altpt="{float(f.get("alt_pt", BODY_MIN_PT))}" '
+                    f'data-prot2="{_html.escape(protect(val), quote=True)}"' if f.get("alt_segs") else ""))
+        pages.setdefault(p, []).append(f'<div data-field="{_html.escape(name)}" data-text="{esc}" data-prot="{prot}" {attrs}>{lns}</div>')
     body = ""
     for p in range(1, M["pages"] + 1):
         body += f'<section class="pg">{"".join(pages.get(p, []))}</section>'
@@ -284,11 +347,26 @@ def fill(spec_path, out_pdf):
     M = load_map(e)
     src = original_path(e, "render" if "render" in e else "original")
     raw = dict(S.get("fields", {}))
+    # แบบที่ไฟล์เดียวรวมเอกสารหลายฉบับ (เช่น คำร้อง ๔๔/๑ กับคำร้องขอเข้าร่วมเป็นโจทก์): แผนที่ตั้ง "parts": [{"label", "pages"}]
+    # ฉบับใดผู้ใช้ไม่ได้กรอกช่องใดเลย ตัดหน้าของฉบับนั้นออกจากผลลัพธ์ทั้งฉบับ ไม่ปล่อยหน้าที่มีแต่ชื่อศาลที่ระบบเติมเองติดออกไป
+    drop_pages, run_warnings = set(), []
+    if M.get("parts"):
+        user_pages = {M["fields"][k].get("p", 1) for k, v in raw.items() if k in M["fields"] and str(v or "").strip()}
+        live = [pt for pt in M["parts"] if user_pages & set(pt["pages"])]
+        if not live:
+            raise SystemExit(f'แบบ {e["id"]} รวมเอกสาร {len(M["parts"])} ฉบับ ({" · ".join(pt["label"] for pt in M["parts"])}) แต่ spec ไม่ได้กรอกฉบับใดเลย')
+        for pt in M["parts"]:
+            if pt not in live:
+                drop_pages |= set(pt["pages"])
+                run_warnings.append(f'ไฟล์ของศาลรวมเอกสารหลายฉบับ — spec ไม่ได้กรอกช่องใดของ "{pt["label"]}" (หน้า {cf.th_text("–".join(str(x) for x in (pt["pages"][0], pt["pages"][-1])))}) '
+                                    f'จึงตัดหน้าดังกล่าวออกจากผลลัพธ์ ถ้าจะยื่นฉบับนั้นด้วยต้องกรอกช่องของฉบับนั้นมาใน spec')
     if prefix:
         if raw.get("court_suffix"):
             raise SystemExit('ช่อง court_suffix สคริปต์เติมจากชื่อศาลใน spec เอง — ไม่ต้องใส่ใน fields')
         raw["court_suffix"] = court[len(e["court"]):].strip()
     for ck in [k for k in M["fields"] if (k == "court_name" or k.endswith("_court_name"))]:
+        if M["fields"][ck].get("p", 1) in drop_pages:
+            continue
         # ช่อง "ศาล……" ของแบบ (ทุกหน้า): เติมจากชื่อศาลใน spec (ตัดคำว่า ศาล ที่แบบพิมพ์ไว้แล้ว) ถ้าใส่เองต้องตรงกัน
         want_name = court[len("ศาล"):]
         given = (raw.get(ck) or "").strip()
@@ -296,6 +374,8 @@ def fill(spec_path, out_pdf):
             raise SystemExit(f'ช่อง {ck} "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
         raw[ck] = want_name
     for k, f in M["fields"].items():
+        if f.get("p", 1) in drop_pages:
+            continue
         # ช่องที่แบบให้กรอกซ้ำ (เช่น ชื่อ เลขคดี ในหลายหน้า) ตั้ง "same": <ช่องหลัก> ในแผนที่ — เติมจากช่องหลัก ห้ามใส่เอง
         if f.get("same"):
             if k in raw:
@@ -314,16 +394,22 @@ def fill(spec_path, out_pdf):
                 raw[k] = re.sub(r"\{(\w+)\}", lambda m: str(raw[m.group(1)]).strip(), f["compose"])
     # ช่องที่ไฟล์ของศาลพิมพ์ข้อความค้างไว้ ("fixed": "<ข้อความ>") — ต้องใส่ค่ามายืนยันว่าตรงกับที่พิมพ์ไว้ ตรงแล้วไม่พิมพ์ซ้ำ ไม่ตรงไม่ทำไฟล์
     for k, f in M["fields"].items():
-        if "fixed" not in f:
+        if "fixed" not in f or f.get("p", 1) in drop_pages:
             continue
         v = str(raw.pop(k, "") or "").strip()
+        if not v and f.get("fixed_when") and not any(str(raw.get(x) or "").strip() for x in f["fixed_when"]):
+            continue        # ส่วนของแบบที่ผู้ใช้ไม่ได้ใช้ (เช่น หลักประกันห้องชุด) — ไม่ต้องยืนยันข้อความที่ศาลพิมพ์ค้างในส่วนนั้น
         if not v:
             errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ในช่องนี้ ต้องใส่ค่าจริงมายืนยันว่าตรงกัน')
         elif cf.th_text(v) != cf.th_text(f["fixed"]):
             errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ แต่ข้อมูลจริงคือ {v} — กรอกลงแบบนี้แล้วจะผิด '
                           f'ไม่ทำไฟล์ และห้ามแก้ข้อความที่ศาลพิมพ์ไว้ — แจ้งผู้ใช้ว่าแบบฉบับนี้ใช้กับข้อมูลนี้ไม่ได้ ให้ขอแบบฉบับที่ตรงจากศาล '
                           f'(คัดไฟล์ต้นฉบับเปล่าให้ดูได้เมื่อผู้ใช้ขอ: --original {e["id"]})')
-    values = {}
+    values, arabic_ok, kept_marks = {}, {}, {}
+    passport_fields = set(S.get("passport_fields", []))
+    for k in passport_fields:
+        if M["fields"].get(k, {}).get("digits") != "id_or_passport":
+            errors.append(f'"passport_fields" ระบุช่อง "{k}" ซึ่งไม่ใช่ช่องเลขหนังสือเดินทางของแบบนี้')
     for k, v in raw.items():
         if k not in M["fields"]:
             errors.append(f'ไม่มีช่อง "{k}" ในแบบ {e["id"]} (ดูชื่อช่องด้วย --fields {e["id"]})')
@@ -331,13 +417,70 @@ def fill(spec_path, out_pdf):
         if v is None or str(v).strip() == "":
             continue
         v = str(v)
-        values[k] = v if M["fields"][k].get("raw") else cf.th_text(v)
+        fk = M["fields"][k]
+        if fk.get("after_title"):
+            # แบบพิมพ์คำนำหน้า นาย/นาง/นางสาว ไว้หน้าช่องแล้ว — ตัดคำนำหน้าที่ซ้ำออกจากค่าที่กรอก ไม่ให้ออกเป็น "นาย/นาง/นางสาว นาย…"
+            m_t = TITLE_RE.match(v.strip())
+            if m_t:
+                v = v.strip()[m_t.end():].strip()
+                run_warnings.append(f'ช่อง "{k}": แบบพิมพ์คำนำหน้า นาย/นาง/นางสาว ไว้หน้าช่องแล้ว จึงตัดคำว่า {m_t.group(1)} ออกจากชื่อที่กรอก (ลงเฉพาะ {v}) — '
+                                    f'ให้ผู้ใช้ขีดฆ่าคำนำหน้าที่ไม่ใช้ในแบบด้วยมือ ให้เหลือ {TITLE_FULL.get(m_t.group(1), m_t.group(1))}')
+                if not v:
+                    continue
+            else:
+                run_warnings.append(f'ช่อง "{k}": แบบพิมพ์คำนำหน้า นาย/นาง/นางสาว ไว้หน้าช่อง แต่ชื่อที่กรอก ({v}) ไม่ได้ขึ้นต้นด้วยคำนำหน้าสามคำนี้ — '
+                                    f'ลงชื่อตามที่กรอก ให้ผู้ใช้ขีดฆ่าคำนำหน้าที่ไม่ใช้ในแบบด้วยมือ')
+        if fk.get("raw"):
+            if not RAW_OK.search(k):
+                raise SystemExit(f'แผนที่ช่องของแบบ {e["id"]} ตั้ง raw ที่ช่อง "{k}" ซึ่งไม่ใช่ช่องอีเมลหรือไลน์ไอดี — แผนที่ผิด (ตัวเลขทุกช่องต้องเป็นเลขไทย) แจ้งผู้ดูแลระบบ')
+            values[k] = v
+            arabic_ok[k] = "อีเมล/ชื่อบัญชีผู้ใช้"
+        elif fk.get("digits") == "id_or_passport":
+            # ช่องที่แบบให้ใส่ได้ทั้งเลขประจำตัวประชาชนและเลขหนังสือเดินทาง: เลขบัตร ๑๓ หลักเป็นเลขไทย · เลขหนังสือเดินทางคงตามเล่ม (อารบิก)
+            core = re.sub(r"[\s\-]", "", v).translate(TH2AR)
+            if k in passport_fields or re.search(r"[A-Za-z]", core):
+                values[k] = v.translate(TH2AR)
+                arabic_ok[k] = "เลขหนังสือเดินทาง คงตามเล่ม"
+            elif core.isdigit() and len(core) == 13:
+                values[k] = cf.th_text(v)
+            else:
+                errors.append(f'ช่อง "{k}" ({fk.get("label", "")}): ค่า "{v}" ไม่ใช่เลขประจำตัวประชาชน ๑๓ หลัก และไม่มีอักษรละตินแบบเลขหนังสือเดินทาง '
+                              f'ระบบจึงไม่รู้ว่าต้องเป็นเลขไทยหรือคงเลขอารบิก — ถ้าเป็นเลขหนังสือเดินทางให้เพิ่ม "passport_fields": ["{k}"] ใน spec (นอก fields) ถ้าเป็นเลขบัตรให้ตรวจจำนวนหลัก')
+                continue
+        else:
+            kept = cf.KEEP_MARK.findall(v)
+            values[k] = cf.th_text(v).translate(cf.UNPUA)     # {=…=} = ชื่อบัญชีผู้ใช้ที่ต้องคงตามพิมพ์ (กติกาเดียวกับ court_form.py)
+            if kept:
+                kept_marks[k] = kept
         if e.get("case_digits") == "arabic" and re.fullmatch(r"(black|red)_(no|year)", k):
-            # แบบที่พิมพ์ /25 เป็นเลขอารบิกไว้ (สถาบันอนุญาโตตุลาการ) — เลขคดีกรอกเป็นเลขอารบิกให้เข้ากับตัวพิมพ์ ไม่ให้ออกเป็น /25๖๙
-            values[k] = values[k].translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))
+            # แบบที่พิมพ์ /25 เป็นเลขอารบิกไว้ — เลขคดีและปีกรอกเป็นเลขอารบิกให้ไปทางเดียวกับตัวพิมพ์ของแบบ ไม่ให้ออกเป็น /25๖๙
+            values[k] = values[k].translate(TH2AR)
+            arabic_ok[k] = "แบบพิมพ์ /25 เป็นเลขอารบิก"
+    # ด่าน ๘ เลขไทย: ค่าที่จะกรอกต้องไม่มีเลขอารบิกนอกข้อยกเว้น (อีเมล ที่อยู่เว็บ ชื่อบัญชีผู้ใช้ เลขหนังสือเดินทาง เลขคดีของแบบที่พิมพ์ /25)
+    for k, v in values.items():
+        if k in arabic_ok:
+            continue
+        t = cf.KEEP_ARABIC.sub("", v)
+        for kp in kept_marks.get(k, []):
+            t = t.replace(kp, "", 1)
+        if re.search(r"[0-9]", t):
+            errors.append(f'ช่อง "{k}" ({M["fields"][k].get("label", "")}) ยังมีเลขอารบิกในค่าที่จะกรอก "{v}" — ตัวเลขในแบบต้องเป็นเลขไทย')
     if errors:
         raise SystemExit("คำเตือน — ต้องแก้ก่อน:\n  - " + "\n  - ".join(errors))
-    html, used = build_html(M, values, font_css())
+    # ช่องต่อ (next) ที่ผู้ใช้ไม่ได้กรอกเอง: ส่งเป็นช่องว่างไปด้วย ให้ข้อความของช่องก่อนหน้าไหลต่อได้เมื่อยาวเกิน
+    flow_only = {}
+    for k in list(values):
+        n, seen = M["fields"][k].get("next"), set()
+        while n and n in M["fields"] and n not in seen and n not in values and M["fields"][n].get("p", 1) not in drop_pages:
+            seen.add(n); flow_only[n] = k
+            n = M["fields"][n].get("next")
+    keep_n = int(M.get("output_pages", M["pages"]))
+    for k in list(values) + list(flow_only):
+        pk = M["fields"][k].get("p", 1)
+        if k in values and (pk > keep_n or pk in drop_pages):
+            raise SystemExit(f'ช่อง "{k}" อยู่หน้า {pk} ซึ่งไม่อยู่ในผลลัพธ์ (ผลลัพธ์เก็บ {keep_n} หน้า) — แผนที่ช่องผิด แจ้งผู้ดูแลระบบ')
+    flow_only = {k: v for k, v in flow_only.items() if M["fields"][k].get("p", 1) <= keep_n}
+    html, used = build_html(M, {**values, **{k: "" for k in flow_only}}, font_css(), flow_only)
 
     from playwright.sync_api import sync_playwright
     from pypdf import PdfReader, PdfWriter
@@ -348,31 +491,66 @@ def fill(spec_path, out_pdf):
             pg = br.new_page()
             pg.set_content(html)
             pg.evaluate("document.fonts.ready")
-            res = pg.evaluate(FILL_JS, [MIN_PT, 0.5])
+            res = pg.evaluate(FILL_JS, [0.5])
             pg.pdf(path=ov, prefer_css_page_size=True, print_background=False)
             br.close()
         notes = []
         for k, r in res.items():
-            lab = M["fields"][k].get("label", "")
+            fk = M["fields"][k]
+            lab = fk.get("label", "")
+            floor = float(fk.get("min_pt", field_floor(fk)))
             if not r["ok"]:
-                errors.append(f'ช่อง "{k}" ({lab}) ข้อความยาวเกินช่องแม้ย่อถึง {MIN_PT} pt — ย่อข้อความ หรือทำเป็นเอกสารแนบท้ายแล้วอ้างในช่อง')
-            elif r["pt"] < float(M["fields"][k].get("pt", M.get("font_pt", 16))):
-                notes.append(f'ช่อง "{k}" ย่อเป็น {r["pt"]} pt ให้พอดีช่อง')
+                if r.get("next") and r.get("next_own"):
+                    errors.append(f'ช่อง "{k}" ({lab}) ข้อความยาวเกินที่ว่าง (เนื้อความไม่ย่อต่ำกว่า {floor:g} pt) และช่องต่อ "{r["next"]}" มีข้อความที่กรอกมาเองอยู่แล้ว ระบบจึงไหลต่อให้ไม่ได้ — '
+                                  f'ย้ายข้อความส่วนเกินไปไว้ต้นช่อง "{r["next"]}" เอง หรือรวมข้อความทั้งหมดไว้ในช่อง "{k}" ช่องเดียวแล้วให้ระบบไหลต่อเอง')
+                elif r.get("next"):
+                    errors.append(f'ช่อง "{k}" ({lab}) ข้อความยาวเกินที่ว่างของแบบแม้ไหลต่อไปช่องต่อจนสุดแล้ว (เนื้อความไม่ย่อต่ำกว่า {floor:g} pt) — ย่อข้อความ หรือทำเป็นเอกสารแนบท้ายแล้วอ้างในช่อง')
+                elif len(fk.get("segs", [])) >= 3:
+                    errors.append(f'ช่อง "{k}" ({lab}) ข้อความยาวเกินที่ว่าง {len(fk["segs"])} บรรทัดของช่อง (เนื้อความไม่ย่อต่ำกว่า {floor:g} pt และช่องนี้ไม่มีช่องต่อให้ไหล) — '
+                                  f'ย่อข้อความ แบ่งไปกรอกข้อถัดไปของแบบถ้ามี (ดู --fields) หรือทำเป็นเอกสารแนบท้ายแล้วอ้างในช่อง')
+                else:
+                    errors.append(f'ช่อง "{k}" ({lab}) ข้อความยาวเกินช่องแม้ย่อถึง {floor:g} pt — ย่อข้อความ หรือทำเป็นเอกสารแนบท้ายแล้วอ้างในช่อง')
+                continue
+            if r.get("flow"):
+                nf = M["fields"][r["flow"]]
+                notes.append(f'ช่อง "{k}" ยาวเกินที่ว่าง ข้อความส่วนที่เหลือไหลต่อไปช่อง "{r["flow"]}" (หน้า {nf.get("p", 1)}) — เปิดภาพตรวจรอยต่อ และต้องบอกผู้ใช้')
+            if r.get("alt"):
+                notes.append(f'ช่อง "{k}" ยาวเกินบรรทัดเดียว ลงเป็น {r["lines"]} บรรทัดในช่องเดียวกัน ขนาด {r["pt"]:g} pt')
+            elif r["pt"] < float(fk.get("pt", M.get("font_pt", 16))):
+                small = (len(fk.get("segs", [])) == 1 and r["pt"] < SMALL_NOTE_PT and not fk.get("raw"))
+                notes.append(f'ช่อง "{k}" ย่อเป็น {r["pt"]:g} pt ให้พอดีช่อง' + (' — ช่องของแบบแคบ ตัวอักษรเล็ก ถ้าย่อคำได้ (เช่น เดือนย่อ ม.ค.) ให้ใช้คำย่อ หรือให้ผู้ใช้เขียนเอง' if small else ''))
         # ๕ อ่านกลับจากชั้นที่พิมพ์ทับ
         txt = norm(subprocess.run(["pdftotext", "-layout", ov, "-"], capture_output=True, text=True).stdout)
         for k, v in values.items():
             f = M["fields"][k]
-            if f.get("kind") == "check":
-                continue
+            if f.get("kind") == "check" or (k in res and not res[k]["ok"]):
+                continue        # ช่องที่ลงไม่ได้รายงานไว้แล้วข้างบน
             want = norm(v.replace("-", "")) if f.get("kind") == "boxes" else norm(v)
             if f.get("kind") == "boxes":
                 if not all(ch in txt for ch in want):
                     errors.append(f'ช่อง "{k}" อ่านกลับไม่ครบ')
-            elif want not in txt and not all(norm(w) in txt for w in v.split()) \
-                    and not (res.get(k, {}).get("parts") and all(norm(x) in txt for x in res[k]["parts"])
-                             and norm("".join(res[k]["parts"])) == want):
-                # ช่องหลายบรรทัดในคอลัมน์แคบ (เช่น ช่องตาราง) คำถูกตัดข้ามบรรทัด — ตรวจทีละบรรทัดและต่อกันต้องได้ข้อความเดิม
-                errors.append(f'ช่อง "{k}" ({f.get("label","")}) อ่านกลับจากไฟล์ไม่ตรงกับที่สั่งกรอก')
+            else:
+                # ข้อความที่ลงจริงของช่อง (รวมส่วนที่ไหลต่อไปช่องถัดไป) ต่อกันต้องได้ข้อความเดิมครบทุกตัวอักษร
+                parts, n, flowed = [], k, False
+                while n and res.get(n, {}).get("ok"):
+                    parts += res[n]["parts"]
+                    n = res[n].get("flow")
+                    flowed = flowed or bool(n)
+                parts_ok = bool(parts) and all(norm(x) in txt for x in parts) and norm("".join(parts)) == want
+                if flowed or res.get(k, {}).get("alt"):
+                    good = parts_ok
+                else:
+                    # ช่องหลายบรรทัดในคอลัมน์แคบ (เช่น ช่องตาราง) คำถูกตัดข้ามบรรทัด — ตรวจทีละบรรทัดและต่อกันต้องได้ข้อความเดิม
+                    good = want in txt or all(norm(w) in txt for w in v.split()) or parts_ok
+                if not good:
+                    errors.append(f'ช่อง "{k}" ({f.get("label","")}) อ่านกลับจากไฟล์ไม่ตรงกับที่สั่งกรอก')
+        # ๘ (ซ้ำที่ชั้นพิมพ์ทับ) เลขอารบิกที่พิมพ์ออกจริงต้องมาจากช่องข้อยกเว้นเท่านั้น
+        n_ok = sum(len(re.findall(r"[0-9]", v)) for k, v in values.items() if k in arabic_ok) \
+            + sum(len(re.findall(r"[0-9]", m.group(0))) for k, v in values.items() if k not in arabic_ok for m in cf.KEEP_ARABIC.finditer(v)) \
+            + sum(len(re.findall(r"[0-9]", x)) for xs in kept_marks.values() for x in xs)
+        n_ar = len(re.findall(r"[0-9]", txt))
+        if n_ar > n_ok:
+            errors.append(f"ชั้นข้อความที่กรอกมีเลขอารบิก {n_ar} ตัว เกินกว่าที่ข้อยกเว้นยอม ({n_ok} ตัว) — ตัวเลขในแบบต้องเป็นเลขไทย")
         # รวมชั้นข้อความกับหน้าต้นฉบับ
         ro, rv = PdfReader(src), PdfReader(ov)
         if len(ro.pages) != M["pages"]:
@@ -380,9 +558,13 @@ def fill(spec_path, out_pdf):
         w = PdfWriter()
         # output_pages: ต้นฉบับบางแบบต่อท้ายด้วยใบต่อเปล่าหลายหน้า (เช่น cccm3_salary_deduction ๓๑ หน้า) — ผลลัพธ์เก็บเฉพาะหน้าแรก N หน้า
         keep = int(M.get("output_pages", len(ro.pages)))
+        kept_idx = []
         for i, page in enumerate(ro.pages):
             if i >= keep:
                 break
+            if (i + 1) in drop_pages:
+                continue
+            kept_idx.append(i)
             if i < len(rv.pages) and page.rotation % 360:
                 # หน้าที่ต้นฉบับตั้งค่าหมุนไว้ (เช่น ภาพสแกนของภาค ๕ หมุน 270) — แผนที่ช่องวัดจากหน้าที่หมุนแล้ว (หน้าตั้งตามที่เห็น)
                 # หมุนชั้นข้อความกลับเข้าพิกัดเดิมของหน้า ไม่แตะเนื้อหน้าต้นฉบับ (ย้ายการหมุนเข้าเนื้อหน้าทำให้ภาพสแกนถูกวาดใหม่ ด่านตรวจ ๖ ไม่ผ่าน)
@@ -405,7 +587,9 @@ def fill(spec_path, out_pdf):
         k = DPI / 72
         a = raster(src, DPI, d, "cmp_a")
         b = raster(merged, DPI, d, "cmp_b")
-        for i, (pa, pb) in enumerate(zip(a, b), start=1):
+        if len(b) != len(kept_idx):
+            errors.append(f"ผลลัพธ์มี {len(b)} หน้า ไม่ตรงกับที่ควรเป็น {len(kept_idx)} หน้า")
+        for i, pa, pb in [(i0 + 1, a[i0], pb_) for i0, pb_ in zip(kept_idx, b)]:
             ia, ib = Image.open(pa).convert("L"), Image.open(pb).convert("L")
             if ia.size != ib.size:
                 errors.append(f"หน้า {i}: ขนาดหน้าหลังกรอกไม่เท่าต้นฉบับ")
@@ -446,7 +630,8 @@ def fill(spec_path, out_pdf):
         os.replace(merged, out_pdf) if os.path.dirname(os.path.abspath(out_pdf)) == d else __import__("shutil").copyfile(merged, out_pdf)
         base = os.path.splitext(out_pdf)[0]
         subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
-    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
+    flowed_into = {k for k in flow_only if res.get(k, {}).get("ok")}
+    blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
     print(f'แบบ: {e["title"]} · {e["court"]}')
     print(f'ต้นฉบับ: {e["original"]["file"]} · {("ที่มา: " + e["original"]["source"]) if e["original"].get("source") else ("ดึงจากเว็บไซต์ศาลเมื่อ " + thai_date(e["original"]["fetched"]))} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     if "render" in e:
@@ -456,11 +641,16 @@ def fill(spec_path, out_pdf):
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
+    for k, why in arabic_ok.items():
+        if re.search(r"[0-9]", values.get(k, "")):
+            print(f'หมายเหตุ: ช่อง "{k}" คงเลขอารบิก ({why})')
+    for k, xs in kept_marks.items():
+        print(f'หมายเหตุ: ช่อง "{k}" คงตามที่พิมพ์ใน {{=…=}}: {" ".join(xs)} — ใช้ได้เฉพาะชื่อบัญชีผู้ใช้ (เช่น ไลน์ไอดี)')
     for k, f in M["fields"].items():
-        if "fixed" in f:
+        if "fixed" in f and f.get("p", 1) not in drop_pages:
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
     if blank:
-        keys = [k for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
+        keys = [k for k in M["fields"] if k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
         checks = [k for k in keys if M["fields"][k].get("kind") == "check"]
         series, single = {}, []
         for k in keys:
@@ -479,6 +669,12 @@ def fill(spec_path, out_pdf):
             print("  ช่องชุดลำดับ (แถว/รายการที่ไม่ได้ใช้): " + " · ".join(f"{a_}{min(ns)}–{max(ns)}{b_} ({len(ns)} ช่อง)" for (a_, b_), ns in series.items()))
         if checks:
             print("  ช่องกาที่ไม่ได้กา (กาได้เฉพาะที่ผู้ใช้บอกเอง ห้ามอนุมาน): " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in checks))
+    for wmsg in M.get("warnings", []):
+        print("คำเตือนของแบบ (ต้องบอกผู้ใช้): " + wmsg)
+    for wmsg in run_warnings:
+        print("คำเตือน (ต้องบอกผู้ใช้): " + wmsg)
+    if M.get("unfilled"):
+        print("ส่วนที่ระบบไม่กรอก/ข้อควรรู้ของแบบ: " + " · ".join(M["unfilled"]))
     print(f"เขียน {out_pdf} และภาพ {base}-*.png — เปิดภาพตรวจด้วยตาก่อนส่ง")
     return 0
 
@@ -544,6 +740,8 @@ def main():
             raise SystemExit("ไม่พบแบบนี้ในกลุ่มที่กรอกลงต้นฉบับได้")
         M = load_map(e)
         print(f'{e["title"]} · {e["court"]} · {M["pages"]} หน้า')
+        for wmsg in M.get("warnings", []):
+            print("  คำเตือนของแบบ: " + wmsg)
         for k, f in M["fields"].items():
             kind = {"boxes": f'ช่องตัวเลข {len(f.get("boxes", []))} ช่อง', "check": "ช่องกา (ใส่ ✓ เมื่อค่าไม่ว่าง)"}.get(f.get("kind")) or f'{len(f.get("segs", []))} บรรทัด'
             print(f'  {k:22s} หน้า {f.get("p", 1)} · {f.get("label", "")} · {kind}' + (" · สำหรับศาลใช้" if f.get("court_use") else "") + (f' · เติมจากช่อง {f["same"]} เอง ไม่ต้องใส่' if f.get("same") else "") + (f' · สคริปต์ประกอบเอง ({f["compose"]}) ไม่ต้องใส่' if f.get("compose") else ""))
