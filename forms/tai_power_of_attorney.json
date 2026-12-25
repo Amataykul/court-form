@@ -36,8 +36,7 @@
      246.2
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "red_no": {
    "label": "ข้อพิพาทหมายเลขแดงที่ (เลข)",
@@ -60,8 +59,7 @@
      268.6
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "day": {
    "label": "วันที่",

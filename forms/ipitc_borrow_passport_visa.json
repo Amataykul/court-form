@@ -144,7 +144,7 @@
      368.5
     ]
    ],
-   "raw": true
+   "digits": "id_or_passport"
   },
   "race": {
    "label": "เชื้อชาติ",

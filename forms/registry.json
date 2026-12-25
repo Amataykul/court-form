@@ -141,7 +141,7 @@
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "คำร้องขอให้พิพากษาตามยอม",
    "status": "fill",
-   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py)",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_word2.py) · ไฟล์ของศาลเอง: ช่องลงชื่อ ผู้ร้อง/ผู้แถลง/ผู้ขอ ตกไปต้นหน้า ๒ และคำว่า ผู้ขอ ถูกแยกเป็น ผู้ … ขอ (Word 2016 และ LibreOffice ได้ผลเหมือนกัน) ใช้ยื่นได้ ต้องบอกผู้ใช้",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/443182",
     "fetched": "2026-12-13",
@@ -269,14 +269,15 @@
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "แบบแผนที่ที่ตั้งทรัพย์ (สำหรับขอปล่อยชั่วคราว)",
    "status": "fill",
-   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · กรอกได้เฉพาะช่องข้อความ ตัวแผนที่ต้องวาดด้วยมือ",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · กรอกได้เฉพาะช่องข้อความ ตัวแผนที่ต้องวาดด้วยมือ · แบบพิมพ์ /25 เป็นเลขอารบิก เลขคดีและปีจึงกรอกเป็นเลขอารบิกทั้งคู่ (case_digits)",
    "original": {
     "file": "originals/ipitc/20_bail_property_map.pdf",
     "sha256": "f69a2311a7eff4d55ad7e3bcf8d53b56e61031695a28dd06876f01df5e95190e",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/145674",
     "fetched": "2026-12-16"
    },
-   "map": "ipitc_bail_property_map.json"
+   "map": "ipitc_bail_property_map.json",
+   "case_digits": "arabic"
   },
   {
    "id": "ipitc_bail_spouse_consent",
@@ -776,7 +777,7 @@
    "court": "ศาลอาญาคดีทุจริตและประพฤติมิชอบภาค ๓",
    "title": "(๗) คำร้องขอให้ปล่อยชั่วคราว (Word ๘ หน้า)",
    "status": "fill",
-   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_word.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 20 ธ.ค. 2569 (tools/build_maps_word.py) · พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้เฉพาะศาลนั้น · ตารางบัญชีทรัพย์ใน PDF ฐาน: กรอบสองชั้นด้านขวาเหลือเส้นบางเส้นเดียว (ด้านซ้ายเป็นเส้นคู่) เป็นผลจากไฟล์ Word ของศาล ไม่กระทบช่องกรอก ต้องบอกผู้ใช้",
    "original": {
     "url": "https://cccm3.coj.go.th/th/content/category/detail/id/35/iid/226980",
     "file_url": "https://cccm3.coj.go.th/th/file/get/file/20210106d41d8cd98f00b204e9800998ecf8427e103532.doc",
@@ -1431,7 +1432,7 @@
    "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
    "title": "แบบ อต.6 ใบมอบฉันทะ",
    "status": "fill",
-   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py) · รูป QR ท้ายหน้าในไฟล์ของสถาบันล้นขอบล่างของหน้า (ไม่ใช่ช่องกรอก ไม่กระทบข้อความ) ต้องบอกผู้ใช้",
    "original": {
     "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
     "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.6%20%E0%B9%83%E0%B8%9A%E0%B8%A1%E0%B8%AD%E0%B8%9A%E0%B8%89%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%B0.docx",
@@ -1452,7 +1453,7 @@
    "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
    "title": "แบบ อต.7 คำเสนอข้อพิพาท",
    "status": "fill",
-   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py) · รูป QR ท้ายหน้าในไฟล์ของสถาบันล้นขอบล่างของหน้า (ไม่ใช่ช่องกรอก ไม่กระทบข้อความ) ต้องบอกผู้ใช้",
    "original": {
     "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
     "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.7%20%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%AA%E0%B8%99%E0%B8%AD%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%9E%E0%B8%B4%E0%B8%9E%E0%B8%B2%E0%B8%97.docx",
@@ -1493,8 +1494,8 @@
    "id": "tai_request",
    "court": "สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม",
    "title": "แบบ อต.14 คำร้อง",
-   "status": "fill",
-   "note": "สถาบันเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_arb.py)",
+   "status": "original_only",
+   "note": "ส่งไฟล์ต้นฉบับ (.docx) ให้กรอกเอง — ไฟล์ของสถาบันจัดรูปผิดในตัวไฟล์เอง: ปีกกาของ ระหว่าง ไปอยู่ข้างบรรทัดเลขข้อพิพาท และแถวช่องสี่เหลี่ยมเลข ๑๓ หลักลอยอยู่ระหว่างชื่อผู้เรียกร้องกับผู้คัดค้าน (รูปวาดในไฟล์ยึดผิดย่อหน้า · แปลงด้วย Word 2016 และ LibreOffice ได้ผลเหมือนกัน ตรวจภาพ 25 ธ.ค. 2569) กรอกลง PDF แล้วได้เอกสารที่รูปแบบผิด และห้ามดัดไฟล์ของสถาบัน จึงไม่กรอกให้ · ผู้ใช้เปิดไฟล์ Word ของสถาบันแล้วจัดรูปและกรอกเอง หรือขอแบบที่ถูกจากสถาบัน · แผนที่ช่องเดิม (forms/tai_request.json จาก tools/build_maps_arb.py) เก็บไว้ ยังไม่ใช้จนกว่าสถาบันแก้ไฟล์",
    "original": {
     "url": "https://tai.coj.go.th/th/content/page/index/id/140075",
     "file_url": "https://tai.coj.go.th/cms/s29/u380/%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1/%E0%B9%84%E0%B8%97%E0%B8%A2/%E0%B9%81%E0%B8%81%E0%B9%89%E0%B9%84%E0%B8%82%E0%B9%84%E0%B8%94%E0%B9%89/%E0%B8%AD%E0%B8%95.14%20%E0%B8%84%E0%B8%B3%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%87.docx",
@@ -1502,7 +1503,6 @@
     "file": "originals/arb/at14_request.docx",
     "sha256": "5d771a620b42ccbc8fd27525185721cdcd8f82764cb53ba28bd10683b86cb77a"
    },
-   "map": "tai_request.json",
    "render": {
     "file": "originals/arb/at14_request.word2016.pdf",
     "sha256": "42394deb0689afde9b4df77c73259f5211ffb0ddbfca3176d51a562161bbf515",
@@ -1770,7 +1770,7 @@
    "court": "ศาลล้มละลายกลาง",
    "title": "แบบ ๘ บัญชีทรัพย์ (ฉบับของศาลล้มละลายกลาง)",
    "status": "fill",
-   "note": "เผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_word.py) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559",
+   "note": "เผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_cbc_word.py) · ลงรายการ วันศุกร์ที่ 2 กันยายน 2559 · ตารางบัญชีทรัพย์ใน PDF ฐาน: กรอบสองชั้นด้านขวาเหลือเส้นบางเส้นเดียว (ด้านซ้ายเป็นเส้นคู่) เป็นผลจากไฟล์ Word ของศาล ไม่กระทบช่องกรอก ต้องบอกผู้ใช้",
    "original": {
     "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/cid/2719/iid/31095",
     "file_url": "https://cbc.coj.go.th/th/file/get/file/201809251c2b28d50569a6ce41cd7947cda4762c220600.doc",
