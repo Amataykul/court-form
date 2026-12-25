@@ -1116,7 +1116,7 @@ def form_complaint(S, flows, seq):
     p5.add(row(560, [("f", copies, 60, "จำนวนสำเนา"), ("t", " ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว")],
                right=LM + 330))
     # ต้นฉบับ (๕) ไม่มีคำว่า "ลงชื่อ" หน้าเส้น
-    p5.add(sigline(650, 360, 505, pr.get("signer_label", "โจทก์"), pr.get("signer_name"), prefix="ลงชื่อ" if crim else None))
+    p5.add(sigline(650, 360, 505, pr.get("signer_label", "โจทก์"), pr.get("signer_name"), prefix=None))      # ต้นฉบับ (๕) และ (๖) ไม่มีคำว่า ลงชื่อ หน้าเส้น
     p5.add(text_at(745, 515, "(พลิก)"))
     seq.append(p5)
     bk = Page("back")
@@ -1129,8 +1129,10 @@ def first_page_footer(pg, note_signer_html, extra=None, top=706, dashed=False, n
     pg.add(hline(top, style="dashed" if dashed else "solid"))
     pg.add(text_at(top + 6, LM, f'<u>หมายเหตุ</u>&nbsp;&nbsp;&nbsp;'
                    + (f'<span style="font-size:{note_pt}pt">{esc(note)}</span>' if note_pt else esc(note))))
-    pg.add(f'<div class="sig" style="top:{top + 52}pt;left:330pt;width:140pt"></div>'
-           + text_at(top + 35, 473, note_signer_html))
+    # เส้นลงชื่อกับป้ายอยู่ในกรอบที่จบตรงขอบขวาของแบบ (เดิมป้าย ผู้ร้อง / ผู้แถลง / ผู้ขอ เลยขอบขวาไป ๑๒ pt)
+    pg.add(f'<div class="tx" style="top:{top + 35}pt;left:330pt;width:{RM - 330}pt;display:flex;align-items:flex-start">'
+           f'<div style="flex:1;min-width:110pt;height:17pt;border-bottom:.6pt dotted #000"></div>'
+           f'<span style="padding-left:3pt">{note_signer_html}</span></div>')
     if extra:
         pg.add(text_at(764, LM, extra, "font-size:14pt"))
 
@@ -2763,6 +2765,14 @@ def form_property_list(S, flows, seq):
     flows["prop"] = property_flow(items)
     pg.flow = ("prop", top, 700, {"cols": PCOLS, "frame": True, "pitch": float(S.get("row_pitch_pt", 32))})
     pg.add(property_total_box())
+    try:        # สคริปต์ไม่บวกยอดให้ แต่เตือนเมื่อยอดรวมที่ใส่มาไม่ตรงผลบวกของรายการ (อ่านเลขได้ครบทุกรายการเท่านั้น)
+        num = lambda v: int(re.sub(r"[,\s]", "", str(v or "0").translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")).replace("-", "0")) or 0)
+        tot = sum(num(P_(i).get("baht")) * 100 + num(P_(i).get("satang")) for i in items)
+        if items and S.get("total_baht") and tot != num(S.get("total_baht")) * 100 + num(S.get("total_satang")):
+            print(f"หมายเหตุ: ยอดรวมที่ใส่มา ({S.get('total_baht')} บาท {S.get('total_satang', '-')} สตางค์) ไม่ตรงกับผลบวกของรายการ "
+                  f"({th(format(tot // 100, ','))} บาท {th(tot % 100)} สตางค์) — ตรวจก่อนใช้")
+    except ValueError:
+        pass
     pg.last_only = property_total_values(S)      # ยอดรวมลงเฉพาะแผ่นสุดท้าย (รายการเกินหนึ่งแผ่นต่อแผ่น (๘) ถัดไป)
     pg.add(sigline(770, 330, 505, S.get("signer_label", "ผู้ยื่น"), S.get("signer_name"), prefix=None))
     S.setdefault("_cont_opts", {})["prop"] = {"cols": PCOLS, "frame": True, "pitch": float(S.get("row_pitch_pt", 32))}
