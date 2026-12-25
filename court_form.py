@@ -523,6 +523,11 @@ KEEP_WORDS = """
 ผู้ร้อง ผู้ถูกร้อง ผู้ร้องขอ ผู้ร้องสอด ผู้คัดค้าน ผู้ถูกกล่าวหา ผู้เสียหาย ผู้ต้องหา ผู้ฟ้องคดี ผู้ถูกฟ้องคดี ผู้มอบฉันทะ ผู้รับมอบฉันทะ ผู้มอบอำนาจ ผู้รับมอบอำนาจ ผู้ตรวจการแผ่นดิน ศาลรัฐธรรมนูญ
 ผู้เรียงและพิมพ์ ผู้เขียนหรือพิมพ์ ผู้เขียนหรือผู้พิมพ์ ควรมิควรแล้วแต่จะโปรด ทนายความโจทก์ ทนายความจำเลย ใบเสร็จรับเงิน ใบแต่งทนายความ ใบมอบฉันทะ บัญชีระบุพยาน ลงวันที่ เอกสารท้าย ฟ้องแย้ง ประเด็นข้อพิพาท อายุความ ขาดอายุความ ฟ้องซ้อน ฟ้องซ้ำ ดำเนินกระบวนพิจารณา
 """.split()
+TH_NAME = "[ก-ฮะ-ฺเ-๎]"
+TITLE = ("(?:นางสาว|นาง(?!ฟ้า|งาม|แบบ|เอก|รำ)|(?<!ท)(?<!เจ้า)นาย(?!จ้าง|หน้า|ทะเบียน|ประกัน|อำเภอ|ช่าง|ทุน|ทหาร|ตำรวจ|ตรวจ|ท่า|ด่าน|สถานี|เรือ|เหนือ|เงิน"
+         "|ก(?:รัฐมนตรี|เทศมนตรี|องค์การ|สมาคม|สภา|สโมสร|[ ฯ]))(?:แพทย์)?|เด็กชาย|เด็กหญิง|แพทย์หญิง|ทันตแพทย์(?:หญิง)?|เภสัชกร(?:หญิง)?"
+         "|สัตวแพทย์(?:หญิง)?|ว่าที่(?:ร้อย|พัน)(?:ตรี|โท|เอก)(?:หญิง)?|(?:พล|พัน|ร้อย)(?:ตำรวจ)?(?:เอก|โท|ตรี)|(?:จ่าสิบ|สิบ)(?:ตำรวจ)?(?:เอก|โท|ตรี)"
+         "|ดาบตำรวจ|หม่อมหลวง|หม่อมราชวงศ์|ดร\\. ?)")
 PROTECT = [
     re.compile(rf"(?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|ผู้ร้องสอด|ผู้ถูกกล่าวหา)?ที่\s?{D}+(?:\s?(?:และ|ถึง)\s?(?:ที่\s?)?{D}+)?"),
     re.compile(rf"(?:ข้อ|มาตรา|หมายเลข|ครั้งที่|ฉบับที่|เลขที่|หมู่ที่|ลำดับที่|อนุมาตรา|วรรค|โฉนดที่ดินเลขที่|"
@@ -530,6 +535,11 @@ PROTECT = [
     re.compile(rf"(?:(?:ลง)?วันที่\s?)?{D}{{1,2}}\s(?:{MONTHS})\s(?:พ\.ศ\.\s?)?{D}{{4}}"),
     re.compile(rf"{D}[๐-๙0-9,\.]*\s?(?:{UNITS})"),
     re.compile(r"\([^()\s]{1,12}\)"),
+    # จำนวนเงินตัวอักษรในวงเล็บ เช่น (หนึ่งล้านสองแสนห้าหมื่นบาทถ้วน) — ยาวไม่เกินราวครึ่งบรรทัด
+    re.compile(r"\([ก-ฮะ-ฺเ-๎]{2,44}(?:บาทถ้วน|บาท|สตางค์)\)"),
+    re.compile(rf"[พค]\.ศ\.\s?{D}{{4}}"),
+    # ชื่อบุคคลที่ขึ้นต้นด้วยคำนำหน้า: ไม่ตัดกลางชื่อ กลางนามสกุล (คำนำหน้า+ชื่อ เว้นวรรค นามสกุล)
+    re.compile(rf"{TITLE}{TH_NAME}{{2,20}}(?: {TH_NAME}{{2,25}})?(?!{TH_NAME})"),
 ]
 NAMES = []          # ชื่อคู่ความจาก spec (ห้ามตัดกลางชื่อ)
 
@@ -848,7 +858,8 @@ def body_flow(items):
         elif "blank" in p:
             out.append('<div class="blank"></div>' * int(p["blank"]))
         else:
-            cls = {"center": "ctr", "right": "rgt", "none": "noind"}.get(p.get("align", ""), "par")
+            # ragged = ย่อหน้าปกติแต่ไม่กระจายช่องไฟ (บรรทัดผู้เรียงและพิมพ์)
+            cls = {"center": "ctr", "right": "rgt", "none": "noind", "ragged": "par rag"}.get(p.get("align", ""), "par")
             out.append(f'<div class="{cls}">{rich(p["text"])}</div>')
     return "".join(out)
 
@@ -1038,7 +1049,7 @@ def std_closing(S, doc_word, signer_label, signer_name):
     nm = dr.get("name", "")
     who = (f"[[{nm}]] [[{role}]]" if nm else "​" + "." * 60) if (nm or role) else "​" + "." * 60
     out.append({"keep": [
-        {"text": f"{doc_word}ฉบับนี้ ข้าพเจ้า {who} เป็นผู้เรียงและพิมพ์".replace("[[]]", "").replace("  ", " ")},
+        {"text": f"{doc_word}ฉบับนี้ ข้าพเจ้า {who} [[เป็นผู้เรียงและพิมพ์]]".replace("[[]] ", "").replace("  ", " "), "align": "ragged"},
         {"sign": "ผู้เรียงและพิมพ์", "name": nm or None}]})
     return out
 
@@ -1077,6 +1088,7 @@ def form_complaint(S, flows, seq):
                  f'และบทมาตราดังนี้ คือ <u>{rich(pr.get("sections", ""))}</u></div>',
                  f'<div class="par">ขอให้ศาลออกหมาย <u>{esc(pr.get("warrant", "เรียก"))}</u> จำเลยมาพิจารณาพิพากษาลงโทษ'
                  f'ตามกฎหมาย และขอให้ศาลสั่งและบังคับจำเลยตามคำขอต่อไปนี้</div>']
+        crim_html = "".join(intro)      # (๖) ต้นฉบับขึ้นย่อหน้าใหม่ที่ "ขอให้ศาลออกหมาย…" — เก็บ HTML ไว้ก่อนถูกลอกแท็กสำหรับ Word
     else:
         intro = ['<div class="par">เพราะฉะนั้น ขอศาลออกหมายเรียกตัวจำเลยมาพิจารณาพิพากษา และบังคับจำเลยตามคำขอต่อไปนี้</div>']
     S["_docx_head"] = claim_head(S)
@@ -1095,7 +1107,7 @@ def form_complaint(S, flows, seq):
                                    f'{pr.get("copies") or th_word(len(df))} ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว'},
                           {"sign": pr.get("signer_label", "โจทก์"), "name": pr.get("signer_name")}]
                        + drafter_docx(S, "คำฟ้อง"))
-    flows["prayer"] = "".join(intro) + "".join(f'<div class="par">{rich(x)}</div>' for x in pr["items"])
+    flows["prayer"] = (crim_html if crim else "".join(intro)) + "".join(f'<div class="par">{rich(x)}</div>' for x in pr["items"])
     p5.flow = ("prayer", 128, 520, {"strict": "คำขอท้ายฟ้องยาวเกินช่องในแบบ — ย่อคำขอ หรือย้ายรายละเอียดไปไว้ในเนื้อคำฟ้อง"})
     p5.add(f'<div class="tx" style="top:536pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
            f'ข้าพเจ้าได้ยื่นสำเนาคำฟ้อง โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
@@ -2437,8 +2449,9 @@ def form_bail_request(S, flows, seq):
         t = 580
     pg.add(text_at(t + 10, LM, "ขอประทานศาลได้โปรดพิจารณาคำร้องนี้ด้วย", "text-indent:72pt"))
     pg.add(text_at(t + 38, 0, "ควรมิควรแล้วแต่จะโปรด", f"width:{PT_W}pt;text-align:center"))
-    pg.add(sigline(t + 70, 300, 470, S.get("signer_label", lab), S.get("signer_name"), prefix="ลงชื่อ"))
-    first_page_footer(pg, esc(lab), top=690, dashed=True, note="ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอถือว่าทราบแล้ว")
+    # เว้นที่ลงลายมือชื่อใต้ "ควรมิควรแล้วแต่จะโปรด" ตามต้นฉบับ (๕๗) และเลื่อนหมายเหตุท้ายหน้าลงรับ
+    pg.add(sigline(t + 102, 300, 470, S.get("signer_label", lab), S.get("signer_name"), prefix="ลงชื่อ"))
+    first_page_footer(pg, esc(lab), top=724, dashed=True, note="ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอถือว่าทราบแล้ว")
     seq.append(pg)
     if body:
         seq.append(("cont", "body", "p2"))
@@ -3627,7 +3640,8 @@ def admin_footer(pg, notes, top, more=True):
                f'padding-left:44pt;text-indent:-44pt">{"<u><b>หมายเหตุ</b></u>&nbsp;&nbsp;" if i == 0 else "&nbsp;" * 14}{esc(n)}</div>')
         y += 13 * (2 if len(n) > 150 else 1)
     if more:
-        pg.add(text_at(806, RM - 80, "(ต่อหน้าหลัง)", "width:80pt;text-align:right;font-size:11pt;font-weight:bold"))
+        # class more: ซ่อนเมื่อหน้านี้เป็นหน้าสุดท้ายของไฟล์ (ไม่มีหน้าต่อ) — ดู CSS .page:last-child .more
+        pg.add(text_at(806, RM - 80, "(ต่อหน้าหลัง)", "width:80pt;text-align:right;font-size:11pt;font-weight:bold").replace('class="tx"', 'class="tx more"', 1))
 
 
 def admin_person_text(p, role="", occupation=True):
@@ -3912,6 +3926,7 @@ html, body { margin: 0; padding: 0; background: #fff }
 body { font-family: %(ff)s; font-size: 16pt; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact }
 .page { position: relative; width: 595.28pt; height: 841.89pt; overflow: hidden; break-after: page }
 .page:last-child { break-after: auto }
+.page:last-child .more { display: none }
 .row { position: absolute; display: flex; align-items: flex-end; height: 22pt; line-height: 22pt; white-space: nowrap; gap: 3pt }
 .lb { flex: 0 0 auto; border-bottom: .6pt solid transparent }
 .f { border-bottom: .6pt solid #555; overflow: hidden; padding: 0 3pt; min-width: 0 }
@@ -3953,8 +3968,8 @@ body { font-family: %(ff)s; font-size: 16pt; color: #000; -webkit-print-color-ad
 .efb { position: absolute; top: 40pt; left: 455pt; width: 70pt; height: 26pt; border: 1pt solid #000; text-align: center;
        line-height: 26pt; font-family: Arial, sans-serif; font-size: 11pt; font-weight: bold }
 sup { font-size: 11pt; line-height: 0 }
-.cb { display: inline-block; border: 1pt solid #000; margin-bottom: 2pt; flex: 0 0 auto }
-.cb.on::after { content: "\\2713"; display: block; line-height: 9pt; text-align: center; font-size: 11pt }
+.cb { display: inline-block; position: relative; border: 1pt solid #000; vertical-align: -1pt; flex: 0 0 auto }
+.cb.on::after { content: "\\2713"; position: absolute; left: 0; right: 0; top: 0; line-height: 9pt; text-align: center; font-size: 11pt }
 .wc2, .wc3, .wc4 { text-align: center }
 .frow { display: flex; align-items: flex-end; height: var(--P); line-height: var(--P); white-space: nowrap; gap: 3pt }
 .frow .f { border-bottom: 1pt dotted #333; height: calc(var(--P) - 3pt); line-height: var(--P); align-self: flex-start; overflow: visible }
@@ -3981,6 +3996,9 @@ MEASURE_JS = r"""
   const out = {};
   for (const src of document.querySelectorAll('.flowsrc')) {
     const Ppx = parseFloat(getComputedStyle(src).lineHeight);
+    // กลุ่มห้ามตัด (.nb) ที่กว้างกว่าช่องหรือบรรทัดที่บรรจุ (เช่น ชื่อยาวในช่องตารางบัญชีพยาน) ให้ตัดบรรทัดได้ตามปกติ กันล้นช่อง
+    src.querySelectorAll('.nb').forEach(n => { const b = n.closest('div'); if (!b) return; const cs = getComputedStyle(b);
+      if (n.getBoundingClientRect().width > b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5) n.style.whiteSpace = 'normal'; });
     for (const par of src.querySelectorAll('.par, .noind')) {
       par.querySelectorAll('.nb').forEach(n => { if (!n.parentElement.closest('.nb')) n.classList.add('w'); });
       const tw = document.createTreeWalker(par, NodeFilter.SHOW_TEXT,
@@ -4007,6 +4025,7 @@ MEASURE_JS = r"""
         // บรรทัดที่บรรทัดถัดไปขึ้นต้นด้วยช่องว่างไว้เขียน (.fb) ปล่อยชิดซ้าย ไม่ถ่างคำ (ช่องว่างตัดขึ้นบรรทัดใหม่ทั้งช่อง)
         const nx = (lines[li + 1] || []).find(g => g.className !== 'ws');
         if (nx && nx.classList.contains('fb')) return;
+        if (par.classList.contains('rag')) return;
         let e = L.length; while (e > 0 && L[e - 1].className === 'ws') e--;
         const it = L.slice(0, e); if (it.length < 2) return;
         const free = pr.right - it[it.length - 1].getBoundingClientRect().right - 0.8;
@@ -4017,15 +4036,23 @@ MEASURE_JS = r"""
         if (free > pr.width * 0.35) return;
         const gaps = it.slice(0, -1);
         const nsp = gaps.filter(g => g.className === 'ws').length;
-        // มีเว้นวรรคพอ ให้ยืดเฉพาะที่เว้นวรรค (ไม่แทรกช่องไฟกลางคำประสม) มิฉะนั้นกระจายทุกรอยต่อคำ โดยเว้นวรรคได้น้ำหนักมากกว่า
-        const spaceOnly = nsp >= 2 && free / nsp <= 14;
+        // ยืดที่เว้นวรรคจริงก่อน (ไม่เกิน SP ต่อวรรค) · ไม่พอจึงเติมที่รอยต่อคำ ไม่เกิน JC (๐.๑๕ em) ต่อรอยต่อ
+        // เกินเพดานปล่อยบรรทัดนั้นชิดซ้าย ไม่ถ่างจนอ่านเป็นคำแยก (บรรทัดก่อนกลุ่มห้ามตัดยาว เช่น จำนวนเงิน วันที่ ชื่อคู่ความ)
+        const SP = 18, JC = 0.07 * parseFloat(getComputedStyle(par).fontSize);
         // บรรทัดที่มีข้อความอ้างเอกสารท้าย (.tt): ยืดเฉพาะที่เว้นวรรคจริง ถ้ายืดเกิน 12px ต่อช่อง ปล่อยชิดซ้าย ไม่ถ่างคำ
         const hasTT = it.some(g => g.closest('.tt'));
         if (hasTT && (!nsp || free / nsp > 12)) return;
-        const w = gaps.map(g => g.className === 'ws' ? 4 : ((spaceOnly || hasTT) ? 0 : 1));
-        const tot = w.reduce((a, b) => a + b, 0);
-        if (!tot) return;
-        gaps.forEach((g, i) => { g.style.marginRight = (free * w[i] / tot).toFixed(3) + 'px'; });
+        // รอยต่อคำ = คำไทยติดคำไทย (ไม่นับรอยต่อที่ติดเครื่องหมายวรรคตอน วงเล็บ หรือเว้นวรรค)
+        const TH = /[ก-๛A-Za-z]/;
+        const isJ = (g, i) => g.className !== 'ws' && it[i + 1].className !== 'ws'
+          && TH.test(g.textContent.slice(-1)) && TH.test(it[i + 1].textContent.charAt(0));
+        const nj = gaps.filter(isJ).length;
+        let ms = 0, mj = 0;
+        if (nsp && (hasTT || free / nsp <= SP)) ms = free / nsp;
+        else if (nj && (free - nsp * SP) / nj <= JC) { ms = SP; mj = (free - nsp * SP) / nj; }
+        else return;
+        gaps.forEach((g, i) => { const m = g.className === 'ws' ? ms : (isJ(g, i) ? mj : 0);
+          if (m > 0) g.style.marginRight = m.toFixed(3) + 'px'; });
       });
       if (Math.abs(par.getBoundingClientRect().height - h0) > 1)
         par.querySelectorAll('.w, span.ws').forEach(s => s.style.marginRight = '');
