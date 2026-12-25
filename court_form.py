@@ -1097,8 +1097,9 @@ def form_complaint(S, flows, seq):
                        "มีข้อความตามที่จะกล่าวต่อไปนี้"]
     lists = []
     for role, lst in (("โจทก์", pl), ("จำเลย", df)):
-        if len(lst) > 1:
+        if len(lst) > 1 or any(p.get("extra") for p in lst):
             lists += party_list_docx(lst, role)
+    civ_html = "".join(intro)      # (๕) ต้นฉบับย่อหน้าที่ "เพราะฉะนั้น…" เช่นกัน
     intro = [re.sub(r"<[^>]+>", "", x) for x in intro]
     S["_docx_body"] = (list(S["body"]) + lists
                        + [{"text": "คำขอท้ายคำฟ้องอาญา" if crim else "คำขอท้ายคำฟ้องแพ่ง", "align": "center"}]
@@ -1107,7 +1108,7 @@ def form_complaint(S, flows, seq):
                                    f'{pr.get("copies") or th_word(len(df))} ฉบับ และรอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว'},
                           {"sign": pr.get("signer_label", "โจทก์"), "name": pr.get("signer_name")}]
                        + drafter_docx(S, "คำฟ้อง"))
-    flows["prayer"] = (crim_html if crim else "".join(intro)) + "".join(f'<div class="par">{rich(x)}</div>' for x in pr["items"])
+    flows["prayer"] = (crim_html if crim else civ_html) + "".join(f'<div class="par">{rich(x)}</div>' for x in pr["items"])
     p5.flow = ("prayer", 128, 520, {"strict": "คำขอท้ายฟ้องยาวเกินช่องในแบบ — ย่อคำขอ หรือย้ายรายละเอียดไปไว้ในเนื้อคำฟ้อง"})
     p5.add(f'<div class="tx" style="top:536pt;left:{LM}pt;width:{RM-LM}pt;text-indent:72pt">'
            f'ข้าพเจ้าได้ยื่นสำเนาคำฟ้อง โดยข้อความถูกต้องเป็นอย่างเดียวกันมาด้วย</div>')
@@ -1405,7 +1406,7 @@ def form_consumer_complaint(S, flows, seq):
                        "มีข้อความตามที่จะกล่าวต่อไปนี้"]
     lists = []
     for role, lst in (("โจทก์", pl), ("จำเลย", df)):
-        if len(lst) > 1:
+        if len(lst) > 1 or any(p.get("extra") for p in lst):
             lists += party_list_docx(lst, role)
     S["_docx_body"] = (list(S["body"]) + lists + [{"text": "คำขอท้ายฟ้องคดีผู้บริโภค", "align": "center"}, {"text": intro}]
                        + [{"text": (lb + " " + " ".join(v)).strip()} for lb, v in items]
