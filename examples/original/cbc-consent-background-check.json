@@ -1,0 +1,25 @@
+{
+ "court": "ศาลล้มละลายกลาง",
+ "form": "cbc_consent_background_check",
+ "fields": {
+  "written_at": "สำนักงานกฎหมายตัวอย่าง",
+  "day": "๒๕",
+  "month": "ธันวาคม",
+  "year": "๒๕๖๙",
+  "first_name": "นายสมชาย",
+  "last_name": "ตัวอย่าง",
+  "id_no": "1-2345-67890-12-3",
+  "house_no": "๙๙/๙",
+  "moo": "๓",
+  "soi": "แจ้งวัฒนะ ๑๔",
+  "road": "แจ้งวัฒนะ",
+  "subdistrict": "ทุ่งสองห้อง",
+  "district": "หลักสี่",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๒๑๐",
+  "phone": "08-0000-0000",
+  "fax": "-",
+  "email": "somchai@example.com",
+  "name_print": "นายสมชาย ตัวอย่าง"
+ }
+}

@@ -363,6 +363,17 @@ def court_gate(S):
     if str(form).startswith("labor_") and (not cc or cc[0] != "labor"):
         errs.append(f'{form} เป็นแบบ รง. ของศาลแรงงาน แต่ court = "{S.get("court", "")}" ไม่ใช่ศาลแรงงาน — ใส่ชื่อศาลแรงงานที่ยื่น '
                     '(เช่น "แรงงานกลาง" "แรงงานภาค ๓") ถ้ายังไม่รู้ให้ถามผู้ใช้')
+    if cc and cc[0] == "labor":   # แบบของศาลแรงงานกลางเอง (lbc.coj.go.th ดึง 24 ธ.ค. 2569 · แผนที่ช่อง 25 ธ.ค. 2569)
+        central = "แรงงานกลาง" in str(S.get("court", ""))
+        subj = "".join(str(x) for x in (S.get("subject") if isinstance(S.get("subject"), list) else [S.get("subject", "")]))
+        if form == "witness_statement" and central:
+            errs.append('ศาลแรงงานกลางลงบันทึกถ้อยคำพยานบุคคลฉบับของศาลเอง ไม่ใช้ (๒๑ ทวิ) — ใช้ court_original.py กรอกลงไฟล์ต้นฉบับของศาล: lbc_witness_statement '
+                        '(ส่งพร้อมคำแถลง lbc_submit_witness_statement)')
+        elif form == "request" and "ส่งบันทึกถ้อยคำ" in subj:
+            errs.append(f'เรื่อง "{subj}" ศาลแรงงานกลางมีแบบของศาลเอง ((๗) คำแถลงขอส่งบันทึกถ้อยคำพยานบุคคล) — ใช้ court_original.py แบบ lbc_submit_witness_statement')
+        elif form == "request" and "รวมพิจารณา" in subj and central:
+            errs.append(f'เรื่อง "{subj}" ศาลแรงงานกลางมีแบบของศาลเอง ((๗) คำร้องขอรวมพิจารณา ศาลพิมพ์เหตุไว้ว่าโจทก์เป็นลูกจ้างของจำเลยรายเดียวกัน) — '
+                        'ใช้ court_original.py แบบ lbc_consolidation_request ถ้าเหตุที่ขอรวมไม่ตรงกับที่ศาลพิมพ์ไว้ สคริปต์จะไม่ทำไฟล์ ให้แจ้งผู้ใช้')
     # แบบของศาลใดใช้กับศาลนั้นเท่านั้น — ไม่มีช่องให้ยืนยันใช้แบบทั่วไปแทน (ผู้ใช้กำหนด 15 ธ.ค. 2569)
     if S.get("general_form_confirmed"):
         errs.append('คีย์ "general_form_confirmed" ยกเลิกแล้ว (15 ธ.ค. 2569) — ศาลที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น '

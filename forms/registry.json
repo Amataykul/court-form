@@ -1206,15 +1206,16 @@
    "id": "cbc_consent_background_check",
    "court": "ศาลล้มละลายกลาง",
    "title": "หนังสือยินยอมให้ตรวจสอบประวัติบุคคล",
-   "status": "original_only",
-   "note": "ไฟล์ภาพสแกน ไม่ใช่เอกสารคดีที่คู่ความยื่นทั่วไป — ส่งไฟล์ต้นฉบับ · ศาลลงรายการ วันศุกร์ที่ 19 มกราคม 2567",
+   "status": "fill",
+   "note": "ไฟล์ภาพสแกน · ใช้กับผู้สมัครขึ้นบัญชีผู้ไกล่เกลี่ยประจำศาลล้มละลายกลาง ไม่ใช่เอกสารคดี · ศาลลงรายการ วันศุกร์ที่ 19 มกราคม 2567 · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
    "original": {
     "url": "https://cbc.coj.go.th/th/content/category/detail/id/35/iid/395274",
     "file_url": "https://cbc.coj.go.th/th/file/get/file/20240119d41d8cd98f00b204e9800998ecf8427e161533.pdf",
     "fetched": "2026-12-15",
     "file": "originals/cbc/a1_consent_background_check.pdf",
     "sha256": "ab6143d398e2835ed4cceb85027d17f19c6f09f60f4c090bdf89bfdbd5e15115"
-   }
+   },
+   "map": "cbc_consent_background_check.json"
   },
   {
    "id": "cbc_bankruptcy_check_application",
@@ -2069,6 +2070,129 @@
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
    },
    "court_family": "ศาลทหาร"
+  },
+  {
+   "id": "lbc_rg7_poa",
+   "court": "ศาลแรงงาน",
+   "title": "(รง.๗) ใบมอบอำนาจให้ดำเนินคดีแทน",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31918",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/201809253513a96c9e84ca95d74c3030cdc302d4221436.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/rg7_poa.pdf",
+    "sha256": "a4be2eb41b3900e5e89f9bd69218df56bc87cbf01b80c2f66e9c00b7db3837bc"
+   },
+   "map": "lbc_rg7_poa.json",
+   "court_prefix": true
+  },
+  {
+   "id": "lbc_rg5_rep_appointment",
+   "court": "ศาลแรงงาน",
+   "title": "(รง.๕) บันทึกการแต่งตั้งผู้แทนโจทก์",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31916",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/2018092560eaed63cee44e465fecfaafced5cdaa221436.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/rg5_rep_appointment.pdf",
+    "sha256": "a1aec0c68dcfa9c4f1431321f83e0069e5bf6430366a0dd87273260e69da2fbd"
+   },
+   "map": "lbc_rg5_rep_appointment.json",
+   "court_prefix": true
+  },
+  {
+   "id": "lbc_consolidation_request",
+   "court": "ศาลแรงงานกลาง",
+   "title": "(๗) คำร้องขอรวมพิจารณา",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31929",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925c93ed68a26344d35a135aeeb94b14e97221436.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/consolidation_request.pdf",
+    "sha256": "04ab3598cd42bc30fedcbf6e06b1fc749cec299112839eaaa2fe370eaa8761b7"
+   },
+   "map": "lbc_consolidation_request.json"
+  },
+  {
+   "id": "lbc_submit_witness_statement",
+   "court": "ศาลแรงงาน",
+   "title": "(๗) คำแถลงขอส่งบันทึกถ้อยคำพยานบุคคล",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31928",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/201809250fde6668416e5c9e18649ad72dccf4d0221436.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/submit_witness_statement.pdf",
+    "sha256": "d2458fbe27a87e15382c3d1c211179581584a78d95e78adc5e15efbf487cc572"
+   },
+   "map": "lbc_submit_witness_statement.json",
+   "court_family": "ศาลแรงงาน"
+  },
+  {
+   "id": "lbc_witness_statement",
+   "court": "ศาลแรงงานกลาง",
+   "title": "บันทึกถ้อยคำพยานบุคคล",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31924",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/201809252fe3613fbe44173f2836589d6febb6d7221436.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/witness_statement.pdf",
+    "sha256": "18e12bee5d80b6925594588ff6344afb57e389dd64796826328637b6b5dfca31"
+   },
+   "map": "lbc_witness_statement.json"
+  },
+  {
+   "id": "lbc_party_list",
+   "court": "ศาลแรงงาน",
+   "title": "เอกสารแนบท้ายคำฟ้อง (กรณีคู่ความมีจำนวนหลายคน)",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31923",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/201809254b38a84305d989d7ea5b89c786facec5221436.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/party_list.pdf",
+    "sha256": "8dd7431200cc3ffed062ee2d8c6d306b3df4e0855a82221c7d8c96fb7d8543eb"
+   },
+   "map": "lbc_party_list.json",
+   "court_family": "ศาลแรงงาน"
+  },
+  {
+   "id": "lbc_e_hearing_request",
+   "court": "ศาลแรงงานกลาง",
+   "title": "(๗) คำร้องขอให้มีการนั่งพิจารณาโดยวิธีการทางอิเล็กทรอนิกส์",
+   "status": "original_only",
+   "note": "ศาลลงรายการ 29/07/2564 · เนื้อความข้อ ๑ ศาลพิมพ์เหตุไว้ว่าเป็นช่วงการแพร่ระบาดของโรคติดเชื้อไวรัสโคโรนา ๒๐๑๙ ซึ่งไม่ตรงกับเหตุในปัจจุบัน จึงไม่กรอกลงไฟล์นี้ (ตรวจภาพ 25 ธ.ค. 2569) — ส่งไฟล์ต้นฉบับ หรือใช้คำร้อง (๗) ทั่วไปเขียนเหตุจริง",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/255474",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/2021072917962350a917b915ba5d5c6fb5841ebc113503.pdf",
+    "fetched": "2026-12-24",
+    "file": "originals/lbc/e_hearing_request.pdf",
+    "sha256": "6439f02901ac9d6769a7cdd33134dbf1247ff8c7b55b99a0e3d71997bc67dcaa"
+   }
+  },
+  {
+   "id": "judgment_by_consent",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "title": "(๓๐) คำพิพากษาตามยอม (แบบทั่วไป สำหรับศาลใช้)",
+   "status": "fill",
+   "note": "แบบพิมพ์ศาลทั่วไปของสำนักงานศาลยุติธรรม หัวแบบพิมพ์ว่า สำหรับศาลใช้ · ทนายเตรียมหัวคดีคู่กับสัญญาประนีประนอมยอมความ (๒๙) ได้ · ศาลที่มีแบบของตัวเองให้ใช้แบบของศาลนั้น · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "original": {
+    "source": "โฟลเดอร์ form_coj_pdf ของสำนักงานศาลยุติธรรม (ไฟล์ 30 แบบฟอร์มคำพิพากษาตามยอม.pdf ลงวันที่ 1 ต.ค. 2557) ที่ผู้ใช้เก็บไว้",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/30_judgment_by_consent.pdf",
+    "sha256": "5c8a147af4ef674e9c23ac6d6f126e1c2ff53adc0484f63e331ff963fbff19bc"
+   },
+   "map": "judgment_by_consent.json"
   }
  ]
 }

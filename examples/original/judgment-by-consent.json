@@ -1,0 +1,15 @@
+{
+ "court": "ศาลแพ่ง",
+ "form": "judgment_by_consent",
+ "fields": {
+  "black_no": "พ ๑๒๓๔",
+  "black_year": "๖๙",
+  "case_type": "แพ่ง",
+  "plaintiff": "ธนาคารตัวอย่าง จำกัด (มหาชน)",
+  "defendant": "นายสมชาย ตัวอย่าง",
+  "matter": "กู้ยืม ค้ำประกัน",
+  "agreement_day": "๒๕",
+  "agreement_month": "ธันวาคม",
+  "agreement_year": "๖๙"
+ }
+}
