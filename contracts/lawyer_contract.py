@@ -383,7 +383,7 @@ def run(t, bold=False, size=32):
     return out
 
 
-def para(t, jc="both", first=0, after=60, before=0, bold=False, size=32, keep=False, left=0):
+def para(t, jc="both", first=0, after=20, before=0, bold=False, size=32, keep=False, left=0):
     runs = "".join(run(x, bold or i % 2 == 1, size) for i, x in enumerate(t.split("**")))
     return (f'<w:p><w:pPr>{"<w:keepNext/>" if keep else ""}<w:spacing w:before="{before}" w:after="{after}"/>'
             f'<w:ind w:left="{left}" w:firstLine="{first}"/><w:jc w:val="{jc}"/></w:pPr>{runs}</w:p>')
@@ -418,7 +418,7 @@ def sign_table(F_):
         x += "<w:tr><w:trPr><w:cantSplit/></w:trPr>"
         for w, (a, b) in zip((4535, 4536), r):
             b = b.replace(" โดย ", "").replace(" ผู้มีอำนาจกระทำการแทน", "")
-            x += f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/></w:tcPr>' + para(a, jc="center", before=420, after=0, keep=True) + para(b, jc="center", after=0, keep=ri == 0) + "</w:tc>"
+            x += f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/></w:tcPr>' + para(a, jc="center", before=300, after=0, keep=True) + para(b, jc="center", after=0, keep=ri == 0) + "</w:tc>"
         x += "</w:tr>"
     return x + "</w:tbl>" + para("", after=0, size=4)
 
@@ -462,7 +462,7 @@ def build(form, spec, out, logo=None):
     body += para("ทำที่ " + F_.get("place"), jc="right", after=0) + para("วันที่ " + F_.get("date"), jc="right", after=120)
     for it in d["body"]:
         if it[0] == "h":
-            body += para(it[1], jc="left", bold=True, before=140, after=40, keep=True)
+            body += para(it[1], jc="left", bold=True, before=100, after=20, keep=True)
         elif it[0] == "p":
             t = F_.sub(it[1])
             body += para(t, first=1440, jc="left" if "." * 15 in t else "both", keep=t.startswith("สัญญานี้ทำขึ้นเป็นสองฉบับ"))  # มีเส้นให้เขียน ไม่จัดชิดขอบสองข้าง ช่องไฟจะถ่าง
