@@ -174,7 +174,7 @@
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "(๗) คำร้องขอคัดถ่ายเอกสาร ขอหนังสือรับรองคดีถึงที่สุด",
    "status": "original_only",
-   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์ พุทธศักราช ๒๕๖๖ ค้างไว้ (รวม ไทย · อาญา · จำเลย) วันที่ยื่นจริงไม่มีทางตรงปี ๒๕๖๖ แล้ว จึงกรอกลงไฟล์นี้ไม่ได้ (ตรวจภาพ 23 ธ.ค. 2569) — ส่งไฟล์ต้นฉบับให้แก้ปีและกรอกเอง หรือขอแบบปีปัจจุบันจากศาล",
+   "note": "ไฟล์ที่ศาลเผยแพร่พิมพ์ พุทธศักราช ๒๕๖๖ ค้างไว้ (รวม ไทย · อาญา · จำเลย) วันที่ยื่นจริงไม่มีทางตรงปี ๒๕๖๖ แล้ว จึงกรอกลงไฟล์นี้ไม่ได้ (ตรวจภาพ 23 ธ.ค. 2569) — ส่งไฟล์ต้นฉบับให้แก้ปีและกรอกเอง หรือขอแบบปีปัจจุบันจากศาล · เลขคดีดำและแดงพิมพ์อักษร อ ค้างไว้ด้วย (eval 25 ธ.ค. 2569)",
    "original": {
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/431725",
     "fetched": "2026-12-13",
@@ -1444,7 +1444,8 @@
     "file": "originals/arb/at06_proxy.word2016.pdf",
     "sha256": "44beba0a9f8657f6f91e053a7c320e5841aac469af6f66ee0e705bbbf039a2fc",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_statement_of_claim",
@@ -1464,7 +1465,8 @@
     "file": "originals/arb/at07_statement_of_claim.word2016.pdf",
     "sha256": "571ba5716c92f19337ca05c654521699d19f997d21ba9939a8e73526c8befd37",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 4 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_witness_statement",
@@ -1484,7 +1486,8 @@
     "file": "originals/arb/at11_witness_statement.word2016.pdf",
     "sha256": "cd696db4c109cea6da6f37162386ff88a253e9bb642b361253e9fa7cb32fce61",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_request",
@@ -1504,7 +1507,8 @@
     "file": "originals/arb/at14_request.word2016.pdf",
     "sha256": "42394deb0689afde9b4df77c73259f5211ffb0ddbfca3176d51a562161bbf515",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_defence_counterclaim",
@@ -1524,7 +1528,8 @@
     "file": "originals/arb/at17_defence_counterclaim.word2016.pdf",
     "sha256": "a8a5aa7e9242e1575cec5e2695793c7d0198406d1aad4ec464457d361937b047",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_answer_to_counterclaim",
@@ -1544,7 +1549,8 @@
     "file": "originals/arb/at18_answer_to_counterclaim.word2016.pdf",
     "sha256": "7833fd474aec8acdf0f098d4db28f05aba2f1856aed5f867472cc0753b5016e9",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_power_of_attorney",
@@ -1564,7 +1570,8 @@
     "file": "originals/arb/at20_power_of_attorney.word2016.pdf",
     "sha256": "2bf9adeb09c1d8838af41ece84f26471ed216f97f9af8ded10eda4bae722e10d",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "cbc_reorg_debtor",
@@ -1644,7 +1651,8 @@
     "file": "originals/arb/at10k_nomination.word2016.pdf",
     "sha256": "e16e7a582b414277fb5d74db2c7ad0494ddbbf41f0d6fc3712f4f04ff2b221f1",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 25 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (TH Sarabun New · TH SarabunIT๙ ตรงตามไฟล์) · 1 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "tai_receive_money",
@@ -1815,14 +1823,15 @@
     "file": "originals/arb/at19_witness_list.word2016.pdf",
     "sha256": "eeeb641c23d26afbc78d0e461c6a744f8318defc3ff96908685b5482ef37af89",
     "made": "แปลงจากไฟล์ .docx ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
-   }
+   },
+   "case_digits": "arabic"
   },
   {
    "id": "crimsb_bail_request",
    "court": "ศาลอาญากรุงเทพใต้",
    "title": "(๗) คำร้องขอปล่อยชั่วคราว ชั้นสอบสวน/พิจารณา (ฉบับของศาลอาญากรุงเทพใต้)",
    "status": "fill",
-   "note": "แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · หน้า ๒ เป็นคำสั่งศาล ระบบไม่กรอก · ศาลลงรายการ 7/01/2564",
+   "note": "แผนที่ช่อง 24 ธ.ค. 2569 (tools/build_maps_crimsb.py) · หน้า ๒ เป็นคำสั่งศาล ระบบไม่กรอก · ศาลลงรายการ 7/01/2564 · แบบนี้เป็นคำร้องของผู้ต้องหา/จำเลยเอง ไม่มีช่องผู้ร้องขอประกัน ข้อมูลผู้ประกันไม่ลงในแบบนี้ ต้องบอกผู้ใช้",
    "original": {
     "url": "https://crimsb.coj.go.th/th/content/category/detail/id/35/cid/2532/iid/227289",
     "file_url": "https://crimsb.coj.go.th/th/file/get/file/202101079b21af08356b17044af352c8439dc8ad110423.pdf",
@@ -1929,7 +1938,13 @@
     "sha256": "b7d44c8549d4ef2c5de7abfa6b1ce0649f3d751438b7b41a28a0a2c8a7b3538d",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_lawyer_appointment",
@@ -1949,7 +1964,13 @@
     "sha256": "6593ded7413581d385dbd481f5a93158d2e9434291ab53bd25f12f44b7012ccd",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 3 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_appeal",
@@ -1969,7 +1990,13 @@
     "sha256": "fd4d72629fcbff256a55cd255ef2b7180f68c058a4f56e46e7ed0b5add6a1872",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_reply",
@@ -1989,7 +2016,13 @@
     "sha256": "87411f7ebab68969f0e3fca1e40ba41bb6a39a2e48f371de255987e82daeac06",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_reply_end",
@@ -2009,7 +2042,13 @@
     "sha256": "d7354912ffa5f65962ba433714e1573a3d37132a86e85fe2f06960018b007c33",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_dika",
@@ -2029,7 +2068,13 @@
     "sha256": "73d3094818fa8b1142bd477ba020d74648c2377380af9f0d241d8baa9b2e1256",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 2 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_dika_end",
@@ -2049,7 +2094,13 @@
     "sha256": "83d419016275361a073ab41dfe3f97d616e3cce3c173cd619baaa5f247585256",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "mil_proxy",
@@ -2069,14 +2120,20 @@
     "sha256": "b468ce99ac5bbc730e0844f408914641a1ad1f2da51927d65871e7c430ec8a75",
     "made": "แปลงจากไฟล์ .doc ด้วย Microsoft Word 2016 (Save As PDF) 24 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · 1 หน้า"
    },
-   "court_family": "ศาลทหาร"
+   "court_family": "ศาลทหาร",
+   "court_family_also": [
+    "ศาลมณฑลทหาร",
+    "ศาลจังหวัดทหาร",
+    "ศาลประจำหน่วยทหาร"
+   ],
+   "court_family_example": "ศาลทหารกรุงเทพ หรือ ศาลมณฑลทหารบกที่ ๑๑"
   },
   {
    "id": "lbc_rg7_poa",
    "court": "ศาลแรงงาน",
    "title": "(รง.๗) ใบมอบอำนาจให้ดำเนินคดีแทน",
    "status": "fill",
-   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py)",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_1225.py) · แบบพิมพ์ช่อง เงินทดแทน ส่วน พ.ร.บ.จัดตั้งศาลแรงงานฯ ม.๓๖ ฉบับปัจจุบันเขียนว่า กฎหมายว่าด้วยการคุ้มครองแรงงานหรือกฎหมายว่าด้วยแรงงานสัมพันธ์ และให้มอบแก่สหภาพแรงงานซึ่งตนเป็นสมาชิก — ต้องบอกผู้ใช้",
    "original": {
     "url": "https://lbc.coj.go.th/th/content/category/detail/id/35/cid/2763/iid/31918",
     "file_url": "https://lbc.coj.go.th/th/file/get/file/201809253513a96c9e84ca95d74c3030cdc302d4221436.pdf",
