@@ -786,10 +786,12 @@ def party_list_docx(parties, role, nos=None):
 def party_list_flow(parties, role, nos=None):
     """ใบต่อ รายละเอียดชื่อและที่อยู่ของ… (แต่ละคนเป็นก้อนเดียว ไม่แยกข้ามหน้า) · nos = เลขลำดับจริงของคู่ความ"""
     h = [f'<div class="ctr">รายละเอียดชื่อและที่อยู่ของ{esc(role)}</div>']
+    nos_given = bool(nos)
     nos = nos or list(range(1, len(parties) + 1))
     for i, p in zip(nos, parties):
         jur = is_juristic(p)
-        b = [f'<div class="pl"><span class="pk">{esc(role)}ที่ {th(i)}</span>{rich(p.get("name",""))}</div>']
+        lab = esc(role) if (len(parties) == 1 and not nos_given) else f"{esc(role)}ที่ {th(i)}"
+        b = [f'<div class="pl"><span class="pk">{lab}</span>{rich(p.get("name",""))}</div>']
         if p.get("id"):
             d = re.sub(r"\D", "", p["id"])
             grp = f"{d[0]} {d[1:5]} {d[5:10]} {d[10:12]} {d[12:]}" if len(d) == 13 else p["id"]
@@ -858,10 +860,13 @@ def header(pg, S, no, title_html, red=True, title2=None, title3=None, mark=True,
         pg.add(text_at(30, 455, "<u>สำหรับศาลใช้</u>"))
     pg.add((circle(45, 72) if mark else "") + text_at(38, 100 if mark else 72, esc(no))
            + text_at(60, 100 if mark else 72, title_html))
+    # ข้อความใต้ชื่อแบบต้องไม่ยาวถึงตราครุฑ (ซ้าย 250 pt) — ยาวเกินสคริปต์ไม่ผ่าน (เดิมวิ่งเข้าใต้ครุฑและชนป้ายเลขคดี)
+    tx0 = 100 if mark else 72
+    mw = lambda h_: f'<span class="mw" data-maxw="{252 - tx0}" data-name="ข้อความใต้ชื่อแบบ (เช่น subject)">{h_}</span>'
     if title2:
-        pg.add(text_at(82, 100 if mark else 72, title2))
+        pg.add(text_at(82, tx0, mw(title2)))
     if title3:
-        pg.add(text_at(104, 100 if mark else 72, title3))
+        pg.add(text_at(104, tx0, mw(title3)))
     pg.add(f'<img class="garuda" src="{GARUDA}" style="top:32pt;left:250pt;width:60pt">')
     pg.add(row(86 if red else 96, [("t", "คดีหมายเลขดำที่"), ("f", S.get("black_no", ""), 70, "คดีหมายเลขดำ"),
                                    ("t", "/๒๕"), ("f", yy(S.get("black_year", "")), None, "ปีคดีดำ")], left=360))
@@ -1059,7 +1064,7 @@ def form_complaint(S, flows, seq):
     seq += [pg, ("cont", "body", "p2")]
     for role, key in (("โจทก์", "plaintiffs"), ("จำเลย", "defendants")):
         lst = [P_(x) for x in S[key]]
-        if len(lst) > 1:
+        if len(lst) > 1 or any(p.get("extra") for p in lst):     # คนเดียวแต่มี extra (เช่น โดย… ผู้รับมอบอำนาจ) ต้องมีใบต่อ ไม่ทิ้งข้อมูล
             flows["list_" + key] = party_list_flow(lst, role)
             seq.append(("cont", "list_" + key, "list"))
     pr = S["prayer"]
@@ -1105,10 +1110,11 @@ def form_complaint(S, flows, seq):
     seq.append(bk)
 
 
-def first_page_footer(pg, note_signer_html, extra=None, top=706, dashed=False, note="ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว"):
+def first_page_footer(pg, note_signer_html, extra=None, top=706, dashed=False, note="ข้าพเจ้ารอฟังคำสั่งอยู่ ถ้าไม่รอให้ถือว่าทราบแล้ว", note_pt=None):
     """note: ถ้อยคำตามแบบ — (๗)(๑๑) มี "ให้" · (๕๗) ฉบับปรับปรุงพิมพ์ "ถ้าไม่รอถือว่าทราบแล้ว" """
     pg.add(hline(top, style="dashed" if dashed else "solid"))
-    pg.add(text_at(top + 6, LM, f'<u>หมายเหตุ</u>&nbsp;&nbsp;&nbsp;{esc(note)}'))
+    pg.add(text_at(top + 6, LM, f'<u>หมายเหตุ</u>&nbsp;&nbsp;&nbsp;'
+                   + (f'<span style="font-size:{note_pt}pt">{esc(note)}</span>' if note_pt else esc(note))))
     pg.add(f'<div class="sig" style="top:{top + 52}pt;left:330pt;width:140pt"></div>'
            + text_at(top + 35, 473, note_signer_html))
     if extra:
@@ -1360,7 +1366,7 @@ def form_consumer_complaint(S, flows, seq):
     seq += [pg, ("cont", "body", "p2")]
     for role, key in (("โจทก์", "plaintiffs"), ("จำเลย", "defendants")):
         lst = [P_(x) for x in S[key]]
-        if len(lst) > 1:
+        if len(lst) > 1 or any(p.get("extra") for p in lst):     # คนเดียวแต่มี extra (เช่น โดย… ผู้รับมอบอำนาจ) ต้องมีใบต่อ ไม่ทิ้งข้อมูล
             flows["list_" + key] = party_list_flow(lst, role)
             seq.append(("cont", "list_" + key, "list"))
     pr = S["prayer"]
@@ -1837,7 +1843,7 @@ def form_labor_petition(S, flows, seq):
                right=LM + 380)); t += ROW
     pg.add(row(t, [("t", "ขอยื่นคำร้องว่า"), ("f", op[0].get("name", ""), None, "ขอยื่นคำร้องว่า")])); t += ROW
     pg.add(row(t, [("t", "เลขประจำตัวประชาชน"), ("sp", 4), ("id", op[0].get("id", "")), ("sp", 8),
-                   ("h", '<span style="font-size:13pt">' + choose(kinds, ok).replace(" / ", "/") + "</span>")])); t += ROW
+                   ("h", '<span style="font-size:10.5pt">' + choose(kinds, ok).replace(" / ", "/") + "</span>")])); t += ROW
     g = lambda k: op[0].get(k, "")
     fo = lambda k, w, n: ("f", g(k), w, f"คู่กรณี.{n}")
     pg.add(row(t, [("t", "อยู่บ้านเลขที่"), fo("house_no", 90, "บ้านเลขที่"), ("t", "หมู่ที่"), fo("moo", 36, "หมู่ที่"), ("t", "ถนน"),
@@ -1851,7 +1857,8 @@ def form_labor_petition(S, flows, seq):
     pg.add(row(t, [("t", "กับพวก รวม"), ("f", no, 40, "คู่กรณีรวม"),
                    ("t", "คน ตามบัญชีรายชื่อและที่อยู่แนบท้ายคำร้อง มีข้อความตามที่จะกล่าวต่อไปนี้")], right=LM + 440)); t += ROW
     r2 = labor_region2(S)
-    first_page_footer(pg, "ผู้ร้อง", note=LABOR_R2_PET_NOTE if r2 else "ข้าพเจ้าทราบกำหนดวันเวลานัดและคำสั่งศาลแล้ว")
+    first_page_footer(pg, "ผู้ร้อง", note=LABOR_R2_PET_NOTE if r2 else "ข้าพเจ้าทราบกำหนดวันเวลานัดและคำสั่งศาลแล้ว",
+                      note_pt=14 if r2 else None)      # หมายเหตุของภาค ๒ ยาว: ๑๖ pt ล้นขอบกระดาษ
     flows["body"] = body_flow(S["body"])
     seq += [pg, ("cont", "body", "p2")]
     pr = S.get("prayer", {})
@@ -2008,6 +2015,9 @@ def form_lawyer_appointment_9(S, flows, seq):
     if nsig > 3:
         raise SystemExit("แบบ (๙) ลงชื่อผู้แต่งทนายความในหน้าแรกได้ไม่เกิน ๓ คน — เกินกว่านั้นทำใบแต่งทนายความแยกฉบับ")
     names = S.get("appointer_names") or [None] * nsig
+    if len(names) != nsig:
+        raise SystemExit(f"appointer_names มี {len(names)} ชื่อ แต่ appointer_signatures = {nsig} — จำนวนต้องตรงกัน "
+                         "(ชื่อที่เกินจะไม่ปรากฏในแบบ)")
     for i in range(nsig):
         pg.add(sigline(t, 300, 440, "ผู้แต่งทนายความ", names[i], prefix=None)); t += 44
     pg.add(text_at(686, 515, "(พลิก)"))
@@ -2123,6 +2133,11 @@ def form_lawyer_appointment(S, flows, seq):
     t += 3 * 22 + 2
     pg.add(text_at(t, 72, "ข้าพเจ้ายอมรับผิดชอบตามที่ทนายความจะได้ดำเนินกระบวนพิจารณาต่อไปตามกฎหมาย")); t += 60
     n_sign = max(1, int(S.get("appointer_signatures", 1)))
+    if S.get("appointer_names") and len(S["appointer_names"]) != n_sign:
+        raise SystemExit(f"appointer_names มี {len(S['appointer_names'])} ชื่อ แต่ appointer_signatures = {n_sign} — จำนวนต้องตรงกัน "
+                         "(ชื่อที่เกินจะไม่ปรากฏในแบบ)")
+    if n_sign > 3:
+        raise SystemExit("ใบแต่งทนายความ (E-Filing) ลงชื่อผู้แต่งทนายความได้ไม่เกิน ๓ คนต่อฉบับ — เกินกว่านั้นให้ทำเพิ่มอีกฉบับ")
     for i in range(n_sign):
         pg.add(sigline(t, 300, 440, "ผู้แต่งทนายความ", (S.get("appointer_names") or [None] * n_sign)[i], prefix=None)); t += 34
     t += 6
@@ -2379,6 +2394,9 @@ def form_bail_request(S, flows, seq):
         seg += [("sp", 6), ("h", cb(stage == sname)), ("sp", 3), ("h", esc(sname))]
     pg.add(row(t, seg, left=LM + 36, right=RM)); t += R
     rel = [P_(x) for x in S.get("relatives", [])]
+    if len(rel) > 2:
+        raise SystemExit(f"แบบ (๕๗) มีช่องญาติหรือบุคคลที่สามารถติดต่อได้ ๒ คน — relatives ใส่มา {len(rel)} คน "
+                         "คนที่เกินจะไม่ปรากฏในแบบ ให้เลือก ๒ คน หรือระบุคนที่เหลือในเนื้อคำร้อง")
     pg.add(row(t, [("h", cb(bool(rel))), ("sp", 4), ("h", "โดยมีญาติหรือบุคคลที่สามารถติดต่อได้ ดังนี้")])); t += R
     for i in range(2):
         r = rel[i] if i < len(rel) else {}
@@ -2588,7 +2606,7 @@ def bail_data_sheet(S):
     return pg
 
 
-PCOLS = [50, 158, 53, 76, 53, 84]
+PCOLS = [50, 152, 53, 76, 53, 84]     # รวม 468 pt = RM - LM (เดิมรวม 474 หัวตารางกว้างกว่าตัวตาราง ข้อความเหลื่อมเส้น)
 
 
 def property_flow(items):
@@ -2600,6 +2618,20 @@ def property_flow(items):
         out.append('<div class="keep wr">' + "".join(
             f'<div class="wc wc{j}" style="width:{wd}pt">{c}</div>' for j, (wd, c) in enumerate(zip(PCOLS, cells))) + "</div>")
     return "".join(out)
+
+
+def property_total_box():
+    """แถว รวม ท้ายตาราง (๘) — อยู่ในกรอบเดียวกับตาราง มีเส้นแบ่งช่อง บาท สตางค์ หมายเหตุ ตามแบบ"""
+    h = (f'<div class="frame" style="top:700pt;left:{LM}pt;width:{RM-LM}pt;height:32pt;border-top:.6pt solid #000"></div>'
+         + text_at(702, LM + 8, "<b>รวม</b>"))
+    for k in (3, 4, 5):
+        h += f'<div class="vl" style="top:700pt;left:{LM + sum(PCOLS[:k])}pt;height:32pt;bottom:auto"></div>'
+    return h
+
+
+def property_total_values(S):
+    return (text_at(702, LM + sum(PCOLS[:3]), esc(th_text(S.get("total_baht", ""))), f"width:{PCOLS[3]}pt;text-align:center")
+            + text_at(702, LM + sum(PCOLS[:4]), esc(th_text(S.get("total_satang", ""))), f"width:{PCOLS[4]}pt;text-align:center"))
 
 
 def property_head(pg, top):
@@ -2632,11 +2664,10 @@ def form_property_list(S, flows, seq):
     top = property_head(pg, 200)
     flows["prop"] = property_flow(items)
     pg.flow = ("prop", top, 700, {"cols": PCOLS, "frame": True, "pitch": float(S.get("row_pitch_pt", 32))})
-    pg.add(f'<div class="frame" style="top:700pt;left:{LM}pt;width:{RM-LM}pt;height:32pt;border-top:.6pt solid #000"></div>')
-    pg.add(text_at(702, LM + 8, "<b>รวม</b>"))
-    pg.add(text_at(702, LM + sum(PCOLS[:3]), esc(S.get("total_baht", "")), f"width:{PCOLS[3]}pt;text-align:center"))
-    pg.add(text_at(702, LM + sum(PCOLS[:4]), esc(S.get("total_satang", "")), f"width:{PCOLS[4]}pt;text-align:center"))
+    pg.add(property_total_box())
+    pg.last_only = property_total_values(S)      # ยอดรวมลงเฉพาะแผ่นสุดท้าย (รายการเกินหนึ่งแผ่นต่อแผ่น (๘) ถัดไป)
     pg.add(sigline(770, 330, 505, S.get("signer_label", "ผู้ยื่น"), S.get("signer_name"), prefix=None))
+    S.setdefault("_cont_opts", {})["prop"] = {"cols": PCOLS, "frame": True, "pitch": float(S.get("row_pitch_pt", 32))}
     rows = [["อันดับ", "รายการ", "จำนวน", "บาท", "สตางค์", "หมายเหตุ"]]
     for i, it in enumerate(items, 1):
         it = P_(it)
@@ -2645,7 +2676,7 @@ def form_property_list(S, flows, seq):
     rows.append(["", "รวม", "", S.get("total_baht", ""), S.get("total_satang", ""), ""])
     S["_docx_extra"] = (_tbl(rows, [750, 3250, 1100, 1450, 950, 1550])
                         + _sig(S.get("signer_label", "ผู้ยื่น"), S.get("signer_name")))
-    seq.append(pg)
+    seq += [pg, ("cont", "prop", "prop8")]
     S["_prop_head"] = True
 
 
@@ -4173,6 +4204,8 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
                     place(it, fid, top, bot, o[0] if o else {})
                     if getattr(it, "turn", None) and used[fid] < info[fid]["n"]:
                         it.add(text_at(806 if it.turn is True else it.turn, 520, "(พลิก)"))
+                    if getattr(it, "last_only", None) and used[fid] >= info[fid]["n"]:
+                        it.add(it.last_only)
                 pages_html.append(it.html())
                 continue
             _, fid, style = it
@@ -4200,15 +4233,36 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
                     o = {"cols": WCOLS, "frame": True}
                     lab, nm = S.get("_wit_sig", ("ผู้ระบุ", None))
                     px.add(sigline(770, 330, 470, lab, nm, prefix=None))
+                elif style == "prop8":     # รายการทรัพย์เกินหนึ่งแผ่น: ต่อด้วยแบบ (๘) แผ่นถัดไป เลขอันดับต่อเนื่อง ยอดรวมลงแผ่นสุดท้าย
+                    px.kind = "first"
+                    px.add(circle(68, 86) + text_at(62, 112, "(๘)"))
+                    px.add(f'<img class="garuda" src="{GARUDA}" style="top:58pt;left:266pt;width:62pt">')
+                    px.add(row(122, [("t", "คดีหมายเลขดำที่"), ("f", S.get("black_no", ""), 70), ("t", "/๒๕"),
+                                     ("f", yy(S.get("black_year", "")), None)], left=360))
+                    px.add(row(149, [("t", "คดีหมายเลขแดงที่"), ("f", S.get("red_no", ""), 70), ("t", "/๒๕"),
+                                     ("f", yy(S.get("red_year", "")), None)], left=353))
+                    px.add(text_at(176, 0, S.get("title", "บัญชีทรัพย์"), f"width:{PT_W}pt;text-align:center"))
+                    top, bot = property_head(px, 200), 700
+                    px.add(property_total_box())
+                    px.add(sigline(770, 330, 505, S.get("signer_label", "ผู้ยื่น"), S.get("signer_name"), prefix=None))
                 else:
-                    px.add(f'<div class="hd" style="top:52pt;left:72pt">(๔๐ ก.)</div>')
-                    if style != "list":
-                        px.add(f'<div class="hd" style="top:52pt;left:0;width:{PT_W}pt;text-align:center">{th(pageno)}</div>')
+                    # หัวแบบ (๔๐ ก.) ตามต้นฉบับ: วงกลม เลขแบบ และ สำหรับศาลใช้ มุมขวาบน · เลขหน้ากลางหน้าทุกหน้า รวมใบต่อรายละเอียดคู่ความ
+                    # (ผู้ใช้กำหนด 25 ธ.ค. 2569: ใบต่อรายละเอียดคู่ความต้องมีเลขหน้าไล่ตามลำดับ)
+                    px.add(circle(58, 72) + f'<div class="hd" style="top:52pt;left:100pt">(๔๐ ก.)</div>'
+                           + text_at(44, 455, "<u>สำหรับศาลใช้</u>"))
+                    px.add(f'<div class="hd" style="top:52pt;left:0;width:{PT_W}pt;text-align:center">{th(pageno)}</div>')
                     top, bot = 96, BOTTOM
                 place(px, fid, top, bot, {**copt, **o})
+                if style == "prop8" and used[fid] >= info[fid]["n"]:
+                    px.add(property_total_values(S))
                 pages_html.append(px.html())
                 first = False
 
+        # ด่านกันข้อมูลหาย: เนื้อหาส่วนใดวางลงแบบไม่หมด (แบบไม่มีใบต่อ) ต้องไม่ผ่าน ห้ามตัดทิ้งเงียบ
+        for fid_, inf_ in info.items():
+            if fid_ in used and used[fid_] < inf_["n"] and not any(f"รับได้" in e for e in errors):
+                errors.append(f'เนื้อหาส่วน "{fid_}" ยาวเกินที่แบบรับได้ (มี {inf_["n"]} บรรทัด วางได้ {used[fid_]} บรรทัด) '
+                              f'— ส่วนที่เกินจะไม่ปรากฏในไฟล์ ให้ย่อ หรือแยกเป็นเอกสารแนบ')
         body_html = re.sub(r'(<div class="flowcopy" data-flow="([^"]+)"[^>]*>)(</div>)',
                            lambda m: m.group(1) + flows[m.group(2)] + m.group(3), "".join(pages_html))
         # ระยะบรรทัดเฉพาะ flow
@@ -4223,6 +4277,13 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
              if (v && (f.dataset.name === 'ศาล' || /^(ชื่อฝ่าย|ฝ่ายโจทก์|ฝ่ายจำเลย)/.test(f.dataset.name))) { let z = 16;
                 while (v.offsetWidth > f.clientWidth + 1 && z > 12) { z -= 0.5; v.style.fontSize = z + 'pt'; } }
              if (v && v.offsetWidth > f.clientWidth + 1) bad.push((f.dataset.name || 'ช่อง') + ' = "' + v.textContent + '"'); });
+          document.querySelectorAll('.mw').forEach(m => { const mx = parseFloat(m.dataset.maxw) * 96 / 72;
+             if (m.offsetWidth > mx + 1) bad.push(m.dataset.name + ' = "' + m.textContent.trim() + '" (กว้าง ' + Math.round(m.offsetWidth * 72 / 96) + ' pt ที่ว่าง ' + m.dataset.maxw + ' pt — แบ่งเป็นสองบรรทัดหรือย่อ)'); });
+          // ข้อความใดเลยขอบกระดาษ ไม่ผ่านเสมอ
+          document.querySelectorAll('.page').forEach((pgEl, pi) => { const pr = pgEl.getBoundingClientRect();
+             pgEl.querySelectorAll('.tx, .hd').forEach(t => { const rg = document.createRange(); rg.selectNodeContents(t);
+                for (const r of rg.getClientRects()) if (r.width > 1 && (r.right > pr.right - 20 || r.left < pr.left + 20)) {
+                   bad.push('หน้า ' + (pi + 1) + ': ข้อความล้นขอบกระดาษ = "' + t.textContent.trim().slice(0, 40) + '"'); break; } }); });
           return bad; }""")
         for a in arabic_left(pg.evaluate("document.body.innerText")):
             errors.append(f"พบเลขอารบิกในแบบ (ต้องเป็นเลขไทยเท่านั้น): …{a}…")
@@ -4249,6 +4310,12 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
             print("  - ข้อความยาวเกินช่อง:", b)
         for e in errors:
             print("  -", e)
+        # ไม่ผ่านด่านตรวจ = ไม่มีไฟล์ (เดิมยังเขียน PDF ที่ข้อความถูกตัดออกมา เสี่ยงถูกนำไปใช้) · เก็บไฟล์ไว้ดูได้ด้วย COURT_FORM_KEEP_BAD=1
+        if not os.environ.get("COURT_FORM_KEEP_BAD"):
+            for fp in (out_pdf, out_docx):
+                if fp and os.path.exists(fp):
+                    os.remove(fp)
+            print("ไม่ได้เขียนไฟล์ — แก้ตามคำเตือนแล้วรันใหม่")
         return 2
     print(f"สร้าง {out_pdf} แล้ว ({pageno} หน้า)")
     if out_docx:
