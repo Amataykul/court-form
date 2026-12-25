@@ -25,7 +25,7 @@ f.check("stage_appeal", "กา: ขอปล่อยชั่วคราว�
 f.check("no_security", "กา: โดยไม่มีหลักทรัพย์ประกัน โดยมีญาติหรือบุคคลที่สามารถติดต่อได้", 4)
 for k, b in ((1, 18), (2, 21)):
     f.add(f"contact{k}_name", f"บุคคลติดต่อ {k}: ชื่อ", [b]).add(f"contact{k}_relation", f"บุคคลติดต่อ {k}: เกี่ยวข้องเป็น", [b + 1])
-    f.add(f"contact{k}_phone", f"บุคคลติดต่อ {k}: หมายเลขโทรศัพท์", [b + 2], raw=True)
+    f.add(f"contact{k}_phone", f"บุคคลติดต่อ {k}: หมายเลขโทรศัพท์", [b + 2])
 f.check("with_security", "กา: โดยมีหลักทรัพย์ประกัน ซึ่งจะเสนอมาภายหลัง", 5)
 for k, (n, l) in enumerate((("cash", "เงินสด (บาท)"), ("bank_deposit", "เงินฝากธนาคาร (บาท)"), ("savings_lottery", "สลากออมสิน/สลากออมทรัพย์ ของ … (บาท)"),
                             ("bail_insurance", "ประกันภัยอิสรภาพ วงเงิน (บาท)"), ("real_estate", "บ้าน/ที่ดิน/ห้องชุด รวมราคา (บาท)"), ("other_security", "อื่น ๆ"))):
@@ -47,7 +47,7 @@ def reward(fid, det, pdf, title, sinbon):
     for k, (n, l) in enumerate((("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ"), ("birth_day", "เกิดวันที่"), ("birth_month", "เกิด เดือน"),
                                 ("birth_year", "เกิด พ.ศ."), ("age", "อายุ (ปี)"), ("house_no", "อยู่บ้านเลขที่"), ("moo", "หมู่ที่"), ("road", "ถนน"), ("soi", "ตรอก/ซอย"),
                                 ("subdistrict", "ตำบล/แขวง"), ("district", "อำเภอ/เขต"), ("province", "จังหวัด (ช่องแคบ ชื่อยาวให้ย่อ เช่น กรุงเทพฯ)"), ("postcode", "รหัสไปรษณีย์"), ("phone", "โทรศัพท์"), ("fax", "โทรสาร"))):
-        f.add(n, l, [20 + k], **({"raw": True} if n in ("phone", "fax") else {}))
+        f.add(n, l, [20 + k])
     f.add("email", "ไปรษณีย์อิเล็กทรอนิกส์", [37], raw=True)
     if sinbon:
         f.add("fugitive", "ผู้หลบหนีการปล่อยชั่วคราวที่แจ้งความนำจับ (ชื่อ ต่อจาก นาย/นาง/นางสาว)", [38])
@@ -76,7 +76,7 @@ def money(fid, det, pdf, title, o, amount_label, extra):
     for k, (n, l) in enumerate((("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ"), ("birth_day", "เกิดวันที่"), ("birth_month", "เกิด เดือน"),
                                 ("birth_year", "เกิด พ.ศ."), ("age", "อายุ (ปี)"), ("house_no", "อยู่บ้านเลขที่"), ("moo", "หมู่ที่"), ("road", "ถนน"), ("soi", "ตรอก/ซอย"),
                                 ("subdistrict", "ตำบล/แขวง"), ("district", "อำเภอ/เขต"), ("province", "จังหวัด"), ("postcode", "รหัสไปรษณีย์"), ("phone", "โทรศัพท์"), ("fax", "โทรสาร"))):
-        f.add(n, l, [o + 3 + k], **({"raw": True} if n in ("phone", "fax") else {}))
+        f.add(n, l, [o + 3 + k])
     f.add("email", "ไปรษณีย์อิเล็กทรอนิกส์", [o + 20], raw=True)
     f.add("case_detail", "ข้อ ๑ คดีนี้ (บรรทัดเดียว)", [o + 21]).add("amount", amount_label, [o + 22], align="center")
     extra(f, o)

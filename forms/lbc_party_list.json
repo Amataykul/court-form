@@ -46,7 +46,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r1_phone": {
    "label": "แถว 1: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -58,8 +58,7 @@
      161.1
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r2_no": {
    "label": "แถว 2: ลำดับ",
@@ -95,7 +94,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r2_phone": {
    "label": "แถว 2: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -107,8 +106,7 @@
      189.5
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r3_no": {
    "label": "แถว 3: ลำดับ",
@@ -144,7 +142,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r3_phone": {
    "label": "แถว 3: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -156,8 +154,7 @@
      217.8
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r4_no": {
    "label": "แถว 4: ลำดับ",
@@ -193,7 +190,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r4_phone": {
    "label": "แถว 4: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -205,8 +202,7 @@
      246.1
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r5_no": {
    "label": "แถว 5: ลำดับ",
@@ -242,7 +238,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r5_phone": {
    "label": "แถว 5: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -254,8 +250,7 @@
      274.5
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r6_no": {
    "label": "แถว 6: ลำดับ",
@@ -291,7 +286,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r6_phone": {
    "label": "แถว 6: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -303,8 +298,7 @@
      302.9
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r7_no": {
    "label": "แถว 7: ลำดับ",
@@ -340,7 +334,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r7_phone": {
    "label": "แถว 7: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -352,8 +346,7 @@
      331.2
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r8_no": {
    "label": "แถว 8: ลำดับ",
@@ -389,7 +382,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r8_phone": {
    "label": "แถว 8: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -401,8 +394,7 @@
      359.5
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r9_no": {
    "label": "แถว 9: ลำดับ",
@@ -438,7 +430,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r9_phone": {
    "label": "แถว 9: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -450,8 +442,7 @@
      387.9
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r10_no": {
    "label": "แถว 10: ลำดับ",
@@ -487,7 +478,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r10_phone": {
    "label": "แถว 10: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -499,8 +490,7 @@
      416.3
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r11_no": {
    "label": "แถว 11: ลำดับ",
@@ -536,7 +526,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r11_phone": {
    "label": "แถว 11: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -548,8 +538,7 @@
      444.8
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r12_no": {
    "label": "แถว 12: ลำดับ",
@@ -585,7 +574,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r12_phone": {
    "label": "แถว 12: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -597,8 +586,7 @@
      473.0
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r13_no": {
    "label": "แถว 13: ลำดับ",
@@ -634,7 +622,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r13_phone": {
    "label": "แถว 13: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -646,8 +634,7 @@
      501.3
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r14_no": {
    "label": "แถว 14: ลำดับ",
@@ -683,7 +670,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r14_phone": {
    "label": "แถว 14: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -695,8 +682,7 @@
      529.7
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r15_no": {
    "label": "แถว 15: ลำดับ",
@@ -732,7 +718,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r15_phone": {
    "label": "แถว 15: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -744,8 +730,7 @@
      558.2
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r16_no": {
    "label": "แถว 16: ลำดับ",
@@ -781,7 +766,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r16_phone": {
    "label": "แถว 16: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -793,8 +778,7 @@
      586.4
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r17_no": {
    "label": "แถว 17: ลำดับ",
@@ -830,7 +814,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r17_phone": {
    "label": "แถว 17: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -842,8 +826,7 @@
      614.7
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r18_no": {
    "label": "แถว 18: ลำดับ",
@@ -879,7 +862,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r18_phone": {
    "label": "แถว 18: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -891,8 +874,7 @@
      643.1
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r19_no": {
    "label": "แถว 19: ลำดับ",
@@ -928,7 +910,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r19_phone": {
    "label": "แถว 19: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -940,8 +922,7 @@
      671.6
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r20_no": {
    "label": "แถว 20: ลำดับ",
@@ -977,7 +958,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r20_phone": {
    "label": "แถว 20: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -989,8 +970,7 @@
      699.8
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r21_no": {
    "label": "แถว 21: ลำดับ",
@@ -1026,7 +1006,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r21_phone": {
    "label": "แถว 21: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -1038,8 +1018,7 @@
      728.1
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   },
   "r22_no": {
    "label": "แถว 22: ลำดับ",
@@ -1075,7 +1054,7 @@
     ]
    ],
    "align": "center",
-   "raw": true
+   "digits": "id_or_passport"
   },
   "r22_phone": {
    "label": "แถว 22: หมายเลขโทรศัพท์ที่ติดต่อได้",
@@ -1087,8 +1066,7 @@
      756.5
     ]
    ],
-   "align": "center",
-   "raw": true
+   "align": "center"
   }
  }
 }

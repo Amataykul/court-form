@@ -17,6 +17,7 @@ spec: {"form": "<รหัสแบบ>", "court": "<ชื่อศาล>", "f
   ๓ ทุกช่องใน spec มีในแผนที่ช่อง          ๔ ข้อความไม่ล้นช่อง (ย่อได้ถึง ๑๑ pt)
   ๕ ข้อความทุกช่องอ่านกลับได้จากชั้นที่พิมพ์ทับ   ๖ ภาพนอกช่องกรอกเหมือนต้นฉบับทุกจุด
   ๗ ข้อความที่กรอกไม่ทับตัวพิมพ์เดิมของแบบ
+  ๘ ตัวเลขที่กรอกเป็นเลขไทยทุกตัว เว้นอีเมล ที่อยู่เว็บ ชื่อบัญชีผู้ใช้ เลขหนังสือเดินทาง และเลขคดีของแบบที่พิมพ์ /25 เป็นเลขอารบิก
 ต้องมี: playwright (chromium) · pypdf · poppler (pdftoppm pdftotext) · Pillow
 """
 import sys, os, json, hashlib, subprocess, tempfile, argparse, unicodedata, re, html as _html
@@ -34,6 +35,10 @@ CACHE = cf.CACHE
 MIN_PT = 11          # ต่ำกว่านี้อ่านยาก — ล้นแล้วให้ผู้ใช้ย่อข้อความหรือทำเอกสารแนบ
 BASE_UP = 2.0        # ฐานตัวอักษรอยู่เหนือเส้นไข่ปลา (pt)
 PAD_ABOVE, PAD_BELOW, PAD_X = 19.0, 7.0, 4.0   # กรอบที่ยอมให้ภาพต่างจากต้นฉบับรอบช่องที่กรอก (pt)
+# เลขไทยเท่านั้น (กติกาเจ้าของ 25 ธ.ค. 2569): ตัวเลขทุกตัวที่ระบบกรอกเป็นเลขไทย เว้น อีเมล ที่อยู่เว็บ ชื่อบัญชีผู้ใช้ (ไลน์ไอดี)
+# และเลขหนังสือเดินทาง (คงตามเล่ม) · "raw" ในแผนที่ช่องตั้งได้เฉพาะช่องอีเมลและไลน์ไอดี — โทรศัพท์ โทรสาร เลขบัตร เลขทะเบียน เลขใบอนุญาต ห้ามตั้ง
+RAW_OK = re.compile(r"(^|_)(email|line_id|email_addr)$")
+TH2AR = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 
 
 def registry():
@@ -323,7 +328,11 @@ def fill(spec_path, out_pdf):
             errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ แต่ข้อมูลจริงคือ {v} — กรอกลงแบบนี้แล้วจะผิด '
                           f'ไม่ทำไฟล์ และห้ามแก้ข้อความที่ศาลพิมพ์ไว้ — แจ้งผู้ใช้ว่าแบบฉบับนี้ใช้กับข้อมูลนี้ไม่ได้ ให้ขอแบบฉบับที่ตรงจากศาล '
                           f'(คัดไฟล์ต้นฉบับเปล่าให้ดูได้เมื่อผู้ใช้ขอ: --original {e["id"]})')
-    values = {}
+    values, arabic_ok, kept_marks = {}, {}, {}
+    passport_fields = set(S.get("passport_fields", []))
+    for k in passport_fields:
+        if M["fields"].get(k, {}).get("digits") != "id_or_passport":
+            errors.append(f'"passport_fields" ระบุช่อง "{k}" ซึ่งไม่ใช่ช่องเลขหนังสือเดินทางของแบบนี้')
     for k, v in raw.items():
         if k not in M["fields"]:
             errors.append(f'ไม่มีช่อง "{k}" ในแบบ {e["id"]} (ดูชื่อช่องด้วย --fields {e["id"]})')
@@ -331,10 +340,42 @@ def fill(spec_path, out_pdf):
         if v is None or str(v).strip() == "":
             continue
         v = str(v)
-        values[k] = v if M["fields"][k].get("raw") else cf.th_text(v)
+        fk = M["fields"][k]
+        if fk.get("raw"):
+            if not RAW_OK.search(k):
+                raise SystemExit(f'แผนที่ช่องของแบบ {e["id"]} ตั้ง raw ที่ช่อง "{k}" ซึ่งไม่ใช่ช่องอีเมลหรือไลน์ไอดี — แผนที่ผิด (ตัวเลขทุกช่องต้องเป็นเลขไทย) แจ้งผู้ดูแลระบบ')
+            values[k] = v
+            arabic_ok[k] = "อีเมล/ชื่อบัญชีผู้ใช้"
+        elif fk.get("digits") == "id_or_passport":
+            # ช่องที่แบบให้ใส่ได้ทั้งเลขประจำตัวประชาชนและเลขหนังสือเดินทาง: เลขบัตร ๑๓ หลักเป็นเลขไทย · เลขหนังสือเดินทางคงตามเล่ม (อารบิก)
+            core = re.sub(r"[\s\-]", "", v).translate(TH2AR)
+            if k in passport_fields or re.search(r"[A-Za-z]", core):
+                values[k] = v.translate(TH2AR)
+                arabic_ok[k] = "เลขหนังสือเดินทาง คงตามเล่ม"
+            elif core.isdigit() and len(core) == 13:
+                values[k] = cf.th_text(v)
+            else:
+                errors.append(f'ช่อง "{k}" ({fk.get("label", "")}): ค่า "{v}" ไม่ใช่เลขประจำตัวประชาชน ๑๓ หลัก และไม่มีอักษรละตินแบบเลขหนังสือเดินทาง '
+                              f'ระบบจึงไม่รู้ว่าต้องเป็นเลขไทยหรือคงเลขอารบิก — ถ้าเป็นเลขหนังสือเดินทางให้เพิ่ม "passport_fields": ["{k}"] ใน spec (นอก fields) ถ้าเป็นเลขบัตรให้ตรวจจำนวนหลัก')
+                continue
+        else:
+            kept = cf.KEEP_MARK.findall(v)
+            values[k] = cf.th_text(v).translate(cf.UNPUA)     # {=…=} = ชื่อบัญชีผู้ใช้ที่ต้องคงตามพิมพ์ (กติกาเดียวกับ court_form.py)
+            if kept:
+                kept_marks[k] = kept
         if e.get("case_digits") == "arabic" and re.fullmatch(r"(black|red)_(no|year)", k):
-            # แบบที่พิมพ์ /25 เป็นเลขอารบิกไว้ (สถาบันอนุญาโตตุลาการ) — เลขคดีกรอกเป็นเลขอารบิกให้เข้ากับตัวพิมพ์ ไม่ให้ออกเป็น /25๖๙
-            values[k] = values[k].translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))
+            # แบบที่พิมพ์ /25 เป็นเลขอารบิกไว้ — เลขคดีและปีกรอกเป็นเลขอารบิกให้ไปทางเดียวกับตัวพิมพ์ของแบบ ไม่ให้ออกเป็น /25๖๙
+            values[k] = values[k].translate(TH2AR)
+            arabic_ok[k] = "แบบพิมพ์ /25 เป็นเลขอารบิก"
+    # ด่าน ๘ เลขไทย: ค่าที่จะกรอกต้องไม่มีเลขอารบิกนอกข้อยกเว้น (อีเมล ที่อยู่เว็บ ชื่อบัญชีผู้ใช้ เลขหนังสือเดินทาง เลขคดีของแบบที่พิมพ์ /25)
+    for k, v in values.items():
+        if k in arabic_ok:
+            continue
+        t = cf.KEEP_ARABIC.sub("", v)
+        for kp in kept_marks.get(k, []):
+            t = t.replace(kp, "", 1)
+        if re.search(r"[0-9]", t):
+            errors.append(f'ช่อง "{k}" ({M["fields"][k].get("label", "")}) ยังมีเลขอารบิกในค่าที่จะกรอก "{v}" — ตัวเลขในแบบต้องเป็นเลขไทย')
     if errors:
         raise SystemExit("คำเตือน — ต้องแก้ก่อน:\n  - " + "\n  - ".join(errors))
     html, used = build_html(M, values, font_css())
@@ -373,6 +414,13 @@ def fill(spec_path, out_pdf):
                              and norm("".join(res[k]["parts"])) == want):
                 # ช่องหลายบรรทัดในคอลัมน์แคบ (เช่น ช่องตาราง) คำถูกตัดข้ามบรรทัด — ตรวจทีละบรรทัดและต่อกันต้องได้ข้อความเดิม
                 errors.append(f'ช่อง "{k}" ({f.get("label","")}) อ่านกลับจากไฟล์ไม่ตรงกับที่สั่งกรอก')
+        # ๘ (ซ้ำที่ชั้นพิมพ์ทับ) เลขอารบิกที่พิมพ์ออกจริงต้องมาจากช่องข้อยกเว้นเท่านั้น
+        n_ok = sum(len(re.findall(r"[0-9]", v)) for k, v in values.items() if k in arabic_ok) \
+            + sum(len(re.findall(r"[0-9]", m.group(0))) for k, v in values.items() if k not in arabic_ok for m in cf.KEEP_ARABIC.finditer(v)) \
+            + sum(len(re.findall(r"[0-9]", x)) for xs in kept_marks.values() for x in xs)
+        n_ar = len(re.findall(r"[0-9]", txt))
+        if n_ar > n_ok:
+            errors.append(f"ชั้นข้อความที่กรอกมีเลขอารบิก {n_ar} ตัว เกินกว่าที่ข้อยกเว้นยอม ({n_ok} ตัว) — ตัวเลขในแบบต้องเป็นเลขไทย")
         # รวมชั้นข้อความกับหน้าต้นฉบับ
         ro, rv = PdfReader(src), PdfReader(ov)
         if len(ro.pages) != M["pages"]:
@@ -456,6 +504,11 @@ def fill(spec_path, out_pdf):
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
+    for k, why in arabic_ok.items():
+        if re.search(r"[0-9]", values.get(k, "")):
+            print(f'หมายเหตุ: ช่อง "{k}" คงเลขอารบิก ({why})')
+    for k, xs in kept_marks.items():
+        print(f'หมายเหตุ: ช่อง "{k}" คงตามที่พิมพ์ใน {{=…=}}: {" ".join(xs)} — ใช้ได้เฉพาะชื่อบัญชีผู้ใช้ (เช่น ไลน์ไอดี)')
     for k, f in M["fields"].items():
         if "fixed" in f:
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')

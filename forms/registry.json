@@ -269,14 +269,15 @@
    "court": "ศาลทรัพย์สินทางปัญญาและการค้าระหว่างประเทศกลาง",
    "title": "แบบแผนที่ที่ตั้งทรัพย์ (สำหรับขอปล่อยชั่วคราว)",
    "status": "fill",
-   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · กรอกได้เฉพาะช่องข้อความ ตัวแผนที่ต้องวาดด้วยมือ",
+   "note": "ภาพสแกน · แผนที่ช่อง 23 ธ.ค. 2569 (tools/build_maps_ipitc2.py) · กรอกได้เฉพาะช่องข้อความ ตัวแผนที่ต้องวาดด้วยมือ · แบบพิมพ์ /25 เป็นเลขอารบิก เลขคดีและปีจึงกรอกเป็นเลขอารบิกทั้งคู่ (case_digits)",
    "original": {
     "file": "originals/ipitc/20_bail_property_map.pdf",
     "sha256": "f69a2311a7eff4d55ad7e3bcf8d53b56e61031695a28dd06876f01df5e95190e",
     "url": "https://ipitc.coj.go.th/th/content/category/detail/id/2704/iid/145674",
     "fetched": "2026-12-16"
    },
-   "map": "ipitc_bail_property_map.json"
+   "map": "ipitc_bail_property_map.json",
+   "case_digits": "arabic"
   },
   {
    "id": "ipitc_bail_spouse_consent",
