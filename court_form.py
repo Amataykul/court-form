@@ -248,7 +248,7 @@ CCOURT_ORIGINAL = {"complaint": "ccourt_petition ((๑) คำร้องขอ
 # สถาบันอนุญาโตตุลาการ สำนักงานศาลยุติธรรม (แบบ อต. · ไฟล์ Word ของสถาบันแปลงเป็น PDF ด้วย Word 2016 · แผนที่ช่อง 24 ธ.ค. 2569)
 TAI_ORIGINAL = {"complaint": "tai_statement_of_claim (อต.7 คำเสนอข้อพิพาท)",
                 "answer": "tai_defence_counterclaim (อต.17 คำคัดค้าน/ข้อเรียกร้องแย้ง) · แก้ข้อเรียกร้องแย้ง ใช้ tai_answer_to_counterclaim (อต.18)",
-                "request": "tai_request (อต.14 คำร้อง)", "witness_statement": "tai_witness_statement (อต.11 คำให้การพยาน)",
+                "request": "tai_request (อต.14 คำร้อง — ไฟล์ฐานของสถาบันเพี้ยน ระบบส่งไฟล์ต้นฉบับให้กรอกเอง: court_original.py --original tai_request)", "witness_statement": "tai_witness_statement (อต.11 คำให้การพยาน)",
                 "proxy": "tai_proxy (อต.6 ใบมอบฉันทะ)", "witness_list": "tai_witness_list (อต.19 บัญชีระบุพยาน)"}
 # ศาลทหาร (แบบ ธน. · ไฟล์ Word ที่ผู้ใช้ได้รับจากศาลทหารโดยตรง ยืนยัน 24 ธ.ค. 2569 · แปลงด้วย Word 2016): กรอกลงไฟล์ของศาลด้วย court_original.py
 MIL_ORIGINAL = {"request": "mil_request (ธน.๑๐๕ คำร้อง — ไฟล์ของศาลพิมพ์ ศาลทหารกรุงเทพ และคำว่า คำร้อง ไว้ ใช้ได้เฉพาะคำร้องที่ศาลทหารกรุงเทพ)",
