@@ -272,12 +272,14 @@ def fill(spec_path, out_pdf):
     family = e.get("court_family")
     if prefix and court.startswith(e["court"]) and len(court) > len(e["court"]):
         pass
-    elif family and court.startswith(family) and len(court) > len(family):
+    elif family and any(court.startswith(fm) and len(court) > len(fm) for fm in [family] + list(e.get("court_family_also", []))):
         pass
     elif court != e["court"]:
         want = f'{e["court"]}… (เช่น {e["court"]}กลาง)' if prefix else e["court"]
         if family:
-            raise SystemExit(f'แบบ {e["id"]} ใช้ได้กับ{family}ทุกภาค (ระบุชื่อเต็ม เช่น {family}ภาค ๓ หรือ {family}กลาง) แต่ spec ระบุศาล "{court}"')
+            eg = e.get("court_family_example") or f'{family}ภาค ๓ หรือ {family}กลาง'
+            also = "".join(f' {x}…' for x in e.get("court_family_also", []))
+            raise SystemExit(f'แบบ {e["id"]} ใช้ได้กับศาลที่ชื่อขึ้นต้นด้วย {family}…{also} (ระบุชื่อเต็ม เช่น {eg}) แต่ spec ระบุศาล "{court}"')
         raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{want} แต่ spec ระบุศาล "{court}" — แบบนี้พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้กับศาลอื่นไม่ได้')
     M = load_map(e)
     src = original_path(e, "render" if "render" in e else "original")
@@ -319,7 +321,8 @@ def fill(spec_path, out_pdf):
             errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ในช่องนี้ ต้องใส่ค่าจริงมายืนยันว่าตรงกัน')
         elif cf.th_text(v) != cf.th_text(f["fixed"]):
             errors.append(f'ช่อง "{k}" ({f.get("label", "")}): ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ค้างไว้ แต่ข้อมูลจริงคือ {v} — กรอกลงแบบนี้แล้วจะผิด '
-                          f'ให้ส่งไฟล์ต้นฉบับ (--original {e["id"]}) ให้ผู้ใช้แก้และกรอกเอง หรือขอแบบจากศาล')
+                          f'ไม่ทำไฟล์ และห้ามแก้ข้อความที่ศาลพิมพ์ไว้ — แจ้งผู้ใช้ว่าแบบฉบับนี้ใช้กับข้อมูลนี้ไม่ได้ ให้ขอแบบฉบับที่ตรงจากศาล '
+                          f'(คัดไฟล์ต้นฉบับเปล่าให้ดูได้เมื่อผู้ใช้ขอ: --original {e["id"]})')
     values = {}
     for k, v in raw.items():
         if k not in M["fields"]:
@@ -329,6 +332,9 @@ def fill(spec_path, out_pdf):
             continue
         v = str(v)
         values[k] = v if M["fields"][k].get("raw") else cf.th_text(v)
+        if e.get("case_digits") == "arabic" and re.fullmatch(r"(black|red)_(no|year)", k):
+            # แบบที่พิมพ์ /25 เป็นเลขอารบิกไว้ (สถาบันอนุญาโตตุลาการ) — เลขคดีกรอกเป็นเลขอารบิกให้เข้ากับตัวพิมพ์ ไม่ให้ออกเป็น /25๖๙
+            values[k] = values[k].translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))
     if errors:
         raise SystemExit("คำเตือน — ต้องแก้ก่อน:\n  - " + "\n  - ".join(errors))
     html, used = build_html(M, values, font_css())
@@ -454,7 +460,25 @@ def fill(spec_path, out_pdf):
         if "fixed" in f:
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
     if blank:
-        print("ช่องที่ยังว่าง: " + " · ".join(blank))
+        keys = [k for k in M["fields"] if k not in values and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k]]
+        checks = [k for k in keys if M["fields"][k].get("kind") == "check"]
+        series, single = {}, []
+        for k in keys:
+            if k in checks:
+                continue
+            m_ = re.fullmatch(r"([a-z_]*?[a-z])_?(\d+)(_[a-z_]+)?", k)
+            (series.setdefault((m_.group(1), m_.group(3) or ""), []).append(int(m_.group(2))) if m_ else single.append(k))
+        for (a_, b_), ns in list(series.items()):
+            if len(ns) < 4:
+                single += [k for k in keys if re.fullmatch(rf"{a_}_?(\d+){b_}", k) and k not in checks]
+                series.pop((a_, b_))
+        print(f"ช่องที่ยังว่าง {len(keys)} ช่อง —")
+        if single:
+            print("  ช่องข้อความ: " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in keys if k in single))
+        if series:
+            print("  ช่องชุดลำดับ (แถว/รายการที่ไม่ได้ใช้): " + " · ".join(f"{a_}{min(ns)}–{max(ns)}{b_} ({len(ns)} ช่อง)" for (a_, b_), ns in series.items()))
+        if checks:
+            print("  ช่องกาที่ไม่ได้กา (กาได้เฉพาะที่ผู้ใช้บอกเอง ห้ามอนุมาน): " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in checks))
     print(f"เขียน {out_pdf} และภาพ {base}-*.png — เปิดภาพตรวจด้วยตาก่อนส่ง")
     return 0
 
@@ -465,6 +489,7 @@ def main():
     ap.add_argument("out", nargs="?")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--fields")
+    ap.add_argument("--example", metavar="ID", help="พิมพ์ตัวอย่าง spec ของแบบ (จากข้างสคริปต์ หรือดึงจากคลัง)")
     ap.add_argument("--original", nargs=2, metavar=("ID", "OUTDIR"),
                     help="คัดไฟล์ต้นฉบับของศาล (ดึงจากคลังถ้าไม่มีในเครื่อง ตรวจ sha256) ไปไว้ที่ OUTDIR — ใช้ส่งแบบที่สถานะ ส่งต้นฉบับให้กรอกเอง")
     a = ap.parse_args()
@@ -483,6 +508,21 @@ def main():
         shutil.copy(src, dst)
         print(f'คัดต้นฉบับแล้ว: {dst}\nศาล: {e["court"]} · ที่มา: {e["original"].get("url", "")} · ดึงเมื่อ {e["original"].get("fetched", "")} · sha256 ตรงทะเบียน')
         return 0
+    if a.example:
+        fn = a.example.replace("_", "-") + ".json"
+        cands = [os.path.join(ROOT, "examples", "original", fn), os.path.join(CACHE, "examples", "original", fn)]
+        p = next((c for c in cands if os.path.exists(c)), None)
+        if p is None:
+            import urllib.request
+            p = cands[1]
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            try:
+                urllib.request.urlretrieve(RAW + "examples/original/" + fn, p)
+            except Exception as ex:
+                raise SystemExit(f"ไม่พบตัวอย่างของแบบ {a.example} ({ex}) — ดูชื่อช่องด้วย --fields {a.example}")
+        print(open(p, encoding="utf-8").read())
+        print("\n(ตัวอย่างเป็นข้อมูลสมมติ ใช้ดูรูป spec เท่านั้น ห้ามคัดค่าไปใช้)")
+        return 0
     if a.list:
         R = registry()
         by = {}
@@ -492,7 +532,10 @@ def main():
             print(c)
             for e in es:
                 st = {"fill": "กรอกลงต้นฉบับได้", "original_only": "ส่งต้นฉบับให้กรอกเอง", "court_form": "ใช้ court_form.py"}.get(e["status"], e["status"])
-                fam = f' · ใช้ได้ทุก{e["court_family"]}' if e.get("court_family") else ""
+                fam = (f' · ใช้ได้กับศาลที่ชื่อขึ้นต้นด้วย {e["court_family"]}' + "".join(f" / {x}" for x in e.get("court_family_also", []))) if e.get("court_family") else ""
+                if any("fixed" in f_ for f_ in (json.load(open(os.path.join(FORMS, e["map"]), encoding="utf-8"))["fields"].values()
+                                                 if e.get("map") and os.path.exists(os.path.join(FORMS, e["map"])) else [])):
+                    fam += " · มีข้อความที่ศาลพิมพ์ค้าง ใช้ได้เฉพาะข้อมูลที่ตรง (ดู --fields)"
                 print(f'  {e["id"]:34s} {e["title"]}  [{st}{fam}]')
         return 0
     if a.fields:
