@@ -668,7 +668,7 @@ def fill(spec_path, out_pdf):
         if series:
             print("  ช่องชุดลำดับ (แถว/รายการที่ไม่ได้ใช้): " + " · ".join(f"{a_}{min(ns)}–{max(ns)}{b_} ({len(ns)} ช่อง)" for (a_, b_), ns in series.items()))
         if checks:
-            print("  ช่องกาที่ไม่ได้กา (กาได้เฉพาะที่ผู้ใช้บอกเอง ห้ามอนุมาน): " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in checks))
+            print("  ช่องกาที่ไม่ได้กา (กาได้เมื่อผู้ใช้บอกข้อเท็จจริงที่เข้าได้ตัวเลือกเดียว ห้ามเติมข้อเท็จจริงหรือจัดประเภททางกฎหมายเอง — ช่องที่น่าจะต้องกาให้รายงานผู้ใช้ตัดสิน): " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in checks))
     for wmsg in M.get("warnings", []):
         print("คำเตือนของแบบ (ต้องบอกผู้ใช้): " + wmsg)
     for wmsg in run_warnings:
@@ -680,6 +680,9 @@ def fill(spec_path, out_pdf):
 
 
 def main():
+    import signal
+    if hasattr(signal, "SIGPIPE"):   # ต่อท่อไป head แล้วท่อปิดก่อน — อย่าให้ล้มก่อนเขียนไฟล์ (eval รอบ 4)
+        signal.signal(signal.SIGPIPE, signal.SIG_IGN)
     ap = argparse.ArgumentParser(description="กรอกข้อความลงบนแบบพิมพ์ต้นฉบับของศาล")
     ap.add_argument("spec", nargs="?")
     ap.add_argument("out", nargs="?")
@@ -752,4 +755,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:   # ผู้เรียกปิดท่อ (เช่น | head) หลังเขียนไฟล์แล้ว
+        try:
+            sys.stdout = open(os.devnull, "w")
+        except Exception:
+            pass
+        sys.exit(0)
