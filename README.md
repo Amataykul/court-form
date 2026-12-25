@@ -83,6 +83,18 @@ python3 court_original.py examples/original/ipitc-withdraw-security.json out.pdf
 **หน้าต่อ** — ตั้งแต่หน้า ๓ เป็นต้นไป ทุกแบบใช้แบบ (๔๐ ก.) ต่อเนื่องจนหมดหน้าสุดท้าย (หน้า ๒ เป็นหน้าสำนวนเปล่า ·
 ใบต่อบัญชีพยานใช้ (๑๕ ทวิ) · คำขอท้ายฟ้องและท้ายอุทธรณ์ฎีกาใช้แบบของตัวเอง · หน้าคำสั่งศาลท้าย (๕๗)(๕๘) เป็นส่วนที่ศาลกรอก)
 
+## แม่แบบสัญญาจ้างว่าความ — `contracts/lawyer_contract.py`
+
+สัญญาระหว่างลูกความกับทนายความ ไม่ใช่แบบพิมพ์ศาล มี ๓ แบบ: `litigation` คดีมีข้อพิพาท · `petition` คำร้องขอฝ่ายเดียว · `execution` บังคับคดี แบบเปล่าอยู่ใน `contracts/blank/`
+
+```bash
+python3 contracts/lawyer_contract.py --list
+python3 contracts/lawyer_contract.py --fields litigation
+python3 contracts/lawyer_contract.py contracts/examples/litigation.json สัญญาจ้างว่าความ.docx   # เติม --logo logo.png ได้
+```
+
+ใช้ Python มาตรฐาน ไม่ต้องติดตั้งเพิ่ม ช่องที่ไม่มีข้อมูลเว้นเป็นเส้นประ ยอดงวดไม่ตรงยอดรวมไม่เขียนไฟล์ ข้อมูลใน `contracts/examples/` สมมุติทั้งหมด เป็นแม่แบบ คู่สัญญาต้องตรวจให้ตรงกับข้อตกลงจริงก่อนลงนาม
+
 ## ไฟล์ข้อมูล
 
 คัดตัวอย่างในโฟลเดอร์ `examples/` ที่ตรงแบบมาแก้ (ข้อมูลในตัวอย่างสมมุติทั้งหมด ห้ามนำชื่อหรือที่อยู่ไปใช้)
