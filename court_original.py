@@ -536,9 +536,7 @@ def expand_body(e, M, src, items, notes):
     from pypdf import PdfReader, PdfWriter
     B = M["body"]
     C = B["cont"]
-    cpath = os.path.join(ROOT, C["file"])
-    if not os.path.exists(cpath) or sha256(cpath) != C["sha256"]:
-        raise SystemExit(f'ไม่พบไฟล์ใบต่อของศาล {C["file"]} หรือ sha256 ไม่ตรงทะเบียน — ไม่ทำไฟล์ (ระบบไม่วาดใบต่อขึ้นเอง)')
+    cpath = original_path({"original": C})       # ข้างสคริปต์ → แคช → ดึงจากคลัง · sha256 ไม่ตรงให้หยุด (ระบบไม่วาดใบต่อขึ้นเอง)
     items = list(items)
     if B.get("first_label") and items:
         t0 = items[0] if isinstance(items[0], str) else items[0].get("text")
