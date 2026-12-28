@@ -397,7 +397,7 @@ def raster(pdf, dpi, d, tag):
 # วางคำทีละบรรทัดบนเส้นไข่ปลาของศาล (ระยะบรรทัดตามไฟล์ศาล) หมดหน้าแล้วต่อใบต่อของศาลไม่จำกัดจำนวน
 BODY_JS = r"""
 (args) => {
-  const [lines, blocks, PT, PAD, RUNIN] = args;
+  const [lines, blocks, PT, PAD, RUNIN, BASEP] = args;
   const seg = new Intl.Segmenter('th', {granularity: 'word'});
   const meas = document.createElement('span');
   meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0;font-size:' + PT + 'pt';
@@ -490,6 +490,11 @@ BODY_JS = r"""
   }
   const out = []; let i = 0, firstRow = true;
   for (const b of merged) {
+    if (b.rows[0].t === 'page') {              // ขึ้นหน้าใหม่บนใบต่อ (รายละเอียดคู่ความแนบท้าย)
+      const lp = Math.max(BASEP, ...out.map(r => lines[r.li].p));
+      i = lines.findIndex(l => l.p > lp); if (i < 0) return {error: 'LINES', at: out.length};
+      continue;
+    }
     let start = i, tries = 0, got;
     for (;;) {
       got = []; let j = start, fr = firstRow, bad = null;
@@ -520,6 +525,8 @@ def _body_blocks(items, indent, notes, keep=False):
         if "keep" in it:
             rows = [r for b in _body_blocks(it["keep"], indent, notes, True) for r in b["rows"]]
             out.append({"keep": True, "rows": rows}); continue
+        if "page" in it:                            # {"page": "cont"} = เริ่มหน้าใหม่บนใบต่อ (๔๐ ก.)
+            out.append({"keep": False, "rows": [{"t": "page"}]}); continue
         if "sign" in it:
             row = {"t": "sign", "label": cf.th_text(str(it["sign"])), "prefix": it.get("prefix", "ลงชื่อ") or "", "name": cf.th_text(str(it["name"])) if it.get("name") else ""}
             out.append({"keep": True, "rows": [row]}); continue
@@ -535,7 +542,7 @@ def _body_blocks(items, indent, notes, keep=False):
         t = cf.th_text(t)
         t = protect(re.sub(r"\[\[(.+?)\]\]", "\uE001\\1\uE002", t)) if "[[" in t else protect(t)
         al = it.get("align", "")
-        out.append({"keep": False, "rows": [{"t": "p", "text": t, "align": al, "indent": indent, "noindent": al in ("none",)}]})
+        out.append({"keep": False, "rows": [{"t": "p", "text": t, "align": al, "indent": float(it.get("indent", indent)), "noindent": al in ("none",)}]})
     return out
 
 
@@ -568,7 +575,7 @@ def expand_body(e, M, src, items, notes):
         for (x0, x1, y) in C["pages"][k % len(C["pages"])]:
             lines.append(dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y))
     pt = float(M.get("font_pt", 16))
-    res = _measure(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True))], pt)
+    res = _measure(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True)), base_pages], pt)
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
     M2 = copy.deepcopy(M)
