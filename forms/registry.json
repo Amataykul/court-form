@@ -2322,6 +2322,23 @@
    "map": "coj_request.json"
   },
   {
+   "id": "coj_answer",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๑) คำให้การจำเลย",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · เนื้อความต่อใบ (๔๐ ก.) ของศาล · แผนที่ช่อง 28 ธ.ค. 2569 (tools/build_maps_general2.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215c6bde563e6ba14d6136d91417565d419094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/11_answer.pdf",
+    "sha256": "80bed0ef427fea81193e28bf70688db46e0fcb788f34ae45b6f49dabf8115c30"
+   },
+   "map": "coj_answer.json"
+  },
+  {
    "court": "ศาล",
    "court_family": "ศาล",
    "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",

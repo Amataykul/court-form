@@ -801,6 +801,25 @@ def party_list_docx(parties, role, nos=None):
             + [{"text": f"{role}ที่ {th(i)} {person_text(x)}"} for i, x in zip(nos, parties)])
 
 
+def party_list_rows(parties, role, nos=None):
+    """รายละเอียดชื่อและที่อยู่ของคู่ความหลายคน สำหรับลงใบต่อ (๔๐ ก.) ของศาล — หนึ่งคนหนึ่งก้อน ไม่แยกข้ามหน้า"""
+    given, nos = bool(nos), nos or list(range(1, len(parties) + 1))
+    out = [{"text": f"รายละเอียดชื่อและที่อยู่ของ{role}", "align": "center"}]
+    for i, p in zip(nos, parties):
+        jur = is_juristic(p)
+        g = lambda *ks: "   ".join(f"{lb} {p[k]}{sf}" for k, lb, sf in ks if p.get(k))
+        d = re.sub(r"\D", "", str(p.get("id", "")))
+        pid = f"{d[0]} {d[1:5]} {d[5:10]} {d[10:12]} {d[12:]}" if len(d) == 13 else p.get("id", "")
+        ls = [("ทะเบียนนิติบุคคลเลขที่ " if jur else "เลขประจำตัวประชาชน ") + pid if pid else ""]
+        if not jur:
+            ls += [g(("race", "เชื้อชาติ", ""), ("nationality", "สัญชาติ", ""), ("occupation", "อาชีพ", ""), ("age", "อายุ", " ปี"))]
+        ls += [str(p.get("extra") or ""), re.sub(r"<[^>]+>", "", address_html(p) or "").replace("&nbsp;", " "),
+               g(("phone", "โทรศัพท์", ""), ("email", "ไปรษณีย์อิเล็กทรอนิกส์", ""))]
+        head = role if len(parties) == 1 and not given else f"{role}ที่ {th(i)}"
+        out.append({"keep": [{"text": f"{head}  {p.get('name', '')}", "align": "none"}] + [{"text": x, "indent": 28} for x in ls if x.strip()]})
+    return out
+
+
 def party_list_flow(parties, role, nos=None):
     """ใบต่อ รายละเอียดชื่อและที่อยู่ของ… (แต่ละคนเป็นก้อนเดียว ไม่แยกข้ามหน้า) · nos = เลขลำดับจริงของคู่ความ"""
     h = [f'<div class="ctr">รายละเอียดชื่อและที่อยู่ของ{esc(role)}</div>']
@@ -1177,6 +1196,23 @@ def form_request(S, flows, seq):
     flows["body"] = body_flow(body)
     pg.flow = ("body", t + 25, 700)
     seq += [pg, ("cont", "body", "p2")]
+
+
+def answer_parties(S):
+    """ผู้ให้การสำหรับกรอกลงไฟล์ (๑๑) ของศาล — แบบพิมพ์คำว่า จำเลย ต่อท้ายช่องข้าพเจ้าไว้แล้ว ลำดับจึงอยู่ในวงเล็บหลังชื่อ"""
+    ans = [P_(x) for x in S.get("answering", S["defendants"])]
+    nos = [int(str(n).translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))) for n in S.get("answering_nos", [])]
+    if nos and len(nos) != len(ans):
+        raise SystemExit("answering_nos ต้องมีจำนวนเท่ากับ answering")
+    n_def = len(S.get("defendants", [])) or len(ans)
+    nm = ans[0]["name"] if len(ans) == 1 else f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน"
+    role = "จำเลย"
+    if nos and n_def > 1:
+        nm += f" ({nos_text(nos)})"
+        if len(ans) == 1:
+            role = "จำเลย" + nos_text(nos)
+    dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
+    return ans, nos, nm, role, S.get("signer_label", role), dflt
 
 
 def form_answer(S, flows, seq):
@@ -4254,7 +4290,7 @@ def _year4(y):
 def _routed_fields(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
-    if form not in ("proxy", "lawyer_appointment", "request", "witness_list"):
+    if form not in ("proxy", "lawyer_appointment", "request", "answer", "witness_list"):
         return None
     d = S.get("date", {})
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
@@ -4282,6 +4318,14 @@ def _routed_fields(S):
                     F[f"strike_{part}_{code}"] = "x"
         body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f.get("name")))
         return "coj_request", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
+    if form == "answer":
+        ans, nos, nm, role, signer, dflt = answer_parties(S)
+        F.update(filer=nm, filer_id=ans[0].get("id", ""))
+        F.update({k: ans[0].get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
+        body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
+        if len(ans) > 1:
+            body += [{"page": "cont"}] + party_list_rows(ans, "จำเลย", nos or None)
+        return "coj_answer", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
     if form == "witness_list":
         ws = [P_(w) for w in S["witnesses"]]
         n_wit = len([w for w in ws if not w.get("summary")])
@@ -4328,7 +4372,7 @@ def _routed_fields(S):
     return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped, None
 
 
-WIT_NOTES = ("นำ", "หมาย", "นำ/หมาย", "คำสั่งศาล", "นำ/คำสั่งศาล", "ประเด็น")
+WIT_NOTES = ("นำ", "หมาย", "นำ/หมาย", "คำสั่งศาล", "นำ/คำสั่งศาล", "ประเด็น", "เบิกตัว")
 
 
 def witness_notes(S):
@@ -4361,11 +4405,20 @@ def witness_notes(S):
             out.append(f"{who} เป็นพยานบุคคล ปกติใช้ หมาย หรือ นำ/หมาย ส่วน คำสั่งศาล ใช้กับพยานเอกสารหรือวัตถุ")
         elif re.match(r"(พระ(?!ราช|บรม)|สามเณร)", name) and "หมาย" in n:
             out.append(f"{who} ถ้าเป็นพระภิกษุหรือสามเณร ศาลออกหมายเรียกไม่ได้ (ป.วิ.พ. ม.๑๐๖/๑) ใช้คำบอกกล่าวแทน")
+        # ผู้ต้องขัง (28 ธ.ค. 2569): ศาลสั่งผู้บัญชาการเรือนจำตามแบบ (๕๖) ไม่ใช่หมายเรียกตัวพยาน
+        jail = bool(re.search(r"เรือนจำ|ทัณฑสถาน|สถานกักขัง", addr))
+        if person and jail and n in ("นำ", "หมาย", "นำ/หมาย"):
+            out.append(f"{who} ที่อยู่เป็นเรือนจำ — ถ้าพยานเป็นผู้ต้องขังใช้ เบิกตัว · ถ้าเป็นเจ้าหน้าที่ของเรือนจำใช้คำเดิมได้ ถามผู้ใช้")
+        elif n == "เบิกตัว" and not jail:
+            out.append(f"{who} ใช้ เบิกตัว แต่ช่องที่อยู่ไม่มีชื่อเรือนจำหรือทัณฑสถานที่คุมขังพยานอยู่ — ถามผู้ใช้")
     ns = [re.sub(r"\s+", "", str(P_(x).get("note", ""))) for x in S.get("witnesses", [])]
     if civil and any("คำสั่งศาล" in n for n in ns):
         out.append("มีพยานที่ใช้ คำสั่งศาล — ต้องยื่นคำร้องขอให้ศาลมีคำสั่งเรียกแยกต่างหากภายในกำหนดเวลาตาม ป.วิ.พ. ม.๙๐ ประกอบ ม.๑๒๓ การเขียนในบัญชีพยานอย่างเดียวไม่พอ")
-    if any("หมาย" in n for n in ns):
+    if any("หมาย" in n and "เบิก" not in n for n in ns):
         out.append("มีพยานที่ใช้ หมาย — ต้องขอให้ศาลออกหมายเรียกแยกต่างหากก่อนวันสืบพยาน" + (" (ป.วิ.พ. ม.๑๐๖)" if civil else ""))
+    if any("เบิกตัว" in n for n in ns):
+        out.append("มีพยานที่ใช้ เบิกตัว — ต้องยื่นคำร้องขอให้ศาลมีคำสั่งเบิกตัวแยกต่างหาก ระบุชื่อผู้ต้องขัง เรือนจำ เลขที่หมายขัง และเลขคดีที่ถูกขัง (ช่องที่ศาลใช้ในคำสั่งแบบ (๕๖)) "
+                   "· ตรวจก่อนวันนัดว่าพยานยังอยู่เรือนจำเดิม · ไม่มีบทกฎหมายหรือแบบพิมพ์กำหนดคำที่ใช้ในช่องหมายเหตุกรณีนี้ ถ้าศาลที่ยื่นใช้คำอื่นให้ใช้ตามศาลนั้น")
     ct, cs = str(S.get("court", "")), str(S.get("case_type", ""))
     if "แรงงาน" in ct:
         dl = "ศาลแรงงานเป็นผู้กำหนด (พ.ร.บ.จัดตั้งศาลแรงงานฯ ม.๔๔)"
