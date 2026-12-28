@@ -336,12 +336,13 @@ def build_html(M, values, css_font, flow_only=()):
                 used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 3, h + 6))
             continue
         lns = ""
+        sp = (f';word-spacing:{f["ws"]}pt' if f.get("ws") else "") + (f';letter-spacing:{f["ls"]}pt' if f.get("ls") else "")
         for cls, segs in (("ln", f["segs"]), ("ln alt", f.get("alt_segs", []))):
             for (x0, x1, y) in segs:
                 al = f.get("align", "left")
                 pad = 0 if al == "center" else 3
                 lns += (f'<div class="{cls}" style="left:{x0 + pad}pt;width:{x1 - x0 - 2 * pad}pt;'
-                        f'top:{y - BASE_UP - 40}pt;text-align:{al}"><i class="st"></i><span class="tx"></span></div>')
+                        f'top:{y - BASE_UP - 40}pt;text-align:{al}{sp}"><i class="st"></i><span class="tx"></span></div>')
                 used.setdefault(name, []).append((p, x0, x1, y, None))
         multi = len(f["segs"]) > 1
         prot = _html.escape(protect(val), quote=True) if multi else esc
@@ -386,7 +387,7 @@ def raster(pdf, dpi, d, tag):
 # วางคำทีละบรรทัดบนเส้นไข่ปลาของศาล (ระยะบรรทัดตามไฟล์ศาล) หมดหน้าแล้วต่อใบต่อของศาลไม่จำกัดจำนวน
 BODY_JS = r"""
 (args) => {
-  const [lines, blocks, PT, PAD] = args;
+  const [lines, blocks, PT, PAD, RUNIN] = args;
   const seg = new Intl.Segmenter('th', {granularity: 'word'});
   const meas = document.createElement('span');
   meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0;font-size:' + PT + 'pt';
@@ -405,15 +406,48 @@ BODY_JS = r"""
     return out.filter(x => x !== '');
   };
 const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
-  const para = (text, i, indent, keep) => {            // คืน [rows, next] หรือ null เมื่อคำเดียวยาวเกินบรรทัด
-    const words = toks(text, keep), rows = []; let k = 0, first = true;
-    while (k < words.length) {
+  const GAP = 24, MINRUN = 40, WSMAX = 14, LSMAX = 0;      // ช่องไฟคั่นย่อหน้าที่ขึ้นต่อท้ายบรรทัด · เพดานการกระจาย (pt)
+  const nsp = t => (t.match(/ /g) || []).length;
+  const ncl = t => [...t].filter(c => !/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c)).length;
+  // เนื้อความต่อเนื่องหลายย่อหน้า: กระจายเต็มบรรทัด และย่อหน้าถัดไปขึ้นต่อท้ายบรรทัดสุดท้ายของย่อหน้าก่อน (ไม่ทิ้งท้ายบรรทัดว่าง)
+  const flow = (rs, i, first, keep) => {
+    const T = [];
+    rs.forEach((r, q) => { if (q > 0) T.push({brk: true, ind: r.noindent ? 0 : r.indent}); toks(r.text, keep).forEach(x => T.push({t: x})); });
+    const rows = []; let k = 0, pieces = [], cur = '', off = (first || rs[0].noindent) ? 0 : rs[0].indent;
+    const flush = just => {
+      if (cur.trim() !== '') pieces.push({off, text: cur.trim()});
+      if (pieces.length) {
+        const ws0 = pieces.map(p => width(p.text)), lastp = pieces[pieces.length - 1];
+        const extra = W(i) - (lastp.off + ws0[pieces.length - 1]) - 0.6;
+        let ws = 0, ls = 0;
+        if (just && extra > 0) {
+          const S = pieces.reduce((a, p) => a + nsp(p.text), 0), N = pieces.reduce((a, p) => a + ncl(p.text), 0);
+          ws = S ? Math.min(extra / S, WSMAX) : 0; ls = Math.min((extra - ws * S) / Math.max(N, 1), LSMAX);
+        }
+        let add = 0;
+        pieces.forEach((p, q) => { const a = ws * nsp(p.text) + ls * ncl(p.text);
+          rows.push({li: i, text: p.text, align: 'left', off: p.off + add, w: ws0[q] + a, ws, ls, lastp: q === pieces.length - 1, gap: GAP}); add += a; });
+      }
+      i++; pieces = []; cur = ''; off = 0;
+    };
+    while (k < T.length) {
       if (i >= lines.length) return 'LINES';
-      const dx = first ? indent : 0, w = W(i) - dx; let cur = '';
-      while (k < words.length && width((cur + words[k]).trimEnd()) <= w) { cur += words[k]; k++; }
-      if (cur.trim() === '' && k < words.length) { if (words[k].trim() === '') { k++; continue; } return null; }
-      rows.push({li: i, text: cur.trim(), align: 'left', dx}); i++; first = false;
+      const tk = T[k];
+      if (tk.brk) {
+        const curT = cur.trim(), endX = off + (curT ? width(curT) : 0);
+        let look = '', m = k + 1;
+        while (m < T.length && !T[m].brk && width(look.trim()) < MINRUN) { look += T[m].t; m++; }
+        if ((curT || pieces.length) && endX + GAP + width(look.trim()) <= W(i)) { if (curT) pieces.push({off, text: curT}); cur = ''; off = endX + GAP; }
+        else { flush(false); off = tk.ind; }
+        k++; continue;
+      }
+      if (cur === '' && tk.t.trim() === '') { k++; continue; }
+      if (off + width((cur + tk.t).trimEnd()) <= W(i)) { cur += tk.t; k++; continue; }
+      if (cur.trim() === '' && pieces.length === 0) { if (off > 0) { off = 0; continue; } return null; }
+      flush(true);
     }
+    if (i >= lines.length && (cur.trim() !== '' || pieces.length)) return 'LINES';
+    flush(false);
     return [rows, i];
   };
   const row = (r, i, first) => {
@@ -426,11 +460,19 @@ const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
     }
     const plain = r.text.replace(/[\uE001\uE002]/g, '');
     if ((r.align === 'center' || r.align === 'right') && width(plain) <= W(i)) return [[{li: i, text: plain, align: r.align, dx: 0}], i + 1];
-    const ind = (first || r.noindent) ? 0 : r.indent;
-    return para(r.text, i, ind, true) || para(r.text, i, ind, false) || 'WORD';
+    const rs = r.flow || [r];
+    return flow(rs, i, first, true) || flow(rs, i, first, false) || 'WORD';
   };
+  const plainP = b => !b.keep && b.rows.length === 1 && b.rows[0].t === 'p' && !b.rows[0].align;
+  const merged = [];
+  for (const b of blocks) {                    // ย่อหน้าธรรมดาที่ติดกันรวมเป็นสายเดียว
+    const last = merged[merged.length - 1];
+    if (RUNIN && plainP(b) && last && last.run) last.rows[0].flow.push(b.rows[0]);
+    else if (plainP(b)) merged.push({keep: false, run: true, rows: [{t: 'p', text: '', align: '', flow: [b.rows[0]]}]});
+    else merged.push(b);
+  }
   const out = []; let i = 0, firstRow = true;
-  for (const b of blocks) {
+  for (const b of merged) {
     let start = i, tries = 0, got;
     for (;;) {
       got = []; let j = start, fr = firstRow, bad = null;
@@ -520,7 +562,7 @@ def expand_body(e, M, src, items, notes):
         pg.evaluate(f"async () => {{ await document.fonts.load('{pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.ready; }}")
         if not pg.evaluate("document.fonts.check('16pt CourtThai', 'ก')"):
             raise SystemExit("โหลดฟอนต์ TH Sarabun สำหรับวัดความกว้างบรรทัดไม่ได้ — ไม่ทำไฟล์")
-        res = pg.evaluate(BODY_JS, [lines, blocks, pt, 3])
+        res = pg.evaluate(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True))])
         br.close()
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
@@ -548,7 +590,12 @@ def expand_body(e, M, src, items, notes):
             M2["fields"][f"body_{n:03d}"] = dict(label="เนื้อความ: ชื่อใต้ช่องลงชื่อ", p=ln["p"], segs=[[sx, sign_right, ln["y"]]], align="center")
             vals[f"body_{n:03d}"] = r["name"]
             continue
-        M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ บรรทัดที่ {n}', p=ln["p"], segs=[[round(ln["x0"] + r.get("dx", 0), 1), ln["x1"], ln["y"]]], align=r.get("align") or "left")
+        if "off" in r:
+            xs = ln["x0"] + r["off"]
+            xe = ln["x1"] if r["lastp"] else min(ln["x1"], xs + 3 + r["w"] + r["gap"] / 2)
+            M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(xs, 2), round(xe, 2), ln["y"]]], align="left", ws=round(r["ws"], 3), ls=round(r["ls"], 3))
+        else:
+            M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(ln["x0"] + r.get("dx", 0), 1), ln["x1"], ln["y"]]], align=r.get("align") or "left")
         vals[f"body_{n:03d}"] = r["text"]
     # เลขหน้ากลางหัวหน้า ตั้งแต่หน้า ๒ (ผู้ใช้กำหนด 24 พ.ย. 2569)
     PN = B.get("pageno")
