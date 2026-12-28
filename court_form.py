@@ -4254,7 +4254,7 @@ def _year4(y):
 def _routed_fields(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
-    if form not in ("proxy", "lawyer_appointment"):
+    if form not in ("proxy", "lawyer_appointment", "request"):
         return None
     d = S.get("date", {})
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
@@ -4264,6 +4264,24 @@ def _routed_fields(S):
          "case_type": S.get("case_kind", ""), "plaintiff": side_name(pl) if pl[0].get("name") else "",
          "defendant": side_name(df) if df[0].get("name") else ""}
     dropped = []
+    if form == "request":
+        kinds = ["คำร้อง", "คำแถลง", "คำขอ"]
+        kind = S.get("kind", "คำร้อง")
+        if kind not in kinds:
+            raise SystemExit(f'kind ของแบบ (๗) ต้องเป็น คำร้อง คำแถลง หรือ คำขอ ได้ "{kind}"')
+        who = {"คำร้อง": "ผู้ร้อง", "คำแถลง": "ผู้แถลง", "คำขอ": "ผู้ขอ"}
+        f = with_default(S["filer"])
+        sub = request_subject(S)
+        F.update(filer=(f.get("name", "") + " " + f.get("role_text", "")).strip(), filer_id=f.get("id", ""))
+        F.update({k: f.get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
+        for i, x in enumerate(sub[:2]):
+            F[f"subject{i + 1}"] = x
+        for part in ("title", "lead", "signer"):
+            for k, code in zip(kinds, ("request", "statement", "application")):
+                if k != kind:
+                    F[f"strike_{part}_{code}"] = "x"
+        body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f.get("name")))
+        return "coj_request", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
     if form == "proxy":
         g, r = with_default(S["grantor"]), with_default(S["grantee"])
         F.update(grantor=(g.get("name", "") + " " + g.get("role_text", "")).strip(), grantor_id=g.get("id", ""),
@@ -4295,12 +4313,33 @@ def _routed_fields(S):
                 dropped.append("lawyer (ที่อยู่ทนายความและสำนักงาน)")
         if S.get("appointer_names") and any(S["appointer_names"]):
             dropped.append("appointer_names (ชื่อใต้ช่องลงชื่อ)")
-    return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped
+    return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped, None
+
+
+def drafting_notes(S):
+    """ข้อควรแก้ของเนื้อความแบบ (๗) — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    if S.get("form") != "request":
+        return []
+    txt = " ".join(x if isinstance(x, str) else str(x.get("text", "")) for x in S.get("body", []) if isinstance(x, (str, dict)))
+    plain = re.sub(r"[\[\]{}*_~]", "", txt)
+    out = []
+    if "ปรากฎ" in plain:
+        out.append('สะกดผิด: "ปรากฎ" ต้องเป็น "ปรากฏ" (ฏ ปฏัก)')
+    # ขอเลื่อนคดีเพราะติดว่าความ (ผู้ใช้กำหนด 28 ธ.ค. 2569)
+    m = re.search(r"ติดว่าความ|(?:มีนัด|ต้อง|ติดนัด)ว่าความ", plain)
+    if m and "เลื่อน" in plain + " ".join(request_subject(S)):
+        rest = plain[m.start():]
+        lack = [n for n, pat in (("ศาลที่ติดว่าความ", r"ศาล"), ("เลขคดี", r"คดีหมายเลข|หมายเลขดำ|หมายเลขแดง"), ("คู่ความของคดีนั้น", r"ระหว่าง"),
+                                 ("วันเวลานัดของคดีนั้น", r"วันที่|วันเดียวกัน|วันและเวลา|วันเวลา"), ("ข้อความว่านัดไว้ก่อน", r"ไว้ก่อน|ก่อนคดีนี้"),
+                                 ('ประโยค "รายละเอียดปรากฏตาม… เอกสารท้ายคำร้องหมายเลข …"', r"ปราก[ฏฎ]ตาม")) if not re.search(pat, rest)]
+        if lack:
+            out.append("ขอเลื่อนคดีเพราะติดว่าความ ต้องลงรายละเอียดพอสังเขปและอ้างเอกสารท้าย ยังขาด: " + " · ".join(lack) + " — ถามผู้ใช้ ห้ามเติมเอง")
+    return out
 
 
 def render_via_original(S, routed, out_pdf, out_docx):
     """กรอกลงไฟล์ของศาลด้วย court_original.py — ไม่มีไฟล์ของศาลหรือสคริปต์ ให้หยุด ห้ามวาดแทน"""
-    fid, fields, dropped = routed
+    fid, fields, dropped, body = routed
     here = os.path.dirname(os.path.abspath(__file__))
     co = os.path.join(here, "court_original.py")
     if not os.path.exists(co):             # ดึง court_form.py มาไฟล์เดียวตามคู่มือ — ดึงคู่ของมันให้เอง (ทะเบียน แผนที่ช่อง ไฟล์ศาล court_original.py ดึงเอง)
@@ -4318,7 +4357,7 @@ def render_via_original(S, routed, out_pdf, out_docx):
         write_docx(S, out_docx, docx_title(S))
     import tempfile, subprocess
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump({"court": S.get("court", ""), "form": fid, "fields": fields}, tf, ensure_ascii=False)
+        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **({"body": body} if body else {})), tf, ensure_ascii=False)
     try:
         rc = subprocess.run([sys.executable, co, tf.name, out_pdf]).returncode
     finally:
@@ -4347,6 +4386,8 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         sys.exit(2)
     for n in gate_notes:
         print("หมายเหตุด่านศาลและแบบ: " + n)
+    for n in drafting_notes(S):
+        print("คำเตือน (ต้องบอกผู้ใช้): " + n)
     routed = _routed_fields(S)
     if routed:
         return render_via_original(S, routed, out_pdf, out_docx)

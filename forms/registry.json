@@ -2303,6 +2303,23 @@
     "sha256": "d16b407d88fc764d30ff2fb24554ebfc726b959bffdba9c1229a28316943e608"
    },
    "map": "coj_lawyer_appointment_efiling.json"
+  },
+  {
+   "id": "coj_request",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๗) คำร้อง / คำแถลง / คำขอ",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · เนื้อความต่อใบ (๔๐ ก.) ของศาล · แผนที่ช่อง 25 ธ.ค. 2569 (tools/build_maps_general2.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215df3f0115bcf04bfd4bb99381e0b833a8094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/07_request.pdf",
+    "sha256": "4391a02829dc2e0f588067b5e26fb6746dbabe613c3fd64b2d5f60f99036d9c9"
+   },
+   "map": "coj_request.json"
   }
  ]
 }

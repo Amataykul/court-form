@@ -173,13 +173,14 @@ def norm(s):
 # ช่องหลายบรรทัด: ห้ามตัดกลางคำประสมกฎหมาย (keep_words ของ court_form) ชื่อสถานที่หลังคำบอกที่ตั้ง และชื่อบุคคล
 _TH = "[\u0E01-\u0E4E]"
 _KW = "ตำบล|อำเภอ|จังหวัด|แขวง|ถนน|ซอย|หมู่บ้าน|ต\\.|อ\\.|จ\\."
+CASENO_RE = re.compile(r"(?:[ก-ฮ]{1,4}\.?\s?)?[๐-๙0-9]+/[๐-๙0-9]+")      # เลขคดี เลขที่/ปี เช่น พ.๑๒๓/๒๕๖๙ ห้ามตัดกลาง
 PLACE_RE = re.compile(rf"(?:{_KW})\s?(?:(?!{_KW}){_TH}){{1,30}}(?=[^\u0E01-\u0E4E]|$|{_KW})")
 PERSON_RE = re.compile(rf"(?:นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s?{_TH}{{1,25}}\s{_TH}{{1,25}}(?=[^\u0E01-\u0E4E]|$)")
 
 
 def protect(val):
     """ใส่เครื่องหมาย \uE001…\uE002 รอบช่วงที่ห้ามตัดบรรทัดกลางช่วง"""
-    rng = [(m.start(), m.end()) for pat in (PLACE_RE, PERSON_RE) for m in pat.finditer(val)]
+    rng = [(m.start(), m.end()) for pat in (PLACE_RE, PERSON_RE, CASENO_RE) for m in pat.finditer(val)]
     kr = cf.protect_ranges(val)  # ใช้กติกาเดียวกับ court_form (คำประสม เลขที่ วันที่ จำนวน)
     i = j = 0
     while i < len(kr):
@@ -328,6 +329,13 @@ def build_html(M, values, css_font, flow_only=()):
                 used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 1, h + 2))
             pages.setdefault(p, []).append(cells)
             continue
+        if f.get("kind") == "strike":
+            # ขีดฆ่าคำที่แบบพิมพ์ไว้ให้เลือก (เช่น คำร้อง / คำแถลง / คำขอ) — เส้นเดียวกลางตัวอักษร ไม่ลบตัวพิมพ์เดิม
+            x0, x1, y = f["rect"]
+            if val.strip() not in ("", "0", "false", "ไม่"):
+                pages.setdefault(p, []).append(f'<div class="bx" style="left:{x0}pt;top:{y - 0.45}pt;width:{x1 - x0}pt;height:0;border-top:.9pt solid #000"></div>')
+                used.setdefault(name, []).append((p, x0 - 1, x1 + 1, y + 3, 6))
+            continue
         if f.get("kind") == "check":
             x, y, w, h = f["box"]
             if val.strip() not in ("", "0", "false", "ไม่"):
@@ -337,12 +345,14 @@ def build_html(M, values, css_font, flow_only=()):
                 used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 3, h + 6))
             continue
         lns = ""
+        sp = (f';word-spacing:{f["ws"]}pt' if f.get("ws") else "") + (";font-weight:700" if f.get("b") else "")
+
         for cls, segs in (("ln", f["segs"]), ("ln alt", f.get("alt_segs", []))):
             for (x0, x1, y) in segs:
                 al = f.get("align", "left")
                 pad = 0 if al == "center" else 3
                 lns += (f'<div class="{cls}" style="left:{x0 + pad}pt;width:{x1 - x0 - 2 * pad}pt;'
-                        f'top:{y - BASE_UP - 40}pt;text-align:{al}"><i class="st"></i><span class="tx"></span></div>')
+                        f'top:{y - BASE_UP - 40}pt;text-align:{al}{sp}"><i class="st"></i><span class="tx"></span></div>')
                 used.setdefault(name, []).append((p, x0, x1, y, None))
         multi = len(f["segs"]) > 1
         prot = _html.escape(protect(val), quote=True) if multi else esc
@@ -380,6 +390,255 @@ def raster(pdf, dpi, d, tag):
     return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.startswith(tag + "-") and f.endswith(".png")]
 
 
+# ---------------------------------------------------------------- เนื้อความยาวบนเส้นบรรทัดของไฟล์ศาล + ใบต่อ
+# แผนที่ช่องตั้ง "body": {"lines": [[หน้า, x0, x1, y], …], "indent": pt, "sign_x": pt,
+#                         "cont": {"file", "sha256", "pages": [[[x0, x1, y], …], …]}, "pageno": {...}}
+# spec ตั้ง "body": [ย่อหน้า | {"text", "align"} | {"sign", "name", "prefix"} | {"blank": n} | {"keep": [...]}]
+# วางคำทีละบรรทัดบนเส้นไข่ปลาของศาล (ระยะบรรทัดตามไฟล์ศาล) หมดหน้าแล้วต่อใบต่อของศาลไม่จำกัดจำนวน
+BODY_JS = r"""
+(args) => {
+  const [lines, blocks, PT, PAD, RUNIN] = args;
+  const seg = new Intl.Segmenter('th', {granularity: 'word'});
+  const meas = document.createElement('span');
+  meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0;font-size:' + PT + 'pt';
+  document.body.appendChild(meas);
+  const width = (t, b) => { meas.style.fontWeight = b ? 700 : 400; meas.textContent = t; return meas.getBoundingClientRect().width * 72 / 96; };
+  const toks = (t, keep) => {                    // → [{t, b}] · \uE001…\uE002 ห้ามตัดกลางช่วง (ซ้อนกันได้) · \uE003…\uE004 ตัวหนา
+    const out = []; let depth = 0, buf = '', bold = false;
+    const cut = () => { if (buf) [...seg.segment(buf)].forEach(s => out.push({t: s.segment, b: bold})); buf = ''; };
+    const whole = () => { if (buf) out.push({t: buf, b: bold}); buf = ''; };
+    for (const ch of t) {
+      if (ch === '\uE003' || ch === '\uE004') { if (depth > 0) whole(); else cut(); bold = ch === '\uE003'; }
+      else if (ch === '\uE001') { if (keep) { if (depth === 0) cut(); depth++; } }
+      else if (ch === '\uE002') { if (keep) { depth = Math.max(0, depth - 1); if (depth === 0) whole(); } }
+      else buf += ch;
+    }
+    cut();
+    return out;
+  };
+  const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
+  const GAP = 24, MINRUN = 40, WSMAX = 14;      // ช่องไฟคั่นย่อหน้าที่ขึ้นต่อท้ายบรรทัด · เพดานการกระจายต่อวรรค (pt) — ไม่ใช้ letter-spacing เพราะวรรณยุกต์เลื่อน
+  const nsp = t => (t.match(/ /g) || []).length;
+  // เนื้อความต่อเนื่องหลายย่อหน้า: กระจายเต็มบรรทัด และย่อหน้าถัดไปขึ้นต่อท้ายบรรทัดสุดท้ายของย่อหน้าก่อน (ไม่ทิ้งท้ายบรรทัดว่าง)
+  // ท่อน (piece) = ข้อความติดกันแบบอักษรเดียว · ท่อนตัวหนา (ประโยคอ้างเอกสารท้าย) ไม่ถ่างช่องไฟ
+  const flow = (rs, i, first, keep) => {
+    const T = [];
+    rs.forEach((r, q) => { if (q > 0) T.push({brk: true, ind: r.noindent ? 0 : r.indent}); T.push(...toks(r.text, keep)); });
+    const rows = []; let k = 0, pieces = [], cur = '', curB = false, off = (first || rs[0].noindent) ? 0 : rs[0].indent;
+    const commit = () => {
+      if (cur !== '') { const t = cur.trimEnd(); pieces.push({off, text: t, b: curB, w: width(t, curB), tail: cur.length - t.length}); off += width(cur, curB); }
+      cur = '';
+    };
+    const flush = just => {
+      commit();
+      if (pieces.length) {
+        const n = pieces.length, L = pieces[n - 1], extra = W(i) - (L.off + L.w) - 0.6;
+        const free = (p, q) => (p.b ? 0 : nsp(p.text)) + (q < n - 1 ? p.tail : 0);
+        const S = pieces.reduce((a, p, q) => a + free(p, q), 0), ws = just && extra > 0 && S ? Math.min(extra / S, WSMAX) : 0;
+        let add = 0;
+        pieces.forEach((p, q) => {
+          rows.push({li: i, text: p.text, align: 'left', off: p.off + add, w: p.w + (p.b ? 0 : ws * nsp(p.text)), ws: p.b ? 0 : ws, b: p.b, lastp: q === n - 1}); add += ws * free(p, q); });
+      }
+      i++; pieces = []; cur = ''; off = 0;
+    };
+    while (k < T.length) {
+      if (i >= lines.length) return 'LINES';
+      const tk = T[k];
+      if (tk.brk) {
+        commit();
+        const L = pieces[pieces.length - 1], endX = L ? L.off + L.w : 0;
+        let look = 0, m = k + 1;
+        while (m < T.length && !T[m].brk && look < MINRUN) { look += width(T[m].t, T[m].b); m++; }
+        if (L && endX + GAP + look <= W(i)) { L.tail = 0; off = endX + GAP; }
+        else { if (L) flush(false); off = tk.ind; }
+        k++; continue;
+      }
+      if (cur === '' && tk.t.trim() === '') {      // ช่องว่างต้นท่อน: นับเป็นท้ายท่อนก่อน · ต้นบรรทัดหรือหลังช่องไฟคั่นย่อหน้าให้ทิ้ง
+        const L = pieces[pieces.length - 1];
+        if (L && off < L.off + L.w + GAP - 1) { L.tail += tk.t.length; off += width(tk.t, L.b); }
+        k++; continue;
+      }
+      if (cur !== '' && tk.b !== curB) commit();
+      if (off + width((cur + tk.t).trimEnd(), tk.b) <= W(i)) { cur += tk.t; curB = tk.b; k++; continue; }
+      if (cur.trim() === '' && pieces.length === 0) { if (off > 0) { off = 0; continue; } return null; }
+      flush(true);
+    }
+    if (i >= lines.length && (cur.trim() !== '' || pieces.length)) return 'LINES';
+    if (cur !== '' || pieces.length) flush(false);
+    return [rows, i];
+  };
+  const row = (r, i, first) => {
+    if (i >= lines.length) return 'LINES';
+    if (r.t === 'blank') return [Array.from({length: r.n}, (_, k) => ({li: i + k, text: ''})), i + r.n];
+    if (r.t === 'sign') {
+      const out = [{li: i, text: ''}, {li: i + 1, sign: r.label, prefix: r.prefix, lw: width(r.label), pw: width(r.prefix)}];
+      if (r.name) out.push({li: i + 2, name: '(' + r.name + ')'});
+      return [out, i + out.length];
+    }
+    const plain = r.text.replace(/[\uE001-\uE004]/g, '');
+    if ((r.align === 'center' || r.align === 'right') && width(plain) <= W(i)) return [[{li: i, text: plain, align: r.align, dx: 0}], i + 1];
+    const rs = r.flow || [r];
+    return flow(rs, i, first, true) || flow(rs, i, first, false) || 'WORD';
+  };
+  const plainP = b => !b.keep && b.rows.length === 1 && b.rows[0].t === 'p' && !b.rows[0].align;
+  const merged = [];
+  for (const b of blocks) {                    // ย่อหน้าธรรมดาที่ติดกันรวมเป็นสายเดียว
+    const last = merged[merged.length - 1];
+    if (RUNIN && plainP(b) && last && last.run) last.rows[0].flow.push(b.rows[0]);
+    else if (plainP(b)) merged.push({keep: false, run: true, rows: [{t: 'p', text: '', align: '', flow: [b.rows[0]]}]});
+    else merged.push(b);
+  }
+  const out = []; let i = 0, firstRow = true;
+  for (const b of merged) {
+    let start = i, tries = 0, got;
+    for (;;) {
+      got = []; let j = start, fr = firstRow, bad = null;
+      for (const r of b.rows) { const x = row(r, j, fr); if (typeof x === 'string') { bad = x; break; } got.push(...x[0]); j = x[1]; fr = false; }
+      if (bad) return {error: bad, at: out.length};
+      const used = got.filter(g => g.li < lines.length);
+      if (got.some(g => g.li >= lines.length)) return {error: 'LINES', at: out.length};
+      const p0 = lines[used[0].li].p, p1 = lines[used[used.length - 1].li].p;
+      if (b.keep && p0 !== p1 && tries === 0) { start = lines.findIndex((l, k) => k > start && l.p !== p0); tries = 1; if (start < 0) return {error: 'LINES', at: out.length}; continue; }
+      i = j; break;
+    }
+    out.push(...got); firstRow = false;
+  }
+  meas.remove();
+  return {rows: out};
+}
+"""
+
+_MARK = re.compile(r"\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\{\{(.+?)\}\}")
+
+
+def _body_blocks(items, indent, notes, keep=False):
+    """รายการเนื้อความของ spec → ก้อนสำหรับ BODY_JS (ก้อน keep ไม่แยกข้ามหน้า)"""
+    out = []
+    for it in items:
+        if isinstance(it, str):
+            it = {"text": it}
+        if "keep" in it:
+            rows = [r for b in _body_blocks(it["keep"], indent, notes, True) for r in b["rows"]]
+            out.append({"keep": True, "rows": rows}); continue
+        if "sign" in it:
+            row = {"t": "sign", "label": cf.th_text(str(it["sign"])), "prefix": it.get("prefix", "ลงชื่อ") or "", "name": cf.th_text(str(it["name"])) if it.get("name") else ""}
+            out.append({"keep": True, "rows": [row]}); continue
+        if "blank" in it and "text" not in it:
+            out.append({"keep": False, "rows": [{"t": "blank", "n": int(it["blank"])}]}); continue
+        if "text" not in it:
+            raise SystemExit(f'เนื้อความมีรายการที่การกรอกลงไฟล์ของศาลยังไม่รองรับ: {list(it)[:3]} — รองรับ ย่อหน้า text/align sign blank keep')
+        t = str(it["text"])
+        t = re.sub(r"\{\{(.+?)\}\}|\*\*(.+?)\*\*", lambda m: "\uE003" + (m.group(1) or m.group(2)) + "\uE004", t)   # ตัวหนา
+        if _MARK.search(t):
+            notes.append("เนื้อความมีมาร์กอัปขีดเส้นใต้/ขีดฆ่า — การกรอกลงไฟล์ของศาลยังพิมพ์เป็นตัวธรรมดา ต้องบอกผู้ใช้")
+            t = _MARK.sub(lambda m: next(g for g in m.groups() if g), t)
+        t = cf.th_text(t)
+        t = protect(re.sub(r"\[\[(.+?)\]\]", "\uE001\\1\uE002", t)) if "[[" in t else protect(t)
+        al = it.get("align", "")
+        out.append({"keep": False, "rows": [{"t": "p", "text": t, "align": al, "indent": indent, "noindent": al in ("none",)}]})
+    return out
+
+
+def expand_body(e, M, src, items, notes):
+    """จัดเนื้อความลงเส้นบรรทัดของไฟล์ศาล ต่อใบต่อของศาลตามจำนวนที่ต้องใช้ — คืน (แผนที่ช่องที่ขยายแล้ว, ไฟล์ฐานที่ต่อใบต่อแล้ว, ค่าของช่องเนื้อความ)"""
+    import copy, atexit, shutil
+    from playwright.sync_api import sync_playwright
+    from pypdf import PdfReader, PdfWriter
+    B = M["body"]
+    C = B["cont"]
+    cpath = original_path({"original": C})       # ข้างสคริปต์ → แคช → ดึงจากคลัง · sha256 ไม่ตรงให้หยุด (ระบบไม่วาดใบต่อขึ้นเอง)
+    items = list(items)
+    if B.get("first_label") and items:
+        t0 = items[0] if isinstance(items[0], str) else items[0].get("text")
+        lab = B["first_label"]
+        lre = re.escape(lab).replace(r"\ ", r"\s*") + r"\s*\.?\s*"
+        pat = re.compile(r"^\s*(?:\*\*" + lre + r"\*\*\s*|" + lre + ")")
+        norm0 = cf.th_text(t0) if isinstance(t0, str) else ""
+        if isinstance(t0, str) and pat.match(norm0):
+            if isinstance(items[0], str):
+                items[0] = pat.sub("", norm0, 1)
+            else:
+                items[0] = dict(items[0], text=pat.sub("", norm0, 1))
+        else:
+            notes.append(f'ไฟล์ของศาลพิมพ์คำว่า {lab} ไว้ต้นบรรทัดแรกของเนื้อความ แต่เนื้อความที่ให้มาไม่ได้ขึ้นต้นด้วย {lab} — ข้อความจะต่อท้ายคำนั้น ต้องบอกผู้ใช้')
+    blocks = _body_blocks(items, float(B.get("indent", 72)), notes)
+    base = [dict(p=p, x0=x0, x1=x1, y=y) for p, x0, x1, y in B["lines"]]
+    base_pages = M["pages"]
+    MAXS = 60                                   # ใบต่อสูงสุด (หน้า) ที่ลองจัด
+    lines = list(base)
+    for k in range(MAXS):
+        for (x0, x1, y) in C["pages"][k % len(C["pages"])]:
+            lines.append(dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y))
+    pt = float(M.get("font_pt", 16))
+    html = f'<!doctype html><html lang="th"><head><meta charset="utf-8"><style>{font_css()}body{{font-family:{cf.FONT_FAMILY}}}</style></head><body></body></html>'
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        pg = br.new_page()
+        pg.set_content(html)
+        # ฟอนต์โหลดเมื่อมีข้อความใช้เท่านั้น — สั่งโหลดก่อนวัดความกว้าง ไม่เช่นนั้นจะวัดด้วยฟอนต์สำรอง
+        pg.evaluate(f"async () => {{ await document.fonts.load('{pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.load('bold {pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.ready; }}")
+        if not pg.evaluate("document.fonts.check('16pt CourtThai', 'ก')"):
+            raise SystemExit("โหลดฟอนต์ TH Sarabun สำหรับวัดความกว้างบรรทัดไม่ได้ — ไม่ทำไฟล์")
+        res = pg.evaluate(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True))])
+        br.close()
+    if res.get("error"):
+        raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
+    M2 = copy.deepcopy(M)
+    vals = {}
+    sx = float(B.get("sign_x", 300))
+    n = 0
+    last_p = base_pages if B.get("always_base_pages", True) else 1
+    for r in res["rows"]:
+        ln = lines[r["li"]]
+        if not (r.get("text") or r.get("sign") or r.get("name")):
+            continue
+        last_p = max(last_p, ln["p"])
+        n += 1
+        if r.get("sign"):
+            lw = r["lw"] + 8
+            if r.get("prefix"):
+                M2["fields"][f"body_{n:03d}a"] = dict(label="เนื้อความ: " + r["prefix"], p=ln["p"], segs=[[sx - r["pw"] - 8, sx, ln["y"]]], align="right")
+                vals[f"body_{n:03d}a"] = r["prefix"]
+            M2["fields"][f"body_{n:03d}b"] = dict(label="เนื้อความ: ป้ายลงชื่อ", p=ln["p"], segs=[[round(ln["x1"] - lw, 1), ln["x1"], ln["y"]]], align="right")
+            vals[f"body_{n:03d}b"] = r["sign"]
+            sign_right = round(ln["x1"] - lw, 1)
+            continue
+        if r.get("name"):
+            M2["fields"][f"body_{n:03d}"] = dict(label="เนื้อความ: ชื่อใต้ช่องลงชื่อ", p=ln["p"], segs=[[sx, sign_right, ln["y"]]], align="center")
+            vals[f"body_{n:03d}"] = r["name"]
+            continue
+        if "off" in r:
+            xs = ln["x0"] + r["off"]
+            xe = ln["x1"] if r["lastp"] else min(ln["x1"], xs + r["w"] + 7)
+            M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(xs, 2), round(xe, 2), ln["y"]]], align="left", ws=round(r["ws"], 3), b=bool(r.get("b")))
+        else:
+            M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(ln["x0"] + r.get("dx", 0), 1), ln["x1"], ln["y"]]], align=r.get("align") or "left")
+        vals[f"body_{n:03d}"] = r["text"]
+    # เลขหน้ากลางหัวหน้า ตั้งแต่หน้า ๒ (ผู้ใช้กำหนด 24 พ.ย. 2569)
+    PN = B.get("pageno")
+    if PN and last_p > 1:
+        for p in range(2, last_p + 1):
+            y = PN["y_base"] if p <= base_pages else PN["y_cont"][(p - base_pages - 1) % len(PN["y_cont"])]
+            M2["fields"][f"pageno_{p}"] = dict(label=f"เลขหน้า {p}", p=p, segs=[[PN["x0"], PN["x1"], y]], align="center")
+            vals[f"pageno_{p}"] = cf.th_text(str(p))
+    # ไฟล์ฐาน = ไฟล์แบบของศาล + ใบต่อของศาลตามจำนวนหน้าที่ใช้
+    tmp = tempfile.mkdtemp(prefix="court_body_")
+    atexit.register(shutil.rmtree, tmp, True)
+    w = PdfWriter()
+    for page in PdfReader(src).pages:
+        w.add_page(page)
+    for k in range(max(0, last_p - base_pages)):
+        w.add_page(PdfReader(cpath).pages[k % len(C["pages"])])
+    out = os.path.join(tmp, "base.pdf")
+    with open(out, "wb") as fh:
+        w.write(fh)
+    M2["pages"] = max(base_pages, last_p)
+    if last_p > base_pages:
+        notes.append(f'เนื้อความต่อใบต่อของศาล ({os.path.basename(C["file"])}) {cf.th_text(str(last_p - base_pages))} หน้า — เปิดภาพตรวจรอยต่อทุกหน้า')
+    M2.pop("body")
+    return M2, out, vals
+
+
 def fill(spec_path, out_pdf):
     from PIL import Image, ImageChops
     S = json.load(open(spec_path, encoding="utf-8"))
@@ -414,9 +673,18 @@ def fill(spec_path, out_pdf):
     M = load_map(e)
     src = original_path(e, "render" if "render" in e else "original")
     raw = dict(S.get("fields", {}))
+    body_notes = []
+    if M.get("body"):
+        if not S.get("body"):
+            raise SystemExit(f'แบบ {e["id"]} ต้องมี "body" (รายการเนื้อความ) ใน spec')
+        M, src, body_vals = expand_body(e, M, src, S["body"], body_notes)
+        raw.update(body_vals)
+    elif S.get("body"):
+        raise SystemExit(f'แบบ {e["id"]} ไม่มีส่วนเนื้อความ — ไม่ต้องใส่ "body"')
     # แบบที่ไฟล์เดียวรวมเอกสารหลายฉบับ (เช่น คำร้อง ๔๔/๑ กับคำร้องขอเข้าร่วมเป็นโจทก์): แผนที่ตั้ง "parts": [{"label", "pages"}]
     # ฉบับใดผู้ใช้ไม่ได้กรอกช่องใดเลย ตัดหน้าของฉบับนั้นออกจากผลลัพธ์ทั้งฉบับ ไม่ปล่อยหน้าที่มีแต่ชื่อศาลที่ระบบเติมเองติดออกไป
     drop_pages, run_warnings = set(), []
+    run_warnings += body_notes
     if M.get("parts"):
         user_pages = {M["fields"][k].get("p", 1) for k, v in raw.items() if k in M["fields"] and str(v or "").strip()}
         live = [pt for pt in M["parts"] if user_pages & set(pt["pages"])]
@@ -602,7 +870,7 @@ def fill(spec_path, out_pdf):
         txt = norm(subprocess.run(["pdftotext", "-layout", ov, "-"], capture_output=True, text=True).stdout)
         for k, v in values.items():
             f = M["fields"][k]
-            if f.get("kind") == "check" or (k in res and not res[k]["ok"]):
+            if f.get("kind") in ("check", "strike") or (k in res and not res[k]["ok"]):
                 continue        # ช่องที่ลงไม่ได้รายงานไว้แล้วข้างบน
             want = norm(v.replace("-", "")) if f.get("kind") == "boxes" else norm(v)
             if f.get("kind") == "boxes":
