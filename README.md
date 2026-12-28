@@ -25,7 +25,7 @@ python3 court_form.py spec.json out.pdf --docx     # สร้าง PDF แล�
 ต้องมี Python, playwright และ Chromium (`pip install playwright && playwright install chromium`)
 ฟอนต์ TH Sarabun สคริปต์ดึงจากแพ็กเกจ npm `@apw-pdf/fonts` (ฟอนต์แห่งชาติ SIPA) มาเก็บแคชไว้ที่
 `~/.cache/court-form/fonts` ให้เอง หรือวางไฟล์ `THSarabunNew*.ttf` ไว้ที่ `assets/fonts` ข้างสคริปต์ก็ได้
-ตราครุฑฝังอยู่ในตัวสคริปต์แล้ว
+แบบที่กรอกลงไฟล์ของศาล (`proxy` `lawyer_appointment` `request` `witness_list`) ใช้ตราครุฑและตัวแบบจากไฟล์ที่ศาลเผยแพร่ ดึงและตรวจ sha256 ให้เอง · แบบที่สคริปต์ยังวาดเอง ตราครุฑฝังอยู่ในสคริปต์
 
 ## แบบที่รองรับ
 
