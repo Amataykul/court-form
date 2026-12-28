@@ -546,6 +546,14 @@ NAMES = []          # ชื่อคู่ความจาก spec (ห้า
 
 def _keep_words():
     extra = os.path.join(ASSETS, "keep_words.txt")
+    if not os.path.exists(extra):          # ดึงสคริปต์มาไฟล์เดียว — ดึงบัญชีคำห้ามตัดจากคลัง (ดึงไม่ได้ให้ใช้ชุดในสคริปต์)
+        extra = os.path.join(CACHE, "keep_words.txt")
+        try:
+            import urllib.request
+            os.makedirs(CACHE, exist_ok=True)
+            urllib.request.urlretrieve("https://raw.githubusercontent.com/Amataykul/court-form/main/assets/keep_words.txt", extra)
+        except Exception:
+            pass
     w = list(KEEP_WORDS)
     if os.path.exists(extra):
         for ln in open(extra, encoding="utf-8"):
