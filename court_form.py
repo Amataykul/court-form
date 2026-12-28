@@ -4316,6 +4316,27 @@ def _routed_fields(S):
     return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped, None
 
 
+def drafting_notes(S):
+    """ข้อควรแก้ของเนื้อความแบบ (๗) — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    if S.get("form") != "request":
+        return []
+    txt = " ".join(x if isinstance(x, str) else str(x.get("text", "")) for x in S.get("body", []) if isinstance(x, (str, dict)))
+    plain = re.sub(r"[\[\]{}*_~]", "", txt)
+    out = []
+    if "ปรากฎ" in plain:
+        out.append('สะกดผิด: "ปรากฎ" ต้องเป็น "ปรากฏ" (ฏ ปฏัก)')
+    # ขอเลื่อนคดีเพราะติดว่าความ (ผู้ใช้กำหนด 28 ธ.ค. 2569)
+    m = re.search(r"ติดว่าความ|(?:มีนัด|ต้อง|ติดนัด)ว่าความ", plain)
+    if m and "เลื่อน" in plain + " ".join(request_subject(S)):
+        rest = plain[m.start():]
+        lack = [n for n, pat in (("ศาลที่ติดว่าความ", r"ศาล"), ("เลขคดี", r"คดีหมายเลข|หมายเลขดำ|หมายเลขแดง"), ("คู่ความของคดีนั้น", r"ระหว่าง"),
+                                 ("วันเวลานัดของคดีนั้น", r"วันที่|วันเดียวกัน|วันและเวลา|วันเวลา"), ("ข้อความว่านัดไว้ก่อน", r"ไว้ก่อน|ก่อนคดีนี้"),
+                                 ('ประโยค "รายละเอียดปรากฏตาม… เอกสารท้ายคำร้องหมายเลข …"', r"ปราก[ฏฎ]ตาม")) if not re.search(pat, rest)]
+        if lack:
+            out.append("ขอเลื่อนคดีเพราะติดว่าความ ต้องลงรายละเอียดพอสังเขปและอ้างเอกสารท้าย ยังขาด: " + " · ".join(lack) + " — ถามผู้ใช้ ห้ามเติมเอง")
+    return out
+
+
 def render_via_original(S, routed, out_pdf, out_docx):
     """กรอกลงไฟล์ของศาลด้วย court_original.py — ไม่มีไฟล์ของศาลหรือสคริปต์ ให้หยุด ห้ามวาดแทน"""
     fid, fields, dropped, body = routed
@@ -4365,6 +4386,8 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         sys.exit(2)
     for n in gate_notes:
         print("หมายเหตุด่านศาลและแบบ: " + n)
+    for n in drafting_notes(S):
+        print("คำเตือน (ต้องบอกผู้ใช้): " + n)
     routed = _routed_fields(S)
     if routed:
         return render_via_original(S, routed, out_pdf, out_docx)

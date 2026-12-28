@@ -173,13 +173,14 @@ def norm(s):
 # ช่องหลายบรรทัด: ห้ามตัดกลางคำประสมกฎหมาย (keep_words ของ court_form) ชื่อสถานที่หลังคำบอกที่ตั้ง และชื่อบุคคล
 _TH = "[\u0E01-\u0E4E]"
 _KW = "ตำบล|อำเภอ|จังหวัด|แขวง|ถนน|ซอย|หมู่บ้าน|ต\\.|อ\\.|จ\\."
+CASENO_RE = re.compile(r"(?:[ก-ฮ]{1,4}\.?\s?)?[๐-๙0-9]+/[๐-๙0-9]+")      # เลขคดี เลขที่/ปี เช่น พ.๑๒๓/๒๕๖๙ ห้ามตัดกลาง
 PLACE_RE = re.compile(rf"(?:{_KW})\s?(?:(?!{_KW}){_TH}){{1,30}}(?=[^\u0E01-\u0E4E]|$|{_KW})")
 PERSON_RE = re.compile(rf"(?:นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s?{_TH}{{1,25}}\s{_TH}{{1,25}}(?=[^\u0E01-\u0E4E]|$)")
 
 
 def protect(val):
     """ใส่เครื่องหมาย \uE001…\uE002 รอบช่วงที่ห้ามตัดบรรทัดกลางช่วง"""
-    rng = [(m.start(), m.end()) for pat in (PLACE_RE, PERSON_RE) for m in pat.finditer(val)]
+    rng = [(m.start(), m.end()) for pat in (PLACE_RE, PERSON_RE, CASENO_RE) for m in pat.finditer(val)]
     kr = cf.protect_ranges(val)  # ใช้กติกาเดียวกับ court_form (คำประสม เลขที่ วันที่ จำนวน)
     i = j = 0
     while i < len(kr):
@@ -344,7 +345,8 @@ def build_html(M, values, css_font, flow_only=()):
                 used.setdefault(name, []).append((p, x, x + w, y + h - PAD_BELOW + 3, h + 6))
             continue
         lns = ""
-        sp = (f';word-spacing:{f["ws"]}pt' if f.get("ws") else "") + (f';letter-spacing:{f["ls"]}pt' if f.get("ls") else "")
+        sp = (f';word-spacing:{f["ws"]}pt' if f.get("ws") else "") + (";font-weight:700" if f.get("b") else "")
+
         for cls, segs in (("ln", f["segs"]), ("ln alt", f.get("alt_segs", []))):
             for (x0, x1, y) in segs:
                 al = f.get("align", "left")
@@ -400,41 +402,42 @@ BODY_JS = r"""
   const meas = document.createElement('span');
   meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0;font-size:' + PT + 'pt';
   document.body.appendChild(meas);
-  const width = t => { meas.textContent = t; return meas.getBoundingClientRect().width * 72 / 96; };
-  const toks = (t, keep) => {
-    const cut = x => [...seg.segment(x)].map(s => s.segment);
-    if (!keep) return cut(t.replace(/[\uE001\uE002]/g, ''));
-    const out = []; let depth = 0, buf = '';
-    for (const ch of t) {                       // ช่วงห้ามตัดซ้อนกันได้ — นับระดับ
-      if (ch === '\uE001') { if (depth === 0 && buf) { out.push(...cut(buf)); buf = ''; } depth++; }
-      else if (ch === '\uE002') { depth = Math.max(0, depth - 1); if (depth === 0 && buf) { out.push(buf); buf = ''; } }
+  const width = (t, b) => { meas.style.fontWeight = b ? 700 : 400; meas.textContent = t; return meas.getBoundingClientRect().width * 72 / 96; };
+  const toks = (t, keep) => {                    // → [{t, b}] · \uE001…\uE002 ห้ามตัดกลางช่วง (ซ้อนกันได้) · \uE003…\uE004 ตัวหนา
+    const out = []; let depth = 0, buf = '', bold = false;
+    const cut = () => { if (buf) [...seg.segment(buf)].forEach(s => out.push({t: s.segment, b: bold})); buf = ''; };
+    const whole = () => { if (buf) out.push({t: buf, b: bold}); buf = ''; };
+    for (const ch of t) {
+      if (ch === '\uE003' || ch === '\uE004') { if (depth > 0) whole(); else cut(); bold = ch === '\uE003'; }
+      else if (ch === '\uE001') { if (keep) { if (depth === 0) cut(); depth++; } }
+      else if (ch === '\uE002') { if (keep) { depth = Math.max(0, depth - 1); if (depth === 0) whole(); } }
       else buf += ch;
     }
-    if (buf) out.push(...cut(buf));
-    return out.filter(x => x !== '');
+    cut();
+    return out;
   };
-const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
-  const GAP = 24, MINRUN = 40, WSMAX = 14, LSMAX = 0;      // ช่องไฟคั่นย่อหน้าที่ขึ้นต่อท้ายบรรทัด · เพดานการกระจาย (pt)
+  const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
+  const GAP = 24, MINRUN = 40, WSMAX = 14;      // ช่องไฟคั่นย่อหน้าที่ขึ้นต่อท้ายบรรทัด · เพดานการกระจายต่อวรรค (pt) — ไม่ใช้ letter-spacing เพราะวรรณยุกต์เลื่อน
   const nsp = t => (t.match(/ /g) || []).length;
-  const ncl = t => [...t].filter(c => !/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c)).length;
   // เนื้อความต่อเนื่องหลายย่อหน้า: กระจายเต็มบรรทัด และย่อหน้าถัดไปขึ้นต่อท้ายบรรทัดสุดท้ายของย่อหน้าก่อน (ไม่ทิ้งท้ายบรรทัดว่าง)
+  // ท่อน (piece) = ข้อความติดกันแบบอักษรเดียว · ท่อนตัวหนา (ประโยคอ้างเอกสารท้าย) ไม่ถ่างช่องไฟ
   const flow = (rs, i, first, keep) => {
     const T = [];
-    rs.forEach((r, q) => { if (q > 0) T.push({brk: true, ind: r.noindent ? 0 : r.indent}); toks(r.text, keep).forEach(x => T.push({t: x})); });
-    const rows = []; let k = 0, pieces = [], cur = '', off = (first || rs[0].noindent) ? 0 : rs[0].indent;
+    rs.forEach((r, q) => { if (q > 0) T.push({brk: true, ind: r.noindent ? 0 : r.indent}); T.push(...toks(r.text, keep)); });
+    const rows = []; let k = 0, pieces = [], cur = '', curB = false, off = (first || rs[0].noindent) ? 0 : rs[0].indent;
+    const commit = () => {
+      if (cur !== '') { const t = cur.trimEnd(); pieces.push({off, text: t, b: curB, w: width(t, curB), tail: cur.length - t.length}); off += width(cur, curB); }
+      cur = '';
+    };
     const flush = just => {
-      if (cur.trim() !== '') pieces.push({off, text: cur.trim()});
+      commit();
       if (pieces.length) {
-        const ws0 = pieces.map(p => width(p.text)), lastp = pieces[pieces.length - 1];
-        const extra = W(i) - (lastp.off + ws0[pieces.length - 1]) - 0.6;
-        let ws = 0, ls = 0;
-        if (just && extra > 0) {
-          const S = pieces.reduce((a, p) => a + nsp(p.text), 0), N = pieces.reduce((a, p) => a + ncl(p.text), 0);
-          ws = S ? Math.min(extra / S, WSMAX) : 0; ls = Math.min((extra - ws * S) / Math.max(N, 1), LSMAX);
-        }
+        const n = pieces.length, L = pieces[n - 1], extra = W(i) - (L.off + L.w) - 0.6;
+        const free = (p, q) => (p.b ? 0 : nsp(p.text)) + (q < n - 1 ? p.tail : 0);
+        const S = pieces.reduce((a, p, q) => a + free(p, q), 0), ws = just && extra > 0 && S ? Math.min(extra / S, WSMAX) : 0;
         let add = 0;
-        pieces.forEach((p, q) => { const a = ws * nsp(p.text) + ls * ncl(p.text);
-          rows.push({li: i, text: p.text, align: 'left', off: p.off + add, w: ws0[q] + a, ws, ls, lastp: q === pieces.length - 1, gap: GAP}); add += a; });
+        pieces.forEach((p, q) => {
+          rows.push({li: i, text: p.text, align: 'left', off: p.off + add, w: p.w + (p.b ? 0 : ws * nsp(p.text)), ws: p.b ? 0 : ws, b: p.b, lastp: q === n - 1}); add += ws * free(p, q); });
       }
       i++; pieces = []; cur = ''; off = 0;
     };
@@ -442,20 +445,26 @@ const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
       if (i >= lines.length) return 'LINES';
       const tk = T[k];
       if (tk.brk) {
-        const curT = cur.trim(), endX = off + (curT ? width(curT) : 0);
-        let look = '', m = k + 1;
-        while (m < T.length && !T[m].brk && width(look.trim()) < MINRUN) { look += T[m].t; m++; }
-        if ((curT || pieces.length) && endX + GAP + width(look.trim()) <= W(i)) { if (curT) pieces.push({off, text: curT}); cur = ''; off = endX + GAP; }
-        else { flush(false); off = tk.ind; }
+        commit();
+        const L = pieces[pieces.length - 1], endX = L ? L.off + L.w : 0;
+        let look = 0, m = k + 1;
+        while (m < T.length && !T[m].brk && look < MINRUN) { look += width(T[m].t, T[m].b); m++; }
+        if (L && endX + GAP + look <= W(i)) { L.tail = 0; off = endX + GAP; }
+        else { if (L) flush(false); off = tk.ind; }
         k++; continue;
       }
-      if (cur === '' && tk.t.trim() === '') { k++; continue; }
-      if (off + width((cur + tk.t).trimEnd()) <= W(i)) { cur += tk.t; k++; continue; }
+      if (cur === '' && tk.t.trim() === '') {      // ช่องว่างต้นท่อน: นับเป็นท้ายท่อนก่อน · ต้นบรรทัดหรือหลังช่องไฟคั่นย่อหน้าให้ทิ้ง
+        const L = pieces[pieces.length - 1];
+        if (L && off < L.off + L.w + GAP - 1) { L.tail += tk.t.length; off += width(tk.t, L.b); }
+        k++; continue;
+      }
+      if (cur !== '' && tk.b !== curB) commit();
+      if (off + width((cur + tk.t).trimEnd(), tk.b) <= W(i)) { cur += tk.t; curB = tk.b; k++; continue; }
       if (cur.trim() === '' && pieces.length === 0) { if (off > 0) { off = 0; continue; } return null; }
       flush(true);
     }
     if (i >= lines.length && (cur.trim() !== '' || pieces.length)) return 'LINES';
-    flush(false);
+    if (cur !== '' || pieces.length) flush(false);
     return [rows, i];
   };
   const row = (r, i, first) => {
@@ -466,7 +475,7 @@ const W = i => lines[i].x1 - lines[i].x0 - 2 * PAD;
       if (r.name) out.push({li: i + 2, name: '(' + r.name + ')'});
       return [out, i + out.length];
     }
-    const plain = r.text.replace(/[\uE001\uE002]/g, '');
+    const plain = r.text.replace(/[\uE001-\uE004]/g, '');
     if ((r.align === 'center' || r.align === 'right') && width(plain) <= W(i)) return [[{li: i, text: plain, align: r.align, dx: 0}], i + 1];
     const rs = r.flow || [r];
     return flow(rs, i, first, true) || flow(rs, i, first, false) || 'WORD';
@@ -519,8 +528,9 @@ def _body_blocks(items, indent, notes, keep=False):
         if "text" not in it:
             raise SystemExit(f'เนื้อความมีรายการที่การกรอกลงไฟล์ของศาลยังไม่รองรับ: {list(it)[:3]} — รองรับ ย่อหน้า text/align sign blank keep')
         t = str(it["text"])
+        t = re.sub(r"\{\{(.+?)\}\}|\*\*(.+?)\*\*", lambda m: "\uE003" + (m.group(1) or m.group(2)) + "\uE004", t)   # ตัวหนา
         if _MARK.search(t):
-            notes.append("เนื้อความมีมาร์กอัปตัวหนา/ขีดเส้นใต้/ขีดฆ่า — การกรอกลงไฟล์ของศาลยังพิมพ์เป็นตัวธรรมดา ต้องบอกผู้ใช้")
+            notes.append("เนื้อความมีมาร์กอัปขีดเส้นใต้/ขีดฆ่า — การกรอกลงไฟล์ของศาลยังพิมพ์เป็นตัวธรรมดา ต้องบอกผู้ใช้")
             t = _MARK.sub(lambda m: next(g for g in m.groups() if g), t)
         t = cf.th_text(t)
         t = protect(re.sub(r"\[\[(.+?)\]\]", "\uE001\\1\uE002", t)) if "[[" in t else protect(t)
@@ -541,7 +551,8 @@ def expand_body(e, M, src, items, notes):
     if B.get("first_label") and items:
         t0 = items[0] if isinstance(items[0], str) else items[0].get("text")
         lab = B["first_label"]
-        pat = re.compile(r"^\s*" + re.escape(lab).replace(r"\ ", r"\s*") + r"\s*\.?\s*")
+        lre = re.escape(lab).replace(r"\ ", r"\s*") + r"\s*\.?\s*"
+        pat = re.compile(r"^\s*(?:\*\*" + lre + r"\*\*\s*|" + lre + ")")
         norm0 = cf.th_text(t0) if isinstance(t0, str) else ""
         if isinstance(t0, str) and pat.match(norm0):
             if isinstance(items[0], str):
@@ -565,7 +576,7 @@ def expand_body(e, M, src, items, notes):
         pg = br.new_page()
         pg.set_content(html)
         # ฟอนต์โหลดเมื่อมีข้อความใช้เท่านั้น — สั่งโหลดก่อนวัดความกว้าง ไม่เช่นนั้นจะวัดด้วยฟอนต์สำรอง
-        pg.evaluate(f"async () => {{ await document.fonts.load('{pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.ready; }}")
+        pg.evaluate(f"async () => {{ await document.fonts.load('{pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.load('bold {pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.ready; }}")
         if not pg.evaluate("document.fonts.check('16pt CourtThai', 'ก')"):
             raise SystemExit("โหลดฟอนต์ TH Sarabun สำหรับวัดความกว้างบรรทัดไม่ได้ — ไม่ทำไฟล์")
         res = pg.evaluate(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True))])
@@ -598,8 +609,8 @@ def expand_body(e, M, src, items, notes):
             continue
         if "off" in r:
             xs = ln["x0"] + r["off"]
-            xe = ln["x1"] if r["lastp"] else min(ln["x1"], xs + 3 + r["w"] + r["gap"] / 2)
-            M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(xs, 2), round(xe, 2), ln["y"]]], align="left", ws=round(r["ws"], 3), ls=round(r["ls"], 3))
+            xe = ln["x1"] if r["lastp"] else min(ln["x1"], xs + r["w"] + 7)
+            M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(xs, 2), round(xe, 2), ln["y"]]], align="left", ws=round(r["ws"], 3), b=bool(r.get("b")))
         else:
             M2["fields"][f"body_{n:03d}"] = dict(label=f'เนื้อความ ท่อนที่ {n}', p=ln["p"], segs=[[round(ln["x0"] + r.get("dx", 0), 1), ln["x1"], ln["y"]]], align=r.get("align") or "left")
         vals[f"body_{n:03d}"] = r["text"]
