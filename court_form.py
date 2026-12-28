@@ -4328,8 +4328,43 @@ def _routed_fields(S):
     return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped, None
 
 
+WIT_NOTES = ("นำ", "หมาย", "นำ/หมาย", "คำสั่งศาล", "นำ/คำสั่งศาล", "ประเด็น")
+
+
+def witness_notes(S):
+    """ช่องหมายเหตุของบัญชีพยาน (ผู้ใช้กำหนด 28 ธ.ค. 2569) — เตือนอย่างเดียว ไม่แก้ค่าให้"""
+    out = []
+    civil = "อาญา" not in str(S.get("case_type", ""))
+    for i, w in enumerate((P_(x) for x in S.get("witnesses", [])), 1):
+        if w.get("summary"):
+            continue
+        n, name = re.sub(r"\s+", "", str(w.get("note", ""))), str(w.get("name", "")).strip()
+        who = f"อันดับ {th(w.get('no', i))} ({name})"
+        person = bool(re.match(r"(นาย|นาง|นางสาว|เด็กชาย|เด็กหญิง|ว่าที่|พัน|ร้อย|สิบ|จ่า|ดาบ|พล|ดร\.|นพ\.|พญ\.|[ก-ฮ]{1,2}\.[ก-ฮ]\.)", name))
+        if not n:
+            out.append(f"{who} ยังไม่ระบุช่องหมายเหตุ — เลือก " + " · ".join(WIT_NOTES))
+        elif "เผชิญสืบ" in n:
+            out.append(f"{who} ใส่ เผชิญสืบ — กฎหมายเปิดช่องไว้แต่ทางปฏิบัติไม่ใช้ ให้ผู้ใช้ยืนยันก่อน")
+        elif n not in WIT_NOTES:
+            out.append(f'{who} หมายเหตุ "{w.get("note")}" ไม่อยู่ในคำที่ใช้ ({" · ".join(WIT_NOTES)})')
+        elif civil and person and "คำสั่งศาล" in n:
+            out.append(f"{who} เป็นพยานบุคคล ปกติใช้ หมาย หรือ นำ/หมาย ส่วน คำสั่งศาล ใช้กับพยานเอกสารหรือวัตถุ")
+        elif re.match(r"(พระ(?!ราช|บรม)|สามเณร)", name) and "หมาย" in n:
+            out.append(f"{who} ถ้าเป็นพระภิกษุหรือสามเณร ศาลออกหมายเรียกไม่ได้ (ป.วิ.พ. ม.๑๐๖/๑) ใช้คำบอกกล่าวแทน")
+    ns = [re.sub(r"\s+", "", str(P_(x).get("note", ""))) for x in S.get("witnesses", [])]
+    if civil and any("คำสั่งศาล" in n for n in ns):
+        out.append("มีพยานที่ใช้ คำสั่งศาล — ต้องยื่นคำร้องขอให้ศาลมีคำสั่งเรียกแยกต่างหากภายในกำหนดเวลาตาม ป.วิ.พ. ม.๙๐ ประกอบ ม.๑๒๓ การเขียนในบัญชีพยานอย่างเดียวไม่พอ")
+    if any("หมาย" in n for n in ns):
+        out.append("มีพยานที่ใช้ หมาย — ต้องขอให้ศาลออกหมายเรียกแยกต่างหากก่อนวันสืบพยาน" + (" (ป.วิ.พ. ม.๑๐๖)" if civil else ""))
+    if "ประเด็น" in ns:
+        out.append("มีพยานที่ใช้ ประเด็น — ต้องขอให้ศาลที่พิจารณาคดีส่งประเด็นไปสืบที่ศาลอื่น (ป.วิ.พ. ม.๑๐๒ · คดีอาญา ป.วิ.อ. ม.๒๓๐)")
+    return out
+
+
 def drafting_notes(S):
     """ข้อควรแก้ของเนื้อความแบบ (๗) — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    if S.get("form") == "witness_list":
+        return witness_notes(S)
     if S.get("form") != "request":
         return []
     txt = " ".join(x if isinstance(x, str) else str(x.get("text", "")) for x in S.get("body", []) if isinstance(x, (str, dict)))
