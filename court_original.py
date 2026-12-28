@@ -94,7 +94,7 @@ def list_sources():
         r = e.get("render")
         if r and r.get("file"):
             seen.add(r["file"])
-            print(f'  {"":34s} ↳ PDF ที่แปลงจากไฟล์ข้างบน: {r["file"]} · sha256 {r.get("sha256", "-")} · {r.get("made", "")[:60]}')
+            print(f'  {"":34s} ↳ {"PDF ที่ปรับจากไฟล์ข้างบน" if r.get("adjusted") else "PDF ที่แปลงจากไฟล์ข้างบน"}: {r["file"]} · sha256 {r.get("sha256", "-")} · {r.get("made", "")[:60]}')
     sp = os.path.join(FORMS, "sources_coj.json")
     if os.path.exists(sp):
         J = json.load(open(sp, encoding="utf-8"))
@@ -1115,7 +1115,8 @@ def fill(spec_path, out_pdf):
     if "render" in e:
         r = e["render"]
         print(f'ฐานที่กรอก: {r["file"]} · {r["made"]} · sha256 {r["sha256"][:16]}… ตรงทะเบียน — '
-              'ศาลเผยแพร่แบบนี้เป็นไฟล์ Word ต้องบอกผู้ใช้ว่า PDF ฐานแปลงจากไฟล์ของศาลโดยไม่แก้เนื้อหา')
+              + ('ต้องบอกผู้ใช้ว่าฐานที่กรอกปรับตำแหน่งจากไฟล์ของศาลตามที่ระบุ' if r.get("adjusted") else
+                 'ศาลเผยแพร่แบบนี้เป็นไฟล์ Word ต้องบอกผู้ใช้ว่า PDF ฐานแปลงจากไฟล์ของศาลโดยไม่แก้เนื้อหา'))
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)

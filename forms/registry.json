@@ -2336,7 +2336,13 @@
     "file": "originals/coj/15_witness_list.pdf",
     "sha256": "c1ead36da9278c64d1bffad1dc7bdc156fa66290f525021e7be23e2aa2043dab"
    },
-   "map": "coj_witness_list.json"
+   "map": "coj_witness_list.json",
+   "render": {
+    "file": "originals/coj/15_witness_list.header_p2.pdf",
+    "sha256": "61e67c647b8492289f2cf591211edccac9915971cac954669b1bd4d2e590fea9",
+    "made": "จากไฟล์ PDF ของศาล ย้ายหัวตารางของหน้า ๒ ที่ตกอยู่ท้ายหน้า ๑ ไปไว้บนตารางหน้า ๒ (tools/fix_15_header.py · ผู้ใช้สั่ง 28 ธ.ค. 2569) ใช้คำสั่งวาดเดิมของไฟล์ศาล ส่วนอื่นเหมือนต้นฉบับทุกจุด · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ",
+    "adjusted": true
+   }
   }
  ]
 }
