@@ -4254,7 +4254,7 @@ def _year4(y):
 def _routed_fields(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
-    if form not in ("proxy", "lawyer_appointment", "request"):
+    if form not in ("proxy", "lawyer_appointment", "request", "witness_list"):
         return None
     d = S.get("date", {})
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
@@ -4282,6 +4282,18 @@ def _routed_fields(S):
                     F[f"strike_{part}_{code}"] = "x"
         body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f.get("name")))
         return "coj_request", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
+    if form == "witness_list":
+        ws = [P_(w) for w in S["witnesses"]]
+        n_wit = len([w for w in ws if not w.get("summary")])
+        rows = [{"no": "" if w.get("summary") else th(w.get("no", i)), "name": w.get("name", ""), "address": [w.get(k, "") for k in ("address1", "address2")],
+                 "note": w.get("note", ""), "summary": bool(w.get("summary"))} for i, w in enumerate(ws, 1)]
+        rows += [{"no": "", "name": x, "summary": True} for x in S.get("summary", [])]      # แถวสรุป ไม่มีเลขอันดับ ไม่นับ
+        F.update(filer=S.get("filer_line", ""), count=th(n_wit))
+        if S.get("signer_label", "ผู้ระบุ") != "ผู้ระบุ":
+            dropped.append(f'signer_label "{S["signer_label"]}" (แบบของศาลพิมพ์คำว่า ผู้ระบุ ไว้แล้ว)')
+        if S.get("signer_name"):
+            dropped.append("signer_name (ชื่อใต้เส้นลงชื่อ)")
+        return "coj_witness_list", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, {"rows": rows}
     if form == "proxy":
         g, r = with_default(S["grantor"]), with_default(S["grantee"])
         F.update(grantor=(g.get("name", "") + " " + g.get("role_text", "")).strip(), grantor_id=g.get("id", ""),
@@ -4316,8 +4328,67 @@ def _routed_fields(S):
     return fid, {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}, dropped, None
 
 
+WIT_NOTES = ("นำ", "หมาย", "นำ/หมาย", "คำสั่งศาล", "นำ/คำสั่งศาล", "ประเด็น")
+
+
+def witness_notes(S):
+    """ช่องหมายเหตุของบัญชีพยาน (ผู้ใช้กำหนด 28 ธ.ค. 2569) — เตือนอย่างเดียว ไม่แก้ค่าให้"""
+    out = []
+    civil = "อาญา" not in str(S.get("case_type", ""))
+    for i, w in enumerate((P_(x) for x in S.get("witnesses", [])), 1):
+        if w.get("summary"):
+            continue
+        n, name = re.sub(r"\s+", "", str(w.get("note", ""))), str(w.get("name", "")).strip()
+        child = "พยานเด็ก" in n
+        n = re.sub(r"\(?พยานเด็ก\)?", "", n)
+        who = f"อันดับ {th(w.get('no', i))} ({name})"
+        person = bool(re.match(r"(นาย|นาง|นางสาว|เด็กชาย|เด็กหญิง|ว่าที่|พัน|ร้อย|สิบ|จ่า|ดาบ|พล|ดร\.|นพ\.|พญ\.|[ก-ฮ]{1,2}\.[ก-ฮ]\.)", name))
+        addr = " ".join(str(w.get(k, "") or "") for k in ("address1", "address2")).strip()
+        if not addr or re.search(r"จะเสนอ|จะแจ้ง|ภายหลัง|ไม่ทราบ", addr):
+            out.append(f"{who} ยังไม่ระบุที่อยู่หรือผู้ครอบครอง — ป.วิ.พ. ม.๘๘ ให้แสดงที่อยู่ ศาลไม่รับอันดับที่ไม่ระบุที่อยู่ได้ (ฎ.๑๕๙๐/๒๕๔๒) ถามผู้ใช้"
+                       if civil and "แรงงาน" not in str(S.get("court", "")) else f"{who} ยังไม่ระบุที่อยู่หรือผู้ครอบครอง — ถามผู้ใช้")
+        if re.match(r"(บรรดา)?(สรรพ)?เอกสาร(ต่างๆ|ต่าง ๆ|ทั้งหมด|อื่น ๆ|อื่นๆ|ที่เกี่ยวข้อง|ทุกฉบับ)?$", name):
+            out.append(f"{who} ระบุเอกสารกว้างเกินไป — ให้บอกชนิด ผู้ทำ วันที่ และเป็นต้นฉบับหรือสำเนา")
+        if re.match(r"(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.)", name) and not child:
+            out.append(f"{who} แบบของศาลให้ระบุกรณีเด็กอายุไม่เกิน ๑๘ ปี — เติม (พยานเด็ก) ในช่องหมายเหตุ เช่น หมาย (พยานเด็ก)")
+        if not n:
+            out.append(f"{who} ยังไม่ระบุช่องหมายเหตุ — เลือก " + " · ".join(WIT_NOTES))
+        elif "เผชิญสืบ" in n:
+            out.append(f"{who} ใส่ เผชิญสืบ — กฎหมายเปิดช่องไว้แต่ทางปฏิบัติไม่ใช้ ให้ผู้ใช้ยืนยันก่อน")
+        elif n not in WIT_NOTES:
+            out.append(f'{who} หมายเหตุ "{w.get("note")}" ไม่อยู่ในคำที่ใช้ ({" · ".join(WIT_NOTES)})')
+        elif civil and person and "คำสั่งศาล" in n:
+            out.append(f"{who} เป็นพยานบุคคล ปกติใช้ หมาย หรือ นำ/หมาย ส่วน คำสั่งศาล ใช้กับพยานเอกสารหรือวัตถุ")
+        elif re.match(r"(พระ(?!ราช|บรม)|สามเณร)", name) and "หมาย" in n:
+            out.append(f"{who} ถ้าเป็นพระภิกษุหรือสามเณร ศาลออกหมายเรียกไม่ได้ (ป.วิ.พ. ม.๑๐๖/๑) ใช้คำบอกกล่าวแทน")
+    ns = [re.sub(r"\s+", "", str(P_(x).get("note", ""))) for x in S.get("witnesses", [])]
+    if civil and any("คำสั่งศาล" in n for n in ns):
+        out.append("มีพยานที่ใช้ คำสั่งศาล — ต้องยื่นคำร้องขอให้ศาลมีคำสั่งเรียกแยกต่างหากภายในกำหนดเวลาตาม ป.วิ.พ. ม.๙๐ ประกอบ ม.๑๒๓ การเขียนในบัญชีพยานอย่างเดียวไม่พอ")
+    if any("หมาย" in n for n in ns):
+        out.append("มีพยานที่ใช้ หมาย — ต้องขอให้ศาลออกหมายเรียกแยกต่างหากก่อนวันสืบพยาน" + (" (ป.วิ.พ. ม.๑๐๖)" if civil else ""))
+    ct, cs = str(S.get("court", "")), str(S.get("case_type", ""))
+    if "แรงงาน" in ct:
+        dl = "ศาลแรงงานเป็นผู้กำหนด (พ.ร.บ.จัดตั้งศาลแรงงานฯ ม.๔๔)"
+    elif "ผู้บริโภค" in cs:
+        dl = "ศาลเป็นผู้กำหนด (พ.ร.บ.วิธีพิจารณาคดีผู้บริโภค ม.๓๑)"
+    elif "ทุจริต" in ct:
+        dl = "ก่อนวันตรวจพยานหลักฐานไม่น้อยกว่าเจ็ดวัน พร้อมคำแถลงเหตุผลความจำเป็นและวิธีการได้มาซึ่งพยาน (พ.ร.บ.วิธีพิจารณาคดีทุจริตฯ ม.๒๐)"
+    elif not civil:
+        dl = "มีวันตรวจพยานหลักฐาน ดู ป.วิ.อ. ม.๑๗๓/๑ · ไม่มี ดู ม.๒๒๙/๑ (โจทก์กับจำเลยกำหนดต่างกัน)"
+    elif "ทรัพย์สินทางปัญญา" in ct:
+        dl = "มีวันเปิดเผยพยานหลักฐาน ดูข้อกำหนดคดีทรัพย์สินทางปัญญาฯ ๒๕๖๖ ข้อ ๔๐ · ไม่มี ดู ป.วิ.พ. ม.๘๘"
+    else:
+        dl = "ก่อนวันสืบพยานไม่น้อยกว่าเจ็ดวัน (ป.วิ.พ. ม.๘๘) · คดีมโนสาเร่ศาลเป็นผู้กำหนด (ม.๑๙๓ ตรี)"
+    out.append("ตรวจกำหนดเวลายื่นก่อนส่ง: " + dl)
+    if "ประเด็น" in ns:
+        out.append("มีพยานที่ใช้ ประเด็น — ต้องขอให้ศาลที่พิจารณาคดีส่งประเด็นไปสืบที่ศาลอื่น (ป.วิ.พ. ม.๑๐๒ · คดีอาญา ป.วิ.อ. ม.๒๓๐)")
+    return out
+
+
 def drafting_notes(S):
     """ข้อควรแก้ของเนื้อความแบบ (๗) — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    if S.get("form") == "witness_list":
+        return witness_notes(S)
     if S.get("form") != "request":
         return []
     txt = " ".join(x if isinstance(x, str) else str(x.get("text", "")) for x in S.get("body", []) if isinstance(x, (str, dict)))
@@ -4357,7 +4428,7 @@ def render_via_original(S, routed, out_pdf, out_docx):
         write_docx(S, out_docx, docx_title(S))
     import tempfile, subprocess
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **({"body": body} if body else {})), tf, ensure_ascii=False)
+        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **(body if isinstance(body, dict) else {"body": body} if body else {})), tf, ensure_ascii=False)
     try:
         rc = subprocess.run([sys.executable, co, tf.name, out_pdf]).returncode
     finally:

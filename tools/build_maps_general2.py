@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """แผนที่ช่องแบบทั่วไปที่มีเนื้อความยาว (คำสั่งงาน 25 ธ.ค. 2569 ข้อ 3) — กรอกลงไฟล์ที่ศาลเผยแพร่ ต่อใบ (๔๐ ก.) ของศาล
-(๗) คำร้อง / คำแถลง / คำขอ
-ใช้: build_maps_general2.py <โฟลเดอร์ผล detect: c07_1 c07_2 c40k_1 c40k_2> <forms>"""
+(๗) คำร้อง / คำแถลง / คำขอ · (๑๕) บัญชีพยาน + (๑๕ ทวิ) ใบต่อ
+ใช้: build_maps_general2.py <โฟลเดอร์ผล detect: c07_1 c07_2 c40k_1 c40k_2 c15_1 c15_2 c15b_1 c15b_2> <forms>"""
 import sys, os, json, hashlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mapkit import Form, SIGN
@@ -48,5 +48,27 @@ p2 = [[2] + s for s in full("c07_2")]
 f.extra["body"] = {"lines": p1 + p2, "indent": 72.0, "first_label": "ข้อ ๑", "sign_x": 300.0, "cont": cont_40k(),
                    "pageno": {"x0": 270.0, "x1": 326.0, "y_base": 62.0, "y_cont": [74.0, 62.0]}}
 f.unfilled = [SIGN + " (ผู้ร้อง/ผู้แถลง/ผู้ขอ หน้า ๑ และช่องลงชื่อท้ายเนื้อความ)", "สองบรรทัดท้ายหน้า ๑ ใต้ช่องลงชื่อ ไม่กรอก",
-              "เนื้อความ: หน้า ๑ มี ๔ บรรทัด หน้า ๒ มี ๒๐ บรรทัด หน้า ๓ เป็นต้นไปต่อใบ (๔๐ ก.) ของศาล", "เนื้อความจัดชิดซ้าย ยังไม่กระจายช่องไฟให้ชิดขอบขวา"]
+              "เนื้อความ: หน้า ๑ มี ๔ บรรทัด หน้า ๒ มี ๒๐ บรรทัด หน้า ๓ เป็นต้นไปต่อใบ (๔๐ ก.) ของศาล"]
+f.write()
+
+# ---- (๑๕) บัญชีพยาน + (๑๕ ทวิ) ใบต่อ — ตารางหนึ่งบรรทัดต่อหนึ่งแถว · เส้นตั้งวัดจากภาพ 200 dpi
+ys = lambda n, ids: [next(round(s[3], 1) for s in det(n)["segs"] if s[0] == i) for i in ids]
+cols = lambda *xs: [[round(a + 0.6, 1), round(b - 0.2, 1)] for a, b in zip(xs, xs[1:])]
+f = Form(DET, OUT, "ศาล", "coj_witness_list", "c15", "originals/coj/15_witness_list.pdf", "(๑๕) บัญชีพยาน", 2, A4, CEN)
+f.add("black_no", "คดีหมายเลขดำที่ (เลข)", [9]).add("black_year", "คดีหมายเลขดำ" + YR2, [10], align="left")
+f.add("red_no", "คดีหมายเลขแดงที่ (เลข)", [11]).add("red_year", "คดีหมายเลขแดง" + YR2, [12], align="left")
+f.add("court_name", "ศาล (สคริปต์เติมจากชื่อศาลใน spec)", [13], align="center")
+f.add("day", "วันที่", [14]).add("month", "เดือน", [15], align="center").add("year", "พุทธศักราช (สองหลักท้าย หลัง ๒๕)", [16], align="left")
+f.add("case_type", "ความ (เช่น แพ่ง อาญา)", [17], align="center").add("plaintiff", "โจทก์", [18], align="center").add("defendant", "จำเลย", [19], align="center")
+f.add("filer", "ข้าพเจ้า (ผู้ระบุพยาน พร้อมฐานะ)", [20]).add("count", "ขอระบุพยานรวม (อันดับ)", [21], align="center")
+b = "originals/coj/15bis_witness_list_cont.pdf"
+cb = cols(51.1, 91.8, 254.9, 460.8, 538.2)
+f.extra["table"] = {"groups": [{"p": 1, "ys": ys("c15_1", range(24, 31)), "cols": cols(51.1, 92.2, 243.4, 456.1, 531.4)},
+                               {"p": 2, "ys": ys("c15_2", range(1, 19)), "cols": cols(51.1, 91.8, 242.3, 495.7, 552.6)}],
+    "cont": {"file": b, "sha256": hashlib.sha256(open(os.path.join(ROOT, b), "rb").read()).hexdigest(), "page_count": 2,
+             "groups": [{"p": 1, "ys": ys("c15b_1", range(6, 21)), "cols": cb}, {"p": 1, "ys": ys("c15b_1", (24, 25)), "cols": cb},
+                        {"p": 2, "ys": ys("c15b_2", range(1, 17)), "cols": cb}],
+             "head": {k: [round(v, 1) for v in det("c15b_1")["segs"][i][1:]] for i, k in enumerate(("black_no", "black_year", "red_no", "red_year"))}}}
+f.unfilled = [SIGN + " (ผู้ระบุ ทุกหน้าที่มีเส้นลงชื่อ)", "แถวว่างที่เหลือท้ายตาราง ไม่ขีดปิด",
+              "ตาราง: หน้า ๑ มี ๗ แถว หน้า ๒ มี ๑๘ แถว เกินแล้วต่อใบ (๑๕ ทวิ) ของศาล ใบละ ๓๓ แถว (หน้าและหลัง)"]
 f.write()

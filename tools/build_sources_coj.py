@@ -60,14 +60,15 @@ EXTRA = [
   "file_url": "https://nktc.coj.go.th/th/file/get/file/20260122fb3ce31babb9c1f0bdfa24965aac0833094933.pdf", "fetched": "2026-12-25",
   "remark": "ศาลจังหวัดนครปฐมเผยแพร่ ระบุ ใบแต่งทนายความ (หน้าเดียว) สำหรับระบบ e-Filing (ตั้งแต่ 5 ม.ค. 69 เป็นต้นไป) · ไฟล์ทำ 15 ม.ค. 2569 ขึ้นเว็บ 22 ม.ค. 2569 · ผู้ใช้ยืนยัน 25 ธ.ค. 2569 ว่าแบบ E-Filing มีแบบเดียว ใช้ได้"},
 ]
-# ไฟล์ในชุด form_coj_pdf ที่ไม่พบบนเว็บศาลรุ่นเดียวกัน — ผู้ใช้ยืนยัน 25 ธ.ค. 2569 ว่าดาวน์โหลดชุดนี้จากสำนักงานศาลยุติธรรมด้วยตนเอง (ไม่มีที่อยู่เว็บ)
+# ไฟล์รุ่นใหม่กว่าชุดศาลจังหวัดพัทยา — ผู้ใช้ดาวน์โหลดเอง ตรงกับ form_coj_pdf.zip บนเว็บกลาง coj.go.th (ตรวจ 28 ธ.ค. 2569)
 SELF = [
 ("16 ", "(๑๖)", "16_witness_summons", "d200448025dc55bf9c3ba83c302973b656095168139f817022b41d61ddb3dbd7", ["witness_summons"], "ไฟล์ทำ 22 มี.ค. 2566 · เว็บศาลจังหวัดพัทยามีรุ่นปี 2557"),
 ("17 ", "(๑๗)", "17_doc_summons_criminal", "d0ee1bbab659b6108e0fa35384af22673e5099b545155de5f857a488e8f25858", ["doc_summons_criminal"], "ไฟล์ทำ 22 มี.ค. 2566 · เว็บศาลจังหวัดพัทยามีรุ่นปี 2557"),
 ("18 ", "(๑๘)", "18_doc_order_civil", "055a683ea5c52f76451bf9605fb119420a1f7ce48239b70c0ce35cd125a47d3d", ["doc_order_civil"], "ไฟล์ทำ 22 มี.ค. 2566 · เว็บศาลจังหวัดพัทยามีรุ่นปี 2557"),
-("57 ", "(๕๗)", "57_bail_request", "7d3e76acd23ef50f90a1e8240ea39d925c214215131ddb0192492c989ecaea43", ["bail_request"], "ฉบับ ๓ หน้า ไฟล์ทำ 30 ต.ค. 2565 · ไม่พบรุ่นเดียวกันบนเว็บศาล"),
+("57 ", "(๕๗)", "57_bail_request", "7d3e76acd23ef50f90a1e8240ea39d925c214215131ddb0192492c989ecaea43", ["bail_request"], "ฉบับ ๓ หน้า ไฟล์ทำ 30 ต.ค. 2565"),
 ]
-SELF_SOURCE = "ผู้ใช้ดาวน์โหลดจากสำนักงานศาลยุติธรรมด้วยตนเอง (ชุด form_coj_pdf) ผู้ใช้ยืนยัน 25 ธ.ค. 2569 · ไม่มีที่อยู่เว็บ"
+SELF_SOURCE = "ชุด form_coj_pdf.zip ของสำนักงานศาลยุติธรรม (sha256 ของ zip 4bf76c7d1cb685d29a868a3256a5ca5384012fb24f65d2e917da737837be22b8) ผู้ใช้ดาวน์โหลดด้วยตนเอง · เทียบ sha256 กับไฟล์ใน zip บนเว็บ 28 ธ.ค. 2569 ตรงทุกไบต์"
+CENTRAL = {"url": "https://www.coj.go.th/th/content/category/detail/id/6/cid/21/iid/66", "file_url": "https://www.coj.go.th/th/file/get/file/2025031869e835c9f3bde39914f5054398719674091227.zip"}
 def main():
     src = sys.argv[1]
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -90,7 +91,7 @@ def main():
         dst = f"originals/coj/{slug}.pdf"
         open(os.path.join(root, dst), "wb").write(data)
         files.append({"no": no, "court_filename": m[0], "used_by": used, "file": dst, "sha256": sha, "bytes": len(data),
-                      "source": SELF_SOURCE, "remark": remark, "fetched": FETCHED})
+                      "source": SELF_SOURCE, **CENTRAL, "remark": remark, "fetched": FETCHED})
     for x in EXTRA:
         data = open(os.path.join(root, x["file"]), "rb").read()
         if hashlib.sha256(data).hexdigest() != x["sha256"]: raise SystemExit(f'sha256 ของ {x["file"]} ไม่ตรง')

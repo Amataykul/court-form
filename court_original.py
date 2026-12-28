@@ -94,7 +94,7 @@ def list_sources():
         r = e.get("render")
         if r and r.get("file"):
             seen.add(r["file"])
-            print(f'  {"":34s} ↳ PDF ที่แปลงจากไฟล์ข้างบน: {r["file"]} · sha256 {r.get("sha256", "-")} · {r.get("made", "")[:60]}')
+            print(f'  {"":34s} ↳ {"PDF ที่ปรับจากไฟล์ข้างบน" if r.get("adjusted") else "PDF ที่แปลงจากไฟล์ข้างบน"}: {r["file"]} · sha256 {r.get("sha256", "-")} · {r.get("made", "")[:60]}')
     sp = os.path.join(FORMS, "sources_coj.json")
     if os.path.exists(sp):
         J = json.load(open(sp, encoding="utf-8"))
@@ -541,9 +541,7 @@ def _body_blocks(items, indent, notes, keep=False):
 
 def expand_body(e, M, src, items, notes):
     """จัดเนื้อความลงเส้นบรรทัดของไฟล์ศาล ต่อใบต่อของศาลตามจำนวนที่ต้องใช้ — คืน (แผนที่ช่องที่ขยายแล้ว, ไฟล์ฐานที่ต่อใบต่อแล้ว, ค่าของช่องเนื้อความ)"""
-    import copy, atexit, shutil
-    from playwright.sync_api import sync_playwright
-    from pypdf import PdfReader, PdfWriter
+    import copy
     B = M["body"]
     C = B["cont"]
     cpath = original_path({"original": C})       # ข้างสคริปต์ → แคช → ดึงจากคลัง · sha256 ไม่ตรงให้หยุด (ระบบไม่วาดใบต่อขึ้นเอง)
@@ -570,17 +568,7 @@ def expand_body(e, M, src, items, notes):
         for (x0, x1, y) in C["pages"][k % len(C["pages"])]:
             lines.append(dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y))
     pt = float(M.get("font_pt", 16))
-    html = f'<!doctype html><html lang="th"><head><meta charset="utf-8"><style>{font_css()}body{{font-family:{cf.FONT_FAMILY}}}</style></head><body></body></html>'
-    with sync_playwright() as pw:
-        br = pw.chromium.launch()
-        pg = br.new_page()
-        pg.set_content(html)
-        # ฟอนต์โหลดเมื่อมีข้อความใช้เท่านั้น — สั่งโหลดก่อนวัดความกว้าง ไม่เช่นนั้นจะวัดด้วยฟอนต์สำรอง
-        pg.evaluate(f"async () => {{ await document.fonts.load('{pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.load('bold {pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.ready; }}")
-        if not pg.evaluate("document.fonts.check('16pt CourtThai', 'ก')"):
-            raise SystemExit("โหลดฟอนต์ TH Sarabun สำหรับวัดความกว้างบรรทัดไม่ได้ — ไม่ทำไฟล์")
-        res = pg.evaluate(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True))])
-        br.close()
+    res = _measure(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True))], pt)
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
     M2 = copy.deepcopy(M)
@@ -622,21 +610,157 @@ def expand_body(e, M, src, items, notes):
             M2["fields"][f"pageno_{p}"] = dict(label=f"เลขหน้า {p}", p=p, segs=[[PN["x0"], PN["x1"], y]], align="center")
             vals[f"pageno_{p}"] = cf.th_text(str(p))
     # ไฟล์ฐาน = ไฟล์แบบของศาล + ใบต่อของศาลตามจำนวนหน้าที่ใช้
-    tmp = tempfile.mkdtemp(prefix="court_body_")
-    atexit.register(shutil.rmtree, tmp, True)
-    w = PdfWriter()
-    for page in PdfReader(src).pages:
-        w.add_page(page)
-    for k in range(max(0, last_p - base_pages)):
-        w.add_page(PdfReader(cpath).pages[k % len(C["pages"])])
-    out = os.path.join(tmp, "base.pdf")
-    with open(out, "wb") as fh:
-        w.write(fh)
+    out = _compose(src, cpath, max(0, last_p - base_pages), len(C["pages"]))
     M2["pages"] = max(base_pages, last_p)
     if last_p > base_pages:
         notes.append(f'เนื้อความต่อใบต่อของศาล ({os.path.basename(C["file"])}) {cf.th_text(str(last_p - base_pages))} หน้า — เปิดภาพตรวจรอยต่อทุกหน้า')
     M2.pop("body")
     return M2, out, vals
+
+
+# ---------------------------------------------------------------- ตารางหลายแถวบนไฟล์ของศาล + ใบต่อ (บัญชีพยาน)
+# แผนที่ตั้ง "table": {"groups": [{"p", "ys": [เส้นล่างของแต่ละแถว], "cols": [[x0, x1], …]}, …], "cont": {file, sha256, page_count, groups, head: {ช่องหัวใบต่อ: [x0, x1, y]}}}
+# spec ตั้ง "rows": [{"no", "name", "address": [บรรทัดบน, บรรทัดล่าง], "note", "summary": true|false}]
+TABLE_JS = r"""
+(args) => {
+  const [cells, PT] = args;                    // cells: [[บรรทัดบังคับ, …], กว้าง]
+  const seg = new Intl.Segmenter('th', {granularity: 'word'});
+  const meas = document.createElement('span');
+  meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0;font-size:' + PT + 'pt';
+  document.body.appendChild(meas);
+  const width = t => { meas.textContent = t; return meas.getBoundingClientRect().width * 72 / 96; };
+  const cut = t => [...seg.segment(t)].map(s => s.segment);
+  const toks = (t, w) => {                     // ช่วง \uE001…\uE002 ห้ามตัด เว้นช่วงที่ยาวกว่าช่องจริง
+    const out = []; let depth = 0, buf = '';
+    const put = keep => { if (buf) { if (keep && width(buf) <= w) out.push(buf); else out.push(...cut(buf)); } buf = ''; };
+    for (const ch of t) {
+      if (ch === '\uE001') { if (depth === 0) put(false); depth++; }
+      else if (ch === '\uE002') { depth = Math.max(0, depth - 1); if (depth === 0) put(true); }
+      else buf += ch;
+    }
+    put(false); return out;
+  };
+  const wrap = (t, w) => {
+    const lines = []; let cur = '';
+    for (const x of toks(t, w)) {
+      if (width((cur + x).trimEnd()) <= w) { cur += x; continue; }
+      if (cur.trim()) lines.push(cur.trim());
+      if (width(x.trim()) > w) return null;
+      cur = x.trimStart();
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    return lines;
+  };
+  const out = cells.map(([ts, w]) => { const r = []; for (const t of ts) { const x = wrap(t, w); if (!x) return null; r.push(...x); } return r; });
+  meas.remove(); return out;
+}
+"""
+
+
+def _measure(js, args, pt):
+    """วัดความกว้างด้วยฟอนต์ของแบบ — โหลดฟอนต์ก่อนเสมอ ไม่เช่นนั้นวัดด้วยฟอนต์สำรอง"""
+    from playwright.sync_api import sync_playwright
+    html = f'<!doctype html><html lang="th"><head><meta charset="utf-8"><style>{font_css()}body{{font-family:{cf.FONT_FAMILY}}}</style></head><body></body></html>'
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        pg = br.new_page()
+        pg.set_content(html)
+        pg.evaluate(f"async () => {{ await document.fonts.load('{pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.load('bold {pt}pt CourtThai', 'กขค ๑๒๓ abc'); await document.fonts.ready; }}")
+        if not pg.evaluate("document.fonts.check('16pt CourtThai', 'ก')"):
+            raise SystemExit("โหลดฟอนต์ TH Sarabun สำหรับวัดความกว้างบรรทัดไม่ได้ — ไม่ทำไฟล์")
+        res = pg.evaluate(js, args)
+        br.close()
+    return res
+
+
+def _compose(src, cpath, extra, cont_pages):
+    """ไฟล์ฐาน = ไฟล์แบบของศาล + ใบต่อของศาล extra หน้า"""
+    import atexit, shutil
+    from pypdf import PdfReader, PdfWriter
+    tmp = tempfile.mkdtemp(prefix="court_body_")
+    atexit.register(shutil.rmtree, tmp, True)
+    w = PdfWriter()
+    for page in PdfReader(src).pages:
+        w.add_page(page)
+    for k in range(extra):
+        w.add_page(PdfReader(cpath).pages[k % cont_pages])
+    out = os.path.join(tmp, "base.pdf")
+    with open(out, "wb") as fh:
+        w.write(fh)
+    return out
+
+
+def expand_table(e, M, src, rows, raw, notes):
+    """จัดรายการลงแถวของตารางในไฟล์ศาล หนึ่งบรรทัดต่อหนึ่งแถว รายการเดียวไม่แยกข้ามตาราง — เกินแล้วต่อใบต่อของศาลทั้งใบ (หน้าและหลัง)"""
+    import copy
+    T, C = M["table"], M["table"]["cont"]
+    base_pages, pt = M["pages"], float(M.get("font_pt", 16))
+    PADC, TIGHT = 3.0, 15.0        # TIGHT: ข้อความที่ล้นช่องเล็กน้อยยอมย่อได้ถึง ๑๕ pt แทนการขึ้นแถวใหม่
+    def groups():
+        for g in T["groups"]:
+            yield dict(g, p=g["p"])
+        for k in range(30):
+            for g in C["groups"]:
+                yield dict(g, p=base_pages + k * C["page_count"] + g["p"])
+    # ความกว้างช่องของแต่ละตารางต่างกัน — จัดบรรทัดแยกตามชุดความกว้าง
+    allg = T["groups"] + C["groups"]
+    sets = sorted({json.dumps(g["cols"]) for g in allg})
+    cells = []
+    for r in rows:
+        nm = cf.th_text(str(r.get("name", "")))
+        tk = nm.split()
+        if not r.get("summary") and 2 <= len(tk) <= 4 and not re.search(r"[0-9๐-๙/]", nm):      # ชื่อบุคคล: ตัดได้เฉพาะช่องว่าง
+            nm = " ".join(f"\uE001{x}\uE002" for x in tk)
+        else:
+            nm = protect(nm)
+        for j, ts in enumerate(([cf.th_text(str(r.get("no", "")))], [nm], [protect(cf.th_text(str(a))) for a in r.get("address", []) if str(a).strip()],
+                                [protect(cf.th_text(str(r.get("note", ""))))])):
+            cells.append([t for t in ts if t.strip()])
+    args = [[c, round((json.loads(k)[i % 4][1] - json.loads(k)[i % 4][0] - 2 * PADC) * pt / TIGHT - 0.5, 2)] for k in sets for i, c in enumerate(cells)]
+    flat = _measure(TABLE_JS, [args, pt], pt)
+    res = {k: flat[n * len(cells):(n + 1) * len(cells)] for n, k in enumerate(sets)}
+    M2, vals = copy.deepcopy(M), {}
+    lab = ("อันดับ", "ชื่อและสกุลพยาน", "ที่อยู่", "หมายเหตุ")
+    gi = groups(); g = next(gi); at = 0; last_p = base_pages
+    big = max(len(x["ys"]) for x in allg)
+    for i, r in enumerate(rows):
+        who = r.get("name") or f"รายการที่ {i + 1}"
+        while True:
+            cs = res[json.dumps(g["cols"])][4 * i:4 * i + 4]
+            if any(c is None for c in cs):
+                raise SystemExit(f'ตาราง: "{who}" มีคำที่ยาวกว่าความกว้างช่อง — ไม่ทำไฟล์ ให้ย่อหรือเว้นวรรค')
+            h = max(1, max(len(c) for c in cs))
+            if h > big:
+                raise SystemExit(f'ตาราง: "{who}" ยาว {h} แถว เกินตารางหนึ่งหน้า ({big} แถว) — ไม่ทำไฟล์ ให้ย่อข้อความ')
+            if at + h <= len(g["ys"]):
+                break
+            g = next(gi, None); at = 0
+            if g is None:
+                raise SystemExit("ตาราง: รายการเกินจำนวนใบต่อที่รองรับ — ไม่ทำไฟล์")
+        last_p = max(last_p, g["p"])
+        for j, c in enumerate(cs):
+            x0, x1 = g["cols"][j]
+            for k, t in enumerate(c):
+                n = f"row_{i + 1:03d}_{j}_{k}"
+                M2["fields"][n] = dict(label=f"ตาราง รายการที่ {i + 1} {lab[j]}", p=g["p"], segs=[[round(x0 + PADC - 3, 2), round(x1, 2), g["ys"][at + k]]],
+                                       align="center" if j == 0 else "left", min_pt=TIGHT - 0.5)
+                vals[n] = t
+        at += h
+    sheets = -(-(last_p - base_pages) // C["page_count"]) if last_p > base_pages else 0
+    for k in range(sheets):
+        for key, sg in C["head"].items():
+            if str(raw.get(key) or "").strip():
+                n = f"{key}_cont{k + 1}"
+                M2["fields"][n] = dict(M["fields"][key], p=base_pages + k * C["page_count"] + 1, segs=[sg])
+                vals[n] = raw[key]
+    extra = sheets * C["page_count"]
+    if extra:
+        cpath = original_path({"original": C})      # sha256 ไม่ตรงหรือไม่มีไฟล์ให้หยุด ห้ามวาดใบต่อขึ้นเอง
+        src = _compose(src, cpath, extra, C["page_count"])
+        notes.append(f'รายการต่อใบต่อของศาล ({os.path.basename(C["file"])}) {cf.th_text(str(sheets))} ใบ — เปิดภาพตรวจทุกหน้า')
+    M2["pages"] = base_pages + extra
+    M2.pop("table")
+    return M2, src, vals
 
 
 def fill(spec_path, out_pdf):
@@ -681,6 +805,13 @@ def fill(spec_path, out_pdf):
         raw.update(body_vals)
     elif S.get("body"):
         raise SystemExit(f'แบบ {e["id"]} ไม่มีส่วนเนื้อความ — ไม่ต้องใส่ "body"')
+    if M.get("table"):
+        if not S.get("rows"):
+            raise SystemExit(f'แบบ {e["id"]} ต้องมี "rows" (รายการในตาราง) ใน spec')
+        M, src, tvals = expand_table(e, M, src, S["rows"], raw, body_notes)
+        raw.update(tvals)
+    elif S.get("rows"):
+        raise SystemExit(f'แบบ {e["id"]} ไม่มีตาราง — ไม่ต้องใส่ "rows"')
     # แบบที่ไฟล์เดียวรวมเอกสารหลายฉบับ (เช่น คำร้อง ๔๔/๑ กับคำร้องขอเข้าร่วมเป็นโจทก์): แผนที่ตั้ง "parts": [{"label", "pages"}]
     # ฉบับใดผู้ใช้ไม่ได้กรอกช่องใดเลย ตัดหน้าของฉบับนั้นออกจากผลลัพธ์ทั้งฉบับ ไม่ปล่อยหน้าที่มีแต่ชื่อศาลที่ระบบเติมเองติดออกไป
     drop_pages, run_warnings = set(), []
@@ -984,7 +1115,8 @@ def fill(spec_path, out_pdf):
     if "render" in e:
         r = e["render"]
         print(f'ฐานที่กรอก: {r["file"]} · {r["made"]} · sha256 {r["sha256"][:16]}… ตรงทะเบียน — '
-              'ศาลเผยแพร่แบบนี้เป็นไฟล์ Word ต้องบอกผู้ใช้ว่า PDF ฐานแปลงจากไฟล์ของศาลโดยไม่แก้เนื้อหา')
+              + ('ต้องบอกผู้ใช้ว่าฐานที่กรอกปรับตำแหน่งจากไฟล์ของศาลตามที่ระบุ' if r.get("adjusted") else
+                 'ศาลเผยแพร่แบบนี้เป็นไฟล์ Word ต้องบอกผู้ใช้ว่า PDF ฐานแปลงจากไฟล์ของศาลโดยไม่แก้เนื้อหา'))
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
