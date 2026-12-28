@@ -2320,6 +2320,23 @@
     "sha256": "4391a02829dc2e0f588067b5e26fb6746dbabe613c3fd64b2d5f60f99036d9c9"
    },
    "map": "coj_request.json"
+  },
+  {
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "status": "fill",
+   "id": "coj_witness_list",
+   "title": "(๑๕) บัญชีพยาน",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · รายการต่อใบ (๑๕ ทวิ) ของศาล · แผนที่ช่อง 28 ธ.ค. 2569 (tools/build_maps_general2.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112152a171b56ae74a119f8c4f97141eef4d4094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/15_witness_list.pdf",
+    "sha256": "c1ead36da9278c64d1bffad1dc7bdc156fa66290f525021e7be23e2aa2043dab"
+   },
+   "map": "coj_witness_list.json"
   }
  ]
 }

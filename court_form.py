@@ -4254,7 +4254,7 @@ def _year4(y):
 def _routed_fields(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
-    if form not in ("proxy", "lawyer_appointment", "request"):
+    if form not in ("proxy", "lawyer_appointment", "request", "witness_list"):
         return None
     d = S.get("date", {})
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
@@ -4282,6 +4282,18 @@ def _routed_fields(S):
                     F[f"strike_{part}_{code}"] = "x"
         body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f.get("name")))
         return "coj_request", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
+    if form == "witness_list":
+        ws = [P_(w) for w in S["witnesses"]]
+        n_wit = len([w for w in ws if not w.get("summary")])
+        rows = [{"no": "" if w.get("summary") else th(w.get("no", i)), "name": w.get("name", ""), "address": [w.get(k, "") for k in ("address1", "address2")],
+                 "note": w.get("note", ""), "summary": bool(w.get("summary"))} for i, w in enumerate(ws, 1)]
+        rows += [{"no": "", "name": x, "summary": True} for x in S.get("summary", [])]      # แถวสรุป ไม่มีเลขอันดับ ไม่นับ
+        F.update(filer=S.get("filer_line", ""), count=th(n_wit))
+        if S.get("signer_label", "ผู้ระบุ") != "ผู้ระบุ":
+            dropped.append(f'signer_label "{S["signer_label"]}" (แบบของศาลพิมพ์คำว่า ผู้ระบุ ไว้แล้ว)')
+        if S.get("signer_name"):
+            dropped.append("signer_name (ชื่อใต้เส้นลงชื่อ)")
+        return "coj_witness_list", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, {"rows": rows}
     if form == "proxy":
         g, r = with_default(S["grantor"]), with_default(S["grantee"])
         F.update(grantor=(g.get("name", "") + " " + g.get("role_text", "")).strip(), grantor_id=g.get("id", ""),
@@ -4357,7 +4369,7 @@ def render_via_original(S, routed, out_pdf, out_docx):
         write_docx(S, out_docx, docx_title(S))
     import tempfile, subprocess
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **({"body": body} if body else {})), tf, ensure_ascii=False)
+        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **(body if isinstance(body, dict) else {"body": body} if body else {})), tf, ensure_ascii=False)
     try:
         rc = subprocess.run([sys.executable, co, tf.name, out_pdf]).returncode
     finally:
