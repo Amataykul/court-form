@@ -212,7 +212,8 @@ FILL_JS = r"""
   const width = (t, pt) => { meas.style.fontSize = pt + 'pt'; meas.textContent = t; return meas.getBoundingClientRect().width; };
   // ช่วงที่ห้ามตัดกลาง (\uE001…\uE002) มาจาก protect_ranges ฝั่ง Python — ลองแบบคงช่วงก่อนจนถึงขนาดต่ำสุด แล้วจึงยอมตัดตามคำ
   const toks = (t, keep) => {
-    const cut = x => [...seg.segment(x)].map(s => s.segment);
+    // การขึ้นบรรทัดที่ผู้ใช้พิมพ์มา (\n) เป็นคำสั่งขึ้นบรรทัดใหม่ของช่อง — แยกเป็นโทเคน '\n' ตัวเดียว ไม่ปล่อยให้ตัวอักษร \n ไปอยู่ในบรรทัด (จะกลายเป็นสองบรรทัดซ้อนล้นช่อง)
+    const cut = x => x.split(/[ \t]*\n[ \t\n]*/).flatMap((para, k) => (k ? ['\n'] : []).concat([...seg.segment(para)].map(s => s.segment)));
     if (!keep) return cut(t.replace(/[\uE001\uE002]/g, ''));
     const out = [], re = /\uE001([^\uE002]*)\uE002/g; let last = 0, m;
     while ((m = re.exec(t))) { out.push(...cut(t.slice(last, m.index)), m[1]); last = re.lastIndex; }
@@ -226,7 +227,12 @@ FILL_JS = r"""
     for (const ln of lines) {
       const w = ln.getBoundingClientRect().width;
       let cur = '';
-      while (i < words.length && width((cur + words[i]).trimEnd(), pt) <= w) { cur += words[i]; i++; }
+      while (i < words.length) {
+        if (words[i] === '\n') { i++; if (cur.trim() !== '') break; continue; }   // ขึ้นบรรทัดใหม่ · ต้นบรรทัดอยู่แล้วไม่เว้นบรรทัดเปล่า
+        if (width((cur + words[i]).trimEnd(), pt) > w) break;
+        cur += words[i]; i++;
+      }
+      while (i < words.length && words[i] === '\n') i++;                          // \n ท้ายข้อความหรือตรงรอยตัดบรรทัดพอดี ไม่กินบรรทัดเพิ่ม
       parts.push(cur.trim());
     }
     return {parts, i};
@@ -251,7 +257,9 @@ FILL_JS = r"""
   for (const name of Object.keys(groups)) {
     const g = groups[name];
     if (g.dataset.own !== '1') continue;            // ช่องต่อที่ผู้ใช้ไม่ได้กรอก — รับข้อความไหลจากช่องก่อนหน้าเท่านั้น
-    const text = g.dataset.text, prot = g.dataset.prot || text, base = parseFloat(g.dataset.pt), floor = parseFloat(g.dataset.min);
+    const multi = main(g).length > 1;
+    // ช่องบรรทัดเดียว: การขึ้นบรรทัดในค่าที่ส่งมาถือเป็นช่องว่าง (ช่องมีบรรทัดเดียว)
+    const text = multi ? g.dataset.text : g.dataset.text.replace(/\s*\n\s*/g, ' '), prot = g.dataset.prot || text, base = parseFloat(g.dataset.pt), floor = parseFloat(g.dataset.min);
     let lines = main(g);
     if (lines.length === 1) {
       const al = alts(g), lim = al.length ? parseFloat(g.dataset.altmin) : floor;

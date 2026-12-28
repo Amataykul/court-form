@@ -4313,11 +4313,16 @@ def render_via_original(S, routed, out_pdf, out_docx):
     fid, fields, dropped, body = routed
     here = os.path.dirname(os.path.abspath(__file__))
     co = os.path.join(here, "court_original.py")
-    if not os.path.exists(co) or not os.path.exists(os.path.join(here, "forms", fid + ".json")):
-        print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
-        print(f'  - แบบ {S["form"]} กรอกลงไฟล์ที่ศาลเผยแพร่ ({fid}) แต่ไม่พบ court_original.py หรือโฟลเดอร์ forms/ originals/ ข้างสคริปต์ — '
-              "ดึง repo court-form ทั้งชุด (git clone https://github.com/Amataykul/court-form) แล้วรันใหม่ · ระบบไม่วาดแบบและไม่ทำตราครุฑขึ้นเอง")
-        sys.exit(2)
+    if not os.path.exists(co):             # ดึง court_form.py มาไฟล์เดียวตามคู่มือ — ดึงคู่ของมันให้เอง (ทะเบียน แผนที่ช่อง ไฟล์ศาล court_original.py ดึงเอง)
+        import urllib.request
+        try:
+            urllib.request.urlretrieve("https://raw.githubusercontent.com/Amataykul/court-form/main/court_original.py", co + ".part")
+            os.replace(co + ".part", co)
+        except Exception as ex:
+            print("คำเตือน — ต้องแก้ก่อนส่งไฟล์:")
+            print(f'  - แบบ {S["form"]} กรอกลงไฟล์ที่ศาลเผยแพร่ ({fid}) แต่ไม่พบ court_original.py ข้างสคริปต์ และดึงจากคลังไม่ได้ ({ex}) — '
+                  "ดึง repo court-form ทั้งชุด (git clone https://github.com/Amataykul/court-form) แล้วรันใหม่ · ระบบไม่วาดแบบและไม่ทำตราครุฑขึ้นเอง")
+            sys.exit(2)
     if out_docx:
         assemble(S)                    # ใช้เฉพาะเนื้อความของร่าง Word (ไม่มีครุฑ ไม่ใช่แบบพิมพ์ศาล)
         write_docx(S, out_docx, docx_title(S))
