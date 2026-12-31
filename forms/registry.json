@@ -747,6 +747,159 @@
    "map": "coj_bail_request.json"
   },
   {
+   "id": "coj_testimony",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๑) คำเบิกความพยาน",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215cd63fec19793c4f79957627bb061d7e0094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/21_testimony.pdf",
+    "sha256": "eb686a3d156e4fa15415e7bcec0c6227ec9755c8f2cfc88408f3d5f6f1476dc3"
+   },
+   "map": "coj_testimony.json"
+  },
+  {
+   "id": "coj_inquiry_notice",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๙ ตรี) หมายนัดไต่สวนมูลฟ้อง",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/2021121512b63bdf3131fcc288aca6571712c228094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/19ter_inquiry_notice.pdf",
+    "sha256": "6d863255227d21696b042681a27fe1517db25ffb851b286a49c56cf91418b21a"
+   },
+   "map": "coj_inquiry_notice.json"
+  },
+  {
+   "id": "coj_notice",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๙) หมายนัด",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215bfed8802c1b8496ccf3257ed1996bd22094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/19_notice.pdf",
+    "sha256": "b20c241979bb66026992953a76f471ff6f77122e416fa879829aea4591a829c6"
+   },
+   "map": "coj_notice.json"
+  },
+  {
+   "id": "coj_doc_order_civil",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๘) คำสั่งเรียกพยานเอกสารหรือพยานวัตถุ (คดีแพ่ง)",
+   "status": "fill",
+   "note": "ไฟล์ในชุดแบบพิมพ์ที่สำนักงานศาลยุติธรรมเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://www.coj.go.th/th/content/category/detail/id/6/cid/21/iid/66",
+    "file_url": "https://www.coj.go.th/th/file/get/file/2025031869e835c9f3bde39914f5054398719674091227.zip",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/18_doc_order_civil.pdf",
+    "sha256": "055a683ea5c52f76451bf9605fb119420a1f7ce48239b70c0ce35cd125a47d3d"
+   },
+   "map": "coj_doc_order_civil.json"
+  },
+  {
+   "id": "coj_doc_summons_criminal",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๗) หมายเรียกพยานเอกสารหรือพยานวัตถุ (คดีอาญา)",
+   "status": "fill",
+   "note": "ไฟล์ในชุดแบบพิมพ์ที่สำนักงานศาลยุติธรรมเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://www.coj.go.th/th/content/category/detail/id/6/cid/21/iid/66",
+    "file_url": "https://www.coj.go.th/th/file/get/file/2025031869e835c9f3bde39914f5054398719674091227.zip",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/17_doc_summons_criminal.pdf",
+    "sha256": "d0ee1bbab659b6108e0fa35384af22673e5099b545155de5f857a488e8f25858"
+   },
+   "map": "coj_doc_summons_criminal.json"
+  },
+  {
+   "id": "coj_witness_summons",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๖) หมายเรียกพยานบุคคล",
+   "status": "fill",
+   "note": "ไฟล์ในชุดแบบพิมพ์ที่สำนักงานศาลยุติธรรมเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://www.coj.go.th/th/content/category/detail/id/6/cid/21/iid/66",
+    "file_url": "https://www.coj.go.th/th/file/get/file/2025031869e835c9f3bde39914f5054398719674091227.zip",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/16_witness_summons.pdf",
+    "sha256": "d200448025dc55bf9c3ba83c302973b656095168139f817022b41d61ddb3dbd7"
+   },
+   "map": "coj_witness_summons.json"
+  },
+  {
+   "id": "coj_summons_criminal",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๔) หมายเรียกคดีอาญา",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112153c0c0080a6f0cafdd298ff96f6214759094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/14_summons_criminal.pdf",
+    "sha256": "303fd7536b70d03aabcfd79127e509f4273d03cb3c758a6a6f8c87953dd44c99"
+   },
+   "map": "coj_summons_criminal.json"
+  },
+  {
+   "id": "coj_summons_civil",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๓) หมายเรียกคดีแพ่งสามัญ",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112158c7fedbcf5e7f8d0a6b064cbdb6f1add094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/13_summons_civil.pdf",
+    "sha256": "7d30bdcc6c078d4f63011acb0e267b4a72157563b4b9052d16ecf31c0966d803"
+   },
+   "map": "coj_summons_civil.json"
+  },
+  {
+   "id": "coj_summons_minor",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๑๒) หมายเรียกคดีมโนสาเร่หรือคดีไม่มีข้อยุ่งยาก",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_writs.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112153401b66a1cb550e067646811d49b7d53094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/12_summons_minor.pdf",
+    "sha256": "8937a48a9aca38da0fa5a98b26cb4959fb721b52f73288b3cad7f3c6567fac44"
+   },
+   "map": "coj_summons_minor.json"
+  },
+  {
    "id": "lbc_request",
    "court": "ศาลแรงงาน",
    "court_family": "ศาลแรงงาน",
@@ -875,7 +1028,11 @@
     "file": "originals/lbc/power_of_attorney.pdf",
     "sha256": "9e36463ce193bbf8fe1a9aa3250426d931b516ea053e6bdf758c860a92f46e88"
    },
-   "map": "lbc_power_of_attorney.json"
+   "map": "lbc_power_of_attorney.json",
+   "not_for": {
+    "ศาลแรงงานภาค ๑": "lb1_poa",
+    "ศาลแรงงานภาค ๗": "lb7_poa"
+   }
   },
   {
    "id": "lbc_rg1_complaint",
@@ -1045,6 +1202,36 @@
     "sha256": "bce44f1f072094e9ff66c11890010915f2517af9a998194a163265e243fac3cd",
     "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
    }
+  },
+  {
+   "id": "lb1_poa",
+   "court": "ศาลแรงงานภาค ๑",
+   "title": "หนังสือมอบอำนาจในการดำเนินคดี",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๑ (ศาลลงรายการ 21 ส.ค. 2568) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของอีกภาคและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
+   "original": {
+    "url": "https://lblbrc.coj.go.th/th/content/category/detail/id/35/cid/2772/iid/505404",
+    "file_url": "https://lblbrc.coj.go.th/th/file/get/file/2025082199e87056f90d8eb27628403cff8fdb94102902.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r1_poa.pdf",
+    "sha256": "3ceb9d8ace39d36a749f17d1ca4f4dfd29c2561ff9df97c8489e4a2d2c387104"
+   },
+   "map": "lb1_poa.json"
+  },
+  {
+   "id": "lb7_poa",
+   "court": "ศาลแรงงานภาค ๗",
+   "title": "หนังสือมอบอำนาจ",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๗ (ไฟล์ของศาลลงวันที่ 18 เม.ย. 2567) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของอีกภาคและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
+   "original": {
+    "url": "https://lbkcbc.coj.go.th/th/content/category/detail/id/35/cid/9717/iid/305271",
+    "file_url": "https://lbkcbc.coj.go.th/th/file/get/file/202404196703c66f5c7b0ee5c2d37e3823cdde65111832.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r7_poa.pdf",
+    "sha256": "87623cd85f695281a48861e5ff319a79bb829b45614c103b86af0f0300957f4f"
+   },
+   "map": "lb7_poa.json"
   }
  ]
 }

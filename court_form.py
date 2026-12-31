@@ -3740,7 +3740,65 @@ def _routed_lbc(S):
 GENERAL_ROUTED = ("proxy", "lawyer_appointment", "request", "answer", "witness_list",
                   # 31 ธ.ค. 2569 (tools/build_maps_general3.py)
                   "complaint", "appeal", "appeal_reply", "dika", "dika_reply", "settlement", "witness_statement", "property_list",
-                  "bail_request", "bail_contract")
+                  "bail_request", "bail_contract",
+                  # 31 ธ.ค. 2569 (tools/build_maps_writs.py) — ทางปฏิบัติศาลให้ทนายความทำไปพร้อมคำร้อง
+                  "summons_minor", "summons_civil", "summons_criminal", "witness_summons", "doc_summons_criminal", "doc_order_civil",
+                  "notice", "inquiry_notice", "testimony")
+WRIT_ROUTED = GENERAL_ROUTED[-9:]
+
+
+def _routed_writs(S, form, F, pl, df):
+    """หมายเรียก หมายนัด คำเบิกความพยาน — กรอกลงไฟล์ของศาล คีย์ spec เดิม · ช่องผู้พิพากษา ผู้รับหมาย ผู้ส่งหมาย วันรับหมาย เว้นว่างเสมอ"""
+    dropped = []
+    clean = lambda x: {k: v for k, v in x.items() if str(v or "").strip()}
+    PRINTED = {"summons_minor": "แพ่ง", "summons_civil": "แพ่ง", "doc_order_civil": "แพ่ง", "summons_criminal": "อาญา", "doc_summons_criminal": "อาญา", "inquiry_notice": "อาญา"}
+    kind = str(S.get("case_kind", "")).strip()
+    if form in PRINTED:
+        F.pop("case_type", None)
+        if kind and PRINTED[form] not in kind:
+            raise SystemExit(f'แบบ {FORMS[form]} ศาลพิมพ์คำว่า ความ{PRINTED[form]} ไว้ แต่ case_kind = "{kind}" — เลือกแบบให้ตรงกับประเภทคดี')
+    if S.get("side_labels") and list(S["side_labels"]) != ["โจทก์", "จำเลย"]:
+        dropped.append(f'side_labels {" / ".join(S["side_labels"])} (แบบของศาลพิมพ์คำว่า โจทก์ จำเลย ไว้แล้ว)')
+    if form == "testimony":
+        w = P_(S["witness"]) if S.get("witness") else {}
+        F.update(witness_name=w.get("name", ""), birth_day=w.get("birth_day", ""), birth_month=w.get("birth_month", ""), birth_year=_year4(w.get("birth_year", "")),
+                 age=w.get("age", ""), occupation=w.get("occupation", ""), domicile=w.get("domicile", ""), relation=w.get("relation", ""))
+        body = [b for b in S.get("body") or [] if not (isinstance(b, dict) and (b.get("sign2") or b.get("signs")))]
+        return "coj_testimony", clean(F), dropped, body or None
+    to = to_person(S, "defendants" if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") else None)
+    if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") and S.get("to") is None and len([d for d in df if d.get("name")]) > 1:
+        S["_route_note"] = f"คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to.get('name')} คนเดียว — ต้องทำหมายแยกคนละฉบับ (ใส่ to ทีละคน)"
+    F.update({"to": to.get("name", "")}, **{k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
+    if not to.get("name"):
+        S["_route_note"] = "ยังไม่ระบุผู้รับหมาย (to) — ช่อง หมายถึง เว้นว่าง ให้ถามผู้ใช้"
+    h, dl = S.get("hearing") or {}, S.get("deadline") or {}
+    when_ = lambda pre, d: {pre + "_day": d.get("day", ""), pre + "_month": d.get("month", ""), pre + "_year": yy(d.get("year", "")), pre + "_time": d.get("time", "")}
+    if form in ("doc_summons_criminal", "doc_order_civil"):
+        x = when_("deadline", dl); x.pop("deadline_time")
+        F.update(x, items=S.get("items", ""), send_text=S.get("send_text", ""), send_to=S.get("send_to", S.get("court", "")))
+    else:
+        F.update(when_("hearing", h))
+    if form in ("witness_summons", "doc_summons_criminal", "doc_order_civil"):
+        cb = str(S.get("cited_by", "")).strip()
+        m = re.search(r"(?<=\s)((?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน)(?:ที่\s?[๐-๙0-9]+)?)$", cb)
+        if m:                                       # ช่อง ด้วย…โดย… ของศาลแคบ และหัวหมายมีชื่อคู่ความแล้ว — ลงเฉพาะฐานะ
+            dropped.append(f'ชื่อในช่อง ด้วย (ใส่มา "{cb}" ลงเฉพาะฐานะ {m.group(1)} เพราะหัวหมายมีชื่อคู่ความแล้ว)')
+            cb = m.group(1)
+        F.update(cited_by=cb, lawyer=S.get("lawyer", "") if isinstance(S.get("lawyer", ""), str) else P_(S["lawyer"]).get("name", ""), lawyer_of=S.get("lawyer_of", ""))
+    if form not in ("summons_minor", "summons_civil"):
+        F.update(contact_court=S.get("contact_court", S.get("court", "")), contact_phone=S.get("contact_phone", ""))
+    else:
+        F["mediation_phone"] = S.get("mediation_phone", "")
+    if form == "summons_minor":
+        F.update(charge_summary=S.get("charge_summary", ""), claim_baht=S.get("claim_baht", ""), claim_satang=S.get("claim_satang", ""))
+    if form == "summons_criminal":
+        F["counts"] = S.get("counts", "")
+        S["_route_note"] = " · ".join(x for x in (S.get("_route_note"), "ไฟล์ (๑๔) ที่ศาลเผยแพร่พิมพ์หัวหมายขาด เหลือคำว่า ในพระปรมาภิไธยพร (คำว่า ะมหากษัตริย์ หายไป) — ระบบไม่แก้ตัวพิมพ์ของศาล ให้ผู้ใช้ตรวจกับศาลก่อนยื่น") if x)
+    if form == "notice":
+        F["purpose"] = S.get("purpose", "")
+    if form == "witness_summons" and S.get("facts"):
+        F["facts"] = S["facts"] if isinstance(S["facts"], str) else "\n".join(map(str, S["facts"]))
+    return "coj_" + form, clean(F), dropped, None
 
 
 def _routed_general3(S, form, F, pl, df):
@@ -3891,6 +3949,8 @@ def _routed_general(S):
          "case_type": S.get("case_kind", ""), "plaintiff": side_name(pl) if pl[0].get("name") else "",
          "defendant": side_name(df) if df[0].get("name") else ""}
     dropped = []
+    if form in WRIT_ROUTED:
+        return _routed_writs(S, form, F, pl, df)
     if form in GENERAL_ROUTED[5:]:
         return _routed_general3(S, form, F, pl, df)
     if form == "request":
