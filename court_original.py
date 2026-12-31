@@ -122,6 +122,25 @@ def entry(form_id):
     return None
 
 
+# หนังสือมอบอำนาจของศาลแรงงาน (ผู้ใช้กำหนด 31 ธ.ค. 2569: มีหลายแบบ ต้องเรียกให้ถูกศาล) — ใช้รหัสกลาง labor_poa แล้วสคริปต์เลือกจาก court
+LABOR_POA = {1: "lb1_poa", 5: "lb5_poa", 7: "lb7_poa"}
+LABOR_POA_ALL = set(LABOR_POA.values()) | {"lbc_power_of_attorney", "labor_poa"}
+
+
+def labor_poa_pick(form, court):
+    """(รหัสแบบ, ชื่อศาลเต็ม) ของหนังสือมอบอำนาจตามศาลแรงงานที่จะยื่น — ระบุรหัสของศาลอื่นมา ให้หยุดและบอกรหัสที่ถูก"""
+    c = cf.th_text(re.sub(r"\s+", " ", str(court or "")).strip())
+    m = re.search(r"แรงงานภาค\s*([๑-๙])(?![๐-๙])", c)
+    if not m and not re.search(r"แรงงานกลาง", c):
+        raise SystemExit(f'หนังสือมอบอำนาจของศาลแรงงานมีหลายแบบ ต้องระบุ "court" ให้ชัด เช่น ศาลแรงงานกลาง หรือ ศาลแรงงานภาค ๕ — spec ระบุ "{court or ""}" · ไม่รู้ว่ายื่นศาลใด ให้ถามผู้ใช้ ห้ามเดา')
+    n = "๐๑๒๓๔๕๖๗๘๙".index(m.group(1)) if m else 0
+    full = f"ศาลแรงงานภาค {m.group(1)}" if m else "ศาลแรงงานกลาง"
+    want = LABOR_POA.get(n, "lbc_power_of_attorney")
+    if form not in ("labor_poa", want):
+        raise SystemExit(f'แบบ {form} ไม่ใช่หนังสือมอบอำนาจของ{full} — ต้องใช้ {want} (หรือใส่ "form": "labor_poa" ให้สคริปต์เลือกจาก court เอง)')
+    return want, full
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -821,6 +840,9 @@ def fill(spec_path, out_pdf):
     from PIL import Image, ImageChops
     S = json.load(open(spec_path, encoding="utf-8"))
     errors = []
+    if S.get("form") in LABOR_POA_ALL:
+        S["form"], S["court"] = labor_poa_pick(S["form"], S.get("court"))
+        print(f'หนังสือมอบอำนาจของ{S["court"]}: ใช้แบบ {S["form"]}')
     e = entry(S.get("form", ""))
     if e is None:
         raise SystemExit(f'ไม่พบแบบ "{S.get("form")}" ในทะเบียน — ดูรายการด้วย --list')
@@ -1239,10 +1261,17 @@ def main():
     ap.add_argument("--sources", action="store_true",
                     help="ใช้คู่กับ --list: แสดงที่มา วันที่ดึง และ sha256 ของไฟล์ต้นฉบับทุกไฟล์ (รวมแบบทั่วไปใน forms/sources_coj.json) · คืนค่า 1 ถ้ามีไฟล์ที่ไม่มีที่มา")
     ap.add_argument("--fields")
+    ap.add_argument("--court", help="ใช้คู่กับ --fields/--example/--original labor_poa: ชื่อศาลแรงงานที่จะยื่น สคริปต์เลือกแบบให้")
     ap.add_argument("--example", metavar="ID", help="พิมพ์ตัวอย่าง spec ของแบบ (จากข้างสคริปต์ หรือดึงจากคลัง)")
     ap.add_argument("--original", nargs=2, metavar=("ID", "OUTDIR"),
                     help="คัดไฟล์ต้นฉบับของศาล (ดึงจากคลังถ้าไม่มีในเครื่อง ตรวจ sha256) ไปไว้ที่ OUTDIR — ใช้ส่งแบบที่สถานะ ส่งต้นฉบับให้กรอกเอง")
     a = ap.parse_args()
+    for k in ("fields", "example", "original"):
+        v = getattr(a, k)
+        if v and (v[0] if k == "original" else v) == "labor_poa":
+            fid, full = labor_poa_pick("labor_poa", a.court)
+            print(f"หนังสือมอบอำนาจของ{full}: แบบ {fid}")
+            setattr(a, k, [fid, v[1]] if k == "original" else fid)
     if a.original:
         e = entry(a.original[0])
         if e is None or "file" not in e.get("original", {}):
@@ -1257,6 +1286,10 @@ def main():
         dst = os.path.join(a.original[1], name + os.path.splitext(src)[1])
         shutil.copy(src, dst)
         print(f'คัดต้นฉบับแล้ว: {dst}\nศาล: {e["court"]} · ที่มา: {e["original"].get("url", "")} · ดึงเมื่อ {e["original"].get("fetched", "")} · sha256 ตรงทะเบียน')
+        if e.get("render", {}).get("adjusted"):          # ไฟล์ของศาลพิมพ์ผิดตำแหน่งหรือหัวขาด — ส่งฉบับที่ปรับแล้วไปด้วย
+            fx = os.path.splitext(dst)[0] + " ฉบับปรับแล้ว.pdf"
+            shutil.copy(original_path(e, "render"), fx)
+            print(f'ฉบับปรับแล้ว: {fx}\n{e["render"]["made"]}\nต้องบอกผู้ใช้ว่าไฟล์ต้นฉบับของศาลผิดตรงใด และให้ใช้ฉบับปรับแล้ว')
         return 0
     if a.example:
         fn = a.example.replace("_", "-") + ".json"
