@@ -4453,7 +4453,11 @@ def _routed_general3(S, form, F, pl, df):
         sg = S.get("signers", {})
         if S.get("side_labels") and list(S["side_labels"]) != ["โจทก์", "จำเลย"]:
             dropped.append(f'side_labels {" / ".join(S["side_labels"])} (แบบของศาลพิมพ์คำว่า โจทก์ จำเลย ไว้แล้ว)')
-        body = list(S["body"])
+        # ช่องลงชื่อคู่ท้ายเนื้อความ (sign2) ซ้ำกับช่องลงชื่อที่ศาลพิมพ์ไว้ในหน้าสุดท้าย — ใช้ของศาล
+        body = [b for b in S["body"] if not (isinstance(b, dict) and b.get("sign2"))]
+        for b in S["body"]:
+            if isinstance(b, dict) and b.get("sign2"):
+                dropped.append(f'ช่องลงชื่อ {" / ".join(map(str, b["sign2"]))} ท้ายเนื้อความ (ศาลพิมพ์ช่องลงชื่อไว้แล้วในหน้าสุดท้าย ให้ลงชื่อในช่องของศาลตามฝ่าย)')
         if form == "settlement":
             F.update(subject=S.get("subject", ""), declarant=S.get("declarant", ""), judge1_name=sg.get("judge1", ""), judge2_name=sg.get("judge2", ""))
         else:
@@ -4463,6 +4467,8 @@ def _routed_general3(S, form, F, pl, df):
                      domicile=w.get("domicile", ""), relation=w.get("relation", ""), witness_sign_name=sg.get("witness_name", w.get("name", "")))
             if S.get("place"):
                 body = [f'บันทึกถ้อยคำนี้ทำที่ {S["place"]}'] + body
+            if S.get("lead"):
+                dropped.append('lead (ศาลพิมพ์ข้อความ ขอยืนยันข้อเท็จจริงหรือความเห็นของข้าพเจ้าต่อศาลแทนการซักถามว่า ไว้แล้ว)')
         F.update(plaintiff_sign_name=sg.get("plaintiff_name", ""), defendant_sign_name=sg.get("defendant_name", ""))
         for k in [k for k in F if k.endswith("_sign_name") or k in ("judge1_name", "judge2_name")]:
             if F[k]:
@@ -5119,7 +5125,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.list or not a.spec:
         for k, v in FORMS.items():
-            print(f"{k:20s} {v}")
+            print(f"{k:20s} {v}" + ("" if k in GENERAL_ROUTED else " — [ยังไม่กรอกลงไฟล์ของศาล: ส่งไฟล์เปล่าหรือลิงก์ของศาล]"))
         sys.exit(0)
     dx = a.docx if isinstance(a.docx, str) else (re.sub(r"\.pdf$", "", a.out or "out") + "_ร่างแก้ข้อความ.docx" if a.docx else None)
     sys.exit(render(a.spec, a.out, a.html, dx))
