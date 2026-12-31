@@ -1,0 +1,49 @@
+{
+ "form": "lbc_appeal_reply",
+ "court": "ศาลแรงงานกลาง",
+ "fields": {
+  "black_no": "ร ๑๒๓๔/๒๕๖๙",
+  "red_no": "ร ๕๖๗๘/๒๕๖๙",
+  "day": "๒๕",
+  "month": "ตุลาคม",
+  "year": "๒๕๖๙",
+  "case_type": "แพ่ง",
+  "plaintiff": "บริษัท ตัวอย่างการค้า จำกัด",
+  "defendant": "นางสาวเมษา ตัวอย่าง ในฐานะพนักงานตรวจแรงงาน กับพวกรวม ๒ คน",
+  "filer": "นายสมมุติ ทดสอบดี จำเลยที่ ๒",
+  "copies": "หนึ่ง",
+  "of_whom": "บริษัท ตัวอย่างการค้า จำกัด โจทก์",
+  "drafter_name": "นายทนาย ตัวอย่าง",
+  "drafter_license": "๑๒๓๔/๒๕๔๕",
+  "drafter_house_no": "๑๒๓/๔๕",
+  "drafter_moo": "๒",
+  "drafter_road": "ตัวอย่าง",
+  "drafter_soi": "ตัวอย่าง ๑",
+  "drafter_subdistrict": "ทุ่งตัวอย่าง",
+  "drafter_district": "หลักตัวอย่าง",
+  "drafter_province": "กรุงเทพมหานคร",
+  "drafter_postcode": "๑๐๒๑๐",
+  "drafter_phone": "๐ ๒๐๐๐ ๐๐๐๐",
+  "drafter_fax": "๐ ๒๐๐๐ ๐๐๐๑",
+  "drafter_email": "lawyer@example.com",
+  "typist_name": "นางสาวพิมพ์ ตัวอย่าง",
+  "typist_house_no": "๑๒๓/๔๕",
+  "typist_moo": "๒",
+  "typist_road": "ตัวอย่าง",
+  "typist_soi": "ตัวอย่าง ๑",
+  "typist_subdistrict": "ทุ่งตัวอย่าง",
+  "typist_district": "หลักตัวอย่าง",
+  "typist_province": "กรุงเทพมหานคร",
+  "typist_postcode": "๑๐๒๑๐",
+  "typist_phone": "๐ ๒๐๐๐ ๐๐๐๐"
+ },
+ "body": [
+  "ข้อ ๑. [แก้อุทธรณ์ข้อที่หนึ่งของผู้อุทธรณ์]",
+  "ข้อ ๒. [แก้อุทธรณ์ข้อที่สอง]",
+  "ขอศาลอุทธรณ์ได้โปรดพิพากษายืนตามคำพิพากษาศาลชั้นต้น",
+  {
+   "text": "ควรมิควรแล้วแต่จะโปรด",
+   "align": "center"
+  }
+ ]
+}

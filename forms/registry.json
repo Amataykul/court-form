@@ -2360,6 +2360,137 @@
     "made": "จากไฟล์ PDF ของศาล ย้ายหัวตารางของหน้า ๒ ที่ตกอยู่ท้ายหน้า ๑ ไปไว้บนตารางหน้า ๒ (tools/fix_15_header.py · ผู้ใช้สั่ง 28 ธ.ค. 2569) ใช้คำสั่งวาดเดิมของไฟล์ศาล ส่วนอื่นเหมือนต้นฉบับทุกจุด · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ",
     "adjusted": true
    }
+  },
+  {
+   "id": "lbc_request",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "(๗) คำร้อง / คำแถลง / คำขอ",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · ศาลพิมพ์คำว่า ความแพ่ง ไว้ · เนื้อความต่อใบ (๔๐ ก.) ของศาลแรงงานกลาง · ไฟล์ศาล ๘ หน้า ใช้ ๓ หน้าแรก · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31919",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925320537b0240cebe378730c02c318ca33221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/request.pdf",
+    "sha256": "c312426c3591caae8bf6e7a50af620c57d38a5b04e2e04d21324aebe9a4ac023",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lbc_request.json"
+  },
+  {
+   "id": "lbc_lawyer_appointment",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "(๙) ใบแต่งทนายความ (ฝ่ายจำเลย)",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · ศาลพิมพ์คำว่า จำเลย ไว้ท้ายช่อง ข้าพเจ้า ใช้ได้เฉพาะฝ่ายจำเลย ฝ่ายโจทก์ใช้ coj_lawyer_appointment · หน้า ๒ คำรับเป็นทนายความ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31922",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/201809258bdc81c087eb2f452fa1676074165225221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/lawyer_appointment.pdf",
+    "sha256": "1b3b43bb9fdb6a90c9a42d652db505e8fcd1b9266290423cd90aed227a2ce510"
+   },
+   "map": "lbc_lawyer_appointment.json"
+  },
+  {
+   "id": "lbc_answer",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "(๑๑) คำให้การจำเลย",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · ข้อแรกศาลพิมพ์ ๑. ไว้ (ไม่ใช่ ข้อ ๑.) · เนื้อความต่อใบ (๔๐ ก.) ของศาลแรงงานกลาง · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31920",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925e7f684cdb315aad62a24392679d38fd9221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/answer.pdf",
+    "sha256": "d0912ceea8a73bb8aee1e7b30f93f2d8d2d9507a62afb937d161e71042913dc3",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lbc_answer.json"
+  },
+  {
+   "id": "lbc_witness_list",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "(๑๕) บัญชีพยาน",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · ใบต่อ (๑๕ ทวิ) อยู่ในไฟล์เดียวกัน (หน้า ๓–๔) · แถวละสองบรรทัด · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31921",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/201809251b39365599ccbb0918f407c38fac2f69221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/witness_list.pdf",
+    "sha256": "1c3524bbc1a645c67ef5908630250547d0f13c1a1c044cc6f424f237c655ef83"
+   },
+   "map": "lbc_witness_list.json"
+  },
+  {
+   "id": "lbc_appeal",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "(๓๒) อุทธรณ์ + (๓๓) ท้ายอุทธรณ์",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · เนื้อความต่อใบ (๔๐ ก.) ของศาลแรงงานกลาง แล้วจึงถึง (๓๓) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31926",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925a6cadfa3b7d36b2c8b6e9a425a099432221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/appeal.pdf",
+    "sha256": "cd2113dd1a87fff51e31dfd56149164fcc129ef1c35be769805f0c4bcf1c6ace",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lbc_appeal.json"
+  },
+  {
+   "id": "lbc_appeal_reply",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "(๓๔) คำแก้อุทธรณ์ + (๓๕) ท้ายคำแก้อุทธรณ์",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 26/04/2559) · เนื้อความต่อใบ (๔๐ ก.) ของศาลแรงงานกลาง แล้วจึงถึง (๓๕) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31927",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925e42da77a728f87fb489088774fd5245d221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/appeal_reply.pdf",
+    "sha256": "6171852bc6031785d5aa2d893bdbf3936ce8cbc0af6923ad3827bcb37e0d8d33",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lbc_appeal_reply.json"
+  },
+  {
+   "id": "lbc_power_of_attorney",
+   "court": "ศาลแรงงานกลาง",
+   "court_family": "ศาลแรงงานกลาง",
+   "court_family_example": "ศาลแรงงานกลาง",
+   "title": "ใบมอบอำนาจ (ให้ฟ้องหรือต่อสู้คดี)",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ (ศาลลงรายการ 14/07/2559) · ไฟล์สแกน · คนละแบบกับ (รง.๗) ซึ่งมอบให้สมาคมนายจ้าง สหภาพแรงงาน หรือพนักงานเจ้าหน้าที่ · ศาลพิมพ์อำนาจจำหน่ายสิทธิไว้ครบทุกข้อ · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31930",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925044909e0ceed0c5b08ae80b05402b534221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/power_of_attorney.pdf",
+    "sha256": "9e36463ce193bbf8fe1a9aa3250426d931b516ea053e6bdf758c860a92f46e88"
+   },
+   "map": "lbc_power_of_attorney.json"
   }
  ]
 }
