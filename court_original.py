@@ -586,24 +586,34 @@ def expand_body(e, M, src, items, notes):
     _need_40k(cpath, C["file"])
     base = [dict(p=p, x0=x0, x1=x1, y=y) for p, x0, x1, y in B["lines"] if p <= base_pages]
     MAXS = 60                                   # ใบต่อสูงสุด (หน้า) ที่ลองจัด
-    lines = list(base)
-    for k in range(MAXS):
-        for (x0, x1, y) in front:
-            lines.append(dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y))
     pt = float(M.get("font_pt", 16))
-    res = _measure(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True)), base_pages], pt)
+    cont_lines = lambda n: [dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y) for k in range(n) for (x0, x1, y) in front]
+    fit = lambda ls: _measure(BODY_JS, [ls, blocks, pt, 3, bool(B.get("run_in", True)), base_pages], pt)
+    force = None
+    if B.get("tail_lines"):
+        # เนื้อความช่วงท้ายอยู่บนหน้าเดียวกับช่องลงชื่อของแบบ (เช่น (๒๙) (๒๑ ทวิ) หน้า ๒): ใบต่อแทรกก่อนหน้านั้นเท่าที่จำเป็น
+        need = fit(base + cont_lines(MAXS))
+        for k in range(MAXS):
+            lines = base + cont_lines(k) + [dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y) for (x0, x1, y) in B["tail_lines"]]
+            res = need if need.get("error") == "WORD" else fit(lines)
+            if res.get("error") != "LINES":
+                force = k; break
+    else:
+        lines = base + cont_lines(MAXS)
+        res = fit(lines)
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
     M2 = copy.deepcopy(M)
     vals = {}
     sx = float(B.get("sign_x", 300))
     n = 0
-    last_p = min(int(B.get("min_pages", base_pages)), base_pages)
+    last_p = min(int(B.get("min_pages", base_pages)), base_pages) if force is None else base_pages + force
     for r in res["rows"]:
         ln = lines[r["li"]]
         if not (r.get("text") or r.get("sign") or r.get("name")):
             continue
-        last_p = max(last_p, ln["p"])
+        if force is None:
+            last_p = max(last_p, ln["p"])
         n += 1
         if r.get("sign"):
             lw = r["lw"] + 8
@@ -627,14 +637,16 @@ def expand_body(e, M, src, items, notes):
         vals[f"body_{n:03d}"] = r["text"]
     # เลขหน้ากลางหัวหน้า ตั้งแต่หน้า ๒ (ผู้ใช้กำหนด 24 พ.ย. 2569)
     PN = B.get("pageno")
-    if PN and last_p > 1:
-        for p in range(2, last_p + 1):
-            y = PN["y_base"] if p <= base_pages else PN["y_cont"][0]
+    if PN and last_p + (force is not None) > 1:
+        for p in range(2, last_p + 1 + (force is not None)):
+            y = PN["y_base"] if p <= base_pages or p > last_p else PN["y_cont"][0]
             M2["fields"][f"pageno_{p}"] = dict(label=f"เลขหน้า {p}", p=p, segs=[[PN["x0"], PN["x1"], y]], align="center")
             vals[f"pageno_{p}"] = cf.th_text(str(p))
     # ไฟล์ฐาน = ไฟล์แบบของศาล + ใบต่อของศาลตามจำนวนหน้าที่ใช้
     kept = min(base_pages, last_p)
-    out = _compose(src, cpath, max(0, last_p - base_pages), 1, kept, range(form_pages, M["pages"]))
+    TF = B.get("tail_file")                     # หน้าท้ายแบบที่ศาลแยกเป็นอีกไฟล์ (เช่น (๕) คำขอท้ายคำฟ้องแพ่ง (๓๓) ท้ายอุทธรณ์)
+    out = _compose(src, cpath, max(0, last_p - base_pages), 1, kept, range(tail) if TF else range(form_pages, M["pages"]),
+                   tail_src=original_path({"original": TF}) if TF else None)
     if tail:                                    # ช่องของหน้าท้ายแบบเลื่อนไปอยู่หลังหน้าเนื้อความสุดท้าย
         for k, f in M["fields"].items():
             if f.get("p", 1) > form_pages:
@@ -701,7 +713,7 @@ def _measure(js, args, pt):
     return res
 
 
-def _compose(src, cpath, extra, cont_pages, base_n=None, tail=(), cont_first=0):
+def _compose(src, cpath, extra, cont_pages, base_n=None, tail=(), cont_first=0, tail_src=None):
     """ไฟล์ฐาน = ไฟล์แบบของศาล (base_n หน้าแรก ไม่ระบุ = ทั้งไฟล์) + ใบต่อของศาล extra หน้า + หน้าท้ายแบบ (ลำดับหน้าในไฟล์แบบ นับจาก ๐)
     cont_first = หน้าแรกของใบต่อในไฟล์ใบต่อ (นับจาก ๐) ใช้เมื่อศาลรวมใบต่อไว้ในไฟล์เดียวกับแบบ"""
     import atexit, shutil
@@ -714,7 +726,7 @@ def _compose(src, cpath, extra, cont_pages, base_n=None, tail=(), cont_first=0):
     for k in range(extra):
         w.add_page(PdfReader(cpath).pages[cont_first + k % cont_pages])
     for i in tail:
-        w.add_page(PdfReader(src).pages[i])
+        w.add_page(PdfReader(tail_src or src).pages[i])
     out = os.path.join(tmp, "base.pdf")
     with open(out, "wb") as fh:
         w.write(fh)
@@ -737,7 +749,12 @@ def expand_table(e, M, src, rows, raw, notes):
     allg = T["groups"] + C["groups"]
     sets = sorted({json.dumps(g["cols"]) for g in allg})
     cells = []
+    keys = T.get("keys")            # ตารางที่ไม่ใช่บัญชีพยาน (เช่น (๘) บัญชีทรัพย์): ชื่อคีย์ของแต่ละช่อง เรียงซ้ายไปขวา
+    nc = len(keys) if keys else 4
     for r in rows:
+        if keys:
+            cells += [[t] if t.strip() else [] for t in (protect(cf.th_text(str(r.get(k, "")))) for k in keys)]
+            continue
         nm = cf.th_text(str(r.get("name", "")))
         tk = nm.split()
         if not r.get("summary") and 2 <= len(tk) <= 4 and not re.search(r"[0-9๐-๙/]", nm):      # ชื่อบุคคล: ตัดได้เฉพาะช่องว่าง
@@ -747,18 +764,19 @@ def expand_table(e, M, src, rows, raw, notes):
         for j, ts in enumerate(([cf.th_text(str(r.get("no", "")))], [nm], [protect(cf.th_text(str(a))) for a in r.get("address", []) if str(a).strip()],
                                 [protect(cf.th_text(str(r.get("note", ""))))])):
             cells.append([t for t in ts if t.strip()])
-    args = [[c, round((json.loads(k)[i % 4][1] - json.loads(k)[i % 4][0] - 2 * PADC) * pt / TIGHT - 0.5, 2)] for k in sets for i, c in enumerate(cells)]
+    args = [[c, round((json.loads(k)[i % nc][1] - json.loads(k)[i % nc][0] - 2 * PADC) * pt / TIGHT - 0.5, 2)] for k in sets for i, c in enumerate(cells)]
     flat = _measure(TABLE_JS, [args, pt], pt)
     res = {k: flat[n * len(cells):(n + 1) * len(cells)] for n, k in enumerate(sets)}
     M2, vals = copy.deepcopy(M), {}
-    lab = ("อันดับ", "ชื่อและสกุลพยาน", "ที่อยู่", "หมายเหตุ")
+    lab = T.get("labels") or ("อันดับ", "ชื่อและสกุลพยาน", "ที่อยู่", "หมายเหตุ")
+    al = T.get("aligns") or ("center", "left", "left", "left")
     gi = groups(); g = next(gi); at = 0; last_p = base_pages
     big = max(len(x["ys"]) for x in allg)
     sub = int(T.get("sub", 1))      # บรรทัดข้อความต่อหนึ่งแถวของตาราง (แถวสูงพอสองบรรทัด = 2) — แต่ละรายการเริ่มต้นแถวใหม่เสมอ
     for i, r in enumerate(rows):
         who = r.get("name") or f"รายการที่ {i + 1}"
         while True:
-            cs = res[json.dumps(g["cols"])][4 * i:4 * i + 4]
+            cs = res[json.dumps(g["cols"])][nc * i:nc * i + nc]
             if any(c is None for c in cs):
                 raise SystemExit(f'ตาราง: "{who}" มีคำที่ยาวกว่าความกว้างช่อง — ไม่ทำไฟล์ ให้ย่อหรือเว้นวรรค')
             h = -(-max(1, max(len(c) for c in cs)) // sub) * sub
@@ -775,7 +793,7 @@ def expand_table(e, M, src, rows, raw, notes):
             for k, t in enumerate(c):
                 n = f"row_{i + 1:03d}_{j}_{k}"
                 M2["fields"][n] = dict(label=f"ตาราง รายการที่ {i + 1} {lab[j]}", p=g["p"], segs=[[round(x0 + PADC - 3, 2), round(x1, 2), g["ys"][at + k]]],
-                                       align="center" if j == 0 else "left", min_pt=TIGHT - 0.5)
+                                       align=al[j], min_pt=TIGHT - 0.5)
                 vals[n] = t
         at += h
     sheets = -(-(last_p - base_pages) // C["page_count"]) if last_p > base_pages else 0
@@ -786,6 +804,9 @@ def expand_table(e, M, src, rows, raw, notes):
                 M2["fields"][n] = dict(M["fields"][key], p=base_pages + k * C["page_count"] + 1, segs=[sg])
                 vals[n] = raw[key]
     extra = sheets * C["page_count"]
+    for k, f in M["fields"].items():            # ช่องที่ลงเฉพาะแผ่นสุดท้าย (เช่น ยอดรวมของบัญชีทรัพย์)
+        if f.get("last_sheet"):
+            M2["fields"][k]["p"] = f.get("p", 1) + extra
     if extra or M.get("file_pages", base_pages) > base_pages:
         cpath = original_path({"original": C})      # sha256 ไม่ตรงหรือไม่มีไฟล์ให้หยุด ห้ามวาดใบต่อขึ้นเอง
         src = _compose(src, cpath, extra, C["page_count"], base_pages, cont_first=int(C.get("first_page", 0)))
