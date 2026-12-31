@@ -3793,7 +3793,6 @@ def _routed_writs(S, form, F, pl, df):
         F.update(charge_summary=S.get("charge_summary", ""), claim_baht=S.get("claim_baht", ""), claim_satang=S.get("claim_satang", ""))
     if form == "summons_criminal":
         F["counts"] = S.get("counts", "")
-        S["_route_note"] = " · ".join(x for x in (S.get("_route_note"), "ไฟล์ (๑๔) ที่ศาลเผยแพร่พิมพ์หัวหมายขาด เหลือคำว่า ในพระปรมาภิไธยพร (คำว่า ะมหากษัตริย์ หายไป) — ระบบไม่แก้ตัวพิมพ์ของศาล ให้ผู้ใช้ตรวจกับศาลก่อนยื่น") if x)
     if form == "notice":
         F["purpose"] = S.get("purpose", "")
     if form == "witness_summons" and S.get("facts"):
@@ -4191,10 +4190,12 @@ def no_draw(S, out_pdf, out_docx):
 
 def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
+    raw_form = str(json.load(open(spec_path, encoding="utf-8")).get("form", ""))
     S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
     P = float(S.get("line_pitch_pt", 32))
-    if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|judgment_by_consent", str(S.get("form", ""))):
-        print(f'แบบ {S["form"]} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {S["form"]})')
+    if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|labor_poa$|judgment_by_consent", raw_form):      # รหัสมีเลขอารบิก ตรวจก่อนแปลงเลขไทย
+        print(f'แบบ {raw_form} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {raw_form}'
+              + (' --court "<ชื่อศาลแรงงาน>"' if raw_form == "labor_poa" else "") + ")")
         sys.exit(2)
     # ด่านศาลและแบบ — ตรวจก่อนสร้างทั้ง PDF และ Word
     gate_errors, gate_notes = court_gate(S)

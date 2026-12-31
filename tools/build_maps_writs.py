@@ -79,7 +79,7 @@ end(x, "รับหมายวันที่ ปิดหมายวัน�
 x = form("coj_summons_criminal", "14_summons_criminal", "(๑๔) หมายเรียกคดีอาญา")
 head(x, (9, 10, 11, 12, 13, 14, 15, 16, None, 17, 18)); x.add("to", TO2, [19, 20]).add("counts", "ศาลมีคำสั่งประทับฟ้องในกระทงความผิด (สี่บรรทัด)", [21, 22, 23, 24])
 when(x, "hearing", "นัดให้การและสืบพยานโจทก์", (25, 26, 27, 28)); contact(x, 30, 31); addr(x, range(0, 9), 2)
-end(x, "ไฟล์ PDF ที่ศาลเผยแพร่พิมพ์หัวหมายขาด เหลือ ในพระปรมาภิไธยพร (ไฟล์ Word ชุดเดียวกันมีคำครบแต่ถูกความสูงของแถวบัง) ระบบไม่แก้ตัวพิมพ์ของศาล ต้องบอกผู้ใช้")
+end(x)
 
 # ---- (๑๖) (๑๗) (๑๘) เรียกพยาน
 CITE = lambda x, a, b, c: x.add("cited_by", "ด้วย (ฝ่ายที่อ้างพยาน เช่น โจทก์ จำเลยที่ ๑)", [a]).add("lawyer", "โดย (ชื่อทนายความ)", [b]).add("lawyer_of", "ทนายความ (ของฝ่ายใด เช่น โจทก์)", [c])
@@ -143,4 +143,9 @@ for fid, f, title in DONE:
     R["forms"] = [y for y in R["forms"] if y["id"] != fid]
     R["forms"].insert(next(i for i, y in enumerate(R["forms"]) if y["id"] == "coj_bail_request") + 1, e)
 ind = 1 if raw.startswith('{\n "') else 2
+for e in R["forms"]:                    # หัวหมาย (๑๔) ที่ศาลพิมพ์ขาด (ผู้ใช้แจ้ง 31 ธ.ค. 2569)
+    if e["id"] == "coj_summons_criminal":
+        w = "originals/coj/14_summons_criminal.header.pdf"
+        e["render"] = {"file": w, "sha256": __import__("hashlib").sha256(open(os.path.join(ROOT, w), "rb").read()).hexdigest(), "adjusted": True,
+                       "made": "จากไฟล์ PDF ของศาล ซึ่งพิมพ์หัวหมายขาดเหลือ ในพระปรมาภิไธยพร — นำบรรทัด ในพระปรมาภิไธยพระมหากษัตริย์ จาก (๑๓) หมายเรียกคดีแพ่งสามัญ ชุดแบบพิมพ์เดียวกันของศาลมาวางแทน (tools/fix_14_header.py · ผู้ใช้แจ้งว่าผิด 31 ธ.ค. 2569) ส่วนอื่นเหมือนต้นฉบับทุกจุด · แบบเปล่าจาก --original ยังเป็นไฟล์ต้นฉบับที่หัวขาด"}
 open(rp, "w", encoding="utf-8").write(json.dumps(R, ensure_ascii=False, indent=ind) + ("\n" if raw.endswith("\n") else ""))

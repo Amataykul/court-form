@@ -1,0 +1,32 @@
+{
+ "form": "lb5_poa",
+ "court": "ศาลแรงงานภาค ๕",
+ "fields": {
+  "day": "๕",
+  "month": "มกราคม",
+  "year": "๒๕๗๐",
+  "grantor": "นายสมมุติ ทดสอบดี",
+  "grantee": "นางสาวรับมอบ ตัวอย่าง",
+  "grantor_sign_name": "นายสมมุติ ทดสอบดี",
+  "grantee_sign_name": "นางสาวรับมอบ ตัวอย่าง",
+  "witness1_name": "นายพยาน หนึ่ง",
+  "witness2_name": "นางพยาน สอง",
+  "house_no": "๙๙/๙",
+  "moo": "๓",
+  "subdistrict": "ตัวอย่าง",
+  "district": "ตัวอย่าง",
+  "province": "เชียงใหม่",
+  "age": "๔๕",
+  "grantee_house_no": "๙๙/๙",
+  "grantee_moo": "๓",
+  "grantee_subdistrict": "ตัวอย่าง",
+  "grantee_district": "ตัวอย่าง",
+  "grantee_province": "เชียงใหม่",
+  "grantee_age": "๔๕",
+  "written_at": "จังหวัดเชียงใหม่",
+  "road": "ตัวอย่าง",
+  "grantee_road": "ตัวอย่าง",
+  "plaintiff": "นายสมมุติ ทดสอบดี",
+  "defendant": "บริษัท ตัวอย่าง จำกัด"
+ }
+}

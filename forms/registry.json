@@ -863,7 +863,13 @@
     "file": "originals/coj/14_summons_criminal.pdf",
     "sha256": "303fd7536b70d03aabcfd79127e509f4273d03cb3c758a6a6f8c87953dd44c99"
    },
-   "map": "coj_summons_criminal.json"
+   "map": "coj_summons_criminal.json",
+   "render": {
+    "file": "originals/coj/14_summons_criminal.header.pdf",
+    "sha256": "32ca35e7d290f721a99ca97c630e10fcc0e589deeee18e756a4593dc717cb406",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งพิมพ์หัวหมายขาดเหลือ ในพระปรมาภิไธยพร — นำบรรทัด ในพระปรมาภิไธยพระมหากษัตริย์ จาก (๑๓) หมายเรียกคดีแพ่งสามัญ ชุดแบบพิมพ์เดียวกันของศาลมาวางแทน (tools/fix_14_header.py · ผู้ใช้แจ้งว่าผิด 31 ธ.ค. 2569) ส่วนอื่นเหมือนต้นฉบับทุกจุด · แบบเปล่าจาก --original ยังเป็นไฟล์ต้นฉบับที่หัวขาด"
+   }
   },
   {
    "id": "coj_summons_civil",
@@ -1031,6 +1037,7 @@
    "map": "lbc_power_of_attorney.json",
    "not_for": {
     "ศาลแรงงานภาค ๑": "lb1_poa",
+    "ศาลแรงงานภาค ๕": "lb5_poa",
     "ศาลแรงงานภาค ๗": "lb7_poa"
    }
   },
@@ -1208,7 +1215,7 @@
    "court": "ศาลแรงงานภาค ๑",
    "title": "หนังสือมอบอำนาจในการดำเนินคดี",
    "status": "fill",
-   "note": "ฉบับของศาลแรงงานภาค ๑ (ศาลลงรายการ 21 ส.ค. 2568) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของอีกภาคและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
+   "note": "ฉบับของศาลแรงงานภาค ๑ (ศาลลงรายการ 21 ส.ค. 2568) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของภาคอื่นและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
    "original": {
     "url": "https://lblbrc.coj.go.th/th/content/category/detail/id/35/cid/2772/iid/505404",
     "file_url": "https://lblbrc.coj.go.th/th/file/get/file/2025082199e87056f90d8eb27628403cff8fdb94102902.pdf",
@@ -1219,11 +1226,31 @@
    "map": "lb1_poa.json"
   },
   {
+   "id": "lb5_poa",
+   "court": "ศาลแรงงานภาค ๕",
+   "title": "หนังสือมอบอำนาจ",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๕ (ศาลลงรายการ 18 ก.พ. 2562) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของภาคอื่นและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
+   "original": {
+    "url": "https://lbcmic.coj.go.th/th/content/category/detail/id/6232/iid/122202",
+    "file_url": "https://lbcmic.coj.go.th/th/file/get/file/20190218d41d8cd98f00b204e9800998ecf8427e170338.doc",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r5_poa.doc",
+    "sha256": "1b861f5de1dd56027dfd08bac0557db67f94f3810d8f61925b43cc55ad7721ba"
+   },
+   "map": "lb5_poa.json",
+   "render": {
+    "file": "originals/labor-regions/r5_poa.word2016.pdf",
+    "sha256": "899fd9953167f113fc58492bab1e44201f3fa54118c99a49c3761dbd26e943ad",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๒ หน้า"
+   }
+  },
+  {
    "id": "lb7_poa",
    "court": "ศาลแรงงานภาค ๗",
    "title": "หนังสือมอบอำนาจ",
    "status": "fill",
-   "note": "ฉบับของศาลแรงงานภาค ๗ (ไฟล์ของศาลลงวันที่ 18 เม.ย. 2567) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของอีกภาคและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
+   "note": "ฉบับของศาลแรงงานภาค ๗ (ไฟล์ของศาลลงวันที่ 18 เม.ย. 2567) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_poa_regions.py) · คนละแบบกับของภาคอื่นและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
    "original": {
     "url": "https://lbkcbc.coj.go.th/th/content/category/detail/id/35/cid/9717/iid/305271",
     "file_url": "https://lbkcbc.coj.go.th/th/file/get/file/202404196703c66f5c7b0ee5c2d37e3823cdde65111832.pdf",
