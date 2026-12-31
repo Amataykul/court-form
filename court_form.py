@@ -1249,7 +1249,7 @@ LABOR_BY = (("lra", "ให้จำเลยปฏิบัติตามก�
             ("homework", "ให้จำเลยปฏิบัติตามกฎหมายว่าด้วยการคุ้มครองผู้รับงานไปทำที่บ้าน"))
 
 
-# ศาลแรงงานภาค ๒: รง.๑ ฉบับของศาลเอง (lbchnc.coj.go.th · รง.1 คำฟ้อง Version 1.4 ทั่วไป · ดึง 16 ธ.ค. 2569)
+# ศาลแรงงานภาค ๒: รง.๑ ฉบับของศาลเอง (lbchnc.coj.go.th · รง.1 คำฟ้อง Version 1.4 ทั่วไป · ดึง 16 และ 31 ธ.ค. 2569 · กรอกลงไฟล์ของศาล ดู _routed_labor)
 #   ต่างจากฉบับศาลแรงงานกลาง: ช่อง เรื่อง/จำนวนทุนทรัพย์ · หมายเหตุวันนัดไกล่เกลี่ย · รายการเงิน ๑๐ รายการพร้อมประโยคดอกเบี้ยที่ศาลพิมพ์ไว้ ·
 #   ถ้อยคำข้อเพิกถอนคำสั่ง · คำสั่งศาลที่พิมพ์ไว้ท้ายแบบ (ผู้ใช้กำหนด 16 ธ.ค. 2569 ให้ทำแม่แบบของภาค ๒)
 # รง.๒ ฉบับศาลแรงงานภาค ๒ (แบบฟอร์มที่ 2 คำร้อง รง.2.doc ดึง 16 ธ.ค. 2569): หมายเหตุวันนัดไกล่เกลี่ยหน้าแรก · ผู้ลงชื่อท้ายคำขอ ผู้ร้อง/ผู้แทนผู้ร้อง ·
@@ -1388,13 +1388,20 @@ def form_labor_complaint(S, flows, seq):
     items = []
     if pr.get("contract"):
         items.append("ให้จำเลยปฏิบัติตามสัญญาจ้างแรงงานหรือข้อตกลงเกี่ยวกับสภาพการจ้าง โดย " + pr["contract"])
-    pays = [f"{lb} รวม {pay[k]} บาท" for k, lb in LABOR_PAY if pay.get(k)]
+    r2 = labor_region2(S)
+    pays = [f"{lb} รวม {pay[k]} บาท" for k, lb in (LABOR_PAY_R2[:-2] if r2 else LABOR_PAY) if pay.get(k)]
+    pays5 = [f"{lb} รวม {pay[k]} บาท" for k, lb in LABOR_PAY_R2[-2:] if r2 and pay.get(k)]
+    if r2:          # ถ้อยคำดอกเบี้ยตามที่ศาลแรงงานภาค ๒ พิมพ์ไว้ในแบบ
+        pays += ["พร้อมด้วยดอกเบี้ยอัตราร้อยละ ๑๕ ต่อปี นับแต่วันผิดนัดเป็นต้นไปจนกว่าจะชำระเสร็จ"] if pays else []
+        pays += pays5 + (["พร้อมด้วยดอกเบี้ยอัตราร้อยละ ๕ ต่อปี นับแต่วันผิดนัดเป็นต้นไปจนกว่าจะชำระเสร็จ"] if pays5 else [])
     if pays:
         items.append("ให้จำเลยปฏิบัติตามกฎหมายคุ้มครองแรงงาน โดยจ่าย " + " ".join(pays))
     if pr.get("lpa_more"):
         items.append(str(pr["lpa_more"]))
     items += [f"{lb} โดย {pr[k]}" for k, lb in LABOR_BY if pr.get(k)]
-    if pr.get("revoke"):
+    if r2 and (pr.get("revoke") or pr.get("revoke_more")):
+        items.append(f'ให้เพิกถอน คำสั่ง/คำวินิจฉัยของจำเลย ที่ {pr.get("revoke", "")}' + (f' และ {pr["revoke_more"]}' if pr.get("revoke_more") else ""))
+    elif pr.get("revoke"):
         items.append("ให้เพิกถอนคำสั่งของจำเลยและ " + pr["revoke"])
     if pr.get("tort_baht"):
         items.append(f'ให้จำเลยใช้ค่าเสียหายที่ได้กระทำละเมิดต่อโจทก์เป็นเงิน {pr["tort_baht"]} บาท'
@@ -1489,7 +1496,7 @@ def form_labor_petition(S, flows, seq):
         items.append("ขอใช้สิทธิทางศาลในกรณีอื่น " + pr["other"])
     S["_docx_body"] = (list(S["body"]) + [{"text": "คำขอท้ายคำร้องคดีแรงงาน (รง.๒)", "align": "center"},
                        {"text": f"เพราะฉะนั้น ขอศาลออกหมายเรียก{ok} มาพิจารณาตามคำขอนี้ต่อไป"}]
-                       + [{"text": x} for x in items] + [{"sign": "ผู้ร้อง", "name": pr.get("signer_name")}])
+                       + [{"text": x} for x in items] + [{"sign": S.get("filer_role") or "ผู้ร้อง", "name": pr.get("signer_name")}])
 
 
 def form_proxy(S, flows, seq):
@@ -3441,7 +3448,7 @@ def _year4(y):
 
 
 def _routed_fields(S):
-    """แบบที่กรอกลงไฟล์ของศาล — ศาลแรงงานทุกแห่งใช้ชุดที่ศาลแรงงานกลางเผยแพร่ (ผู้ใช้กำหนด 31 ธ.ค. 2569) ศาลอื่นใช้แบบทั่วไป"""
+    """แบบที่กรอกลงไฟล์ของศาล — ศาลแรงงานใช้ชุดที่ศาลแรงงานกลางเผยแพร่ เว้น รง.๑ รง.๒ ของภาค ๒ (ผู้ใช้กำหนด 31 ธ.ค. 2569) ศาลอื่นใช้แบบทั่วไป"""
     if S.get("form") in LABOR_ROUTED:
         return _routed_labor(S)
     if "แรงงาน" in str(S.get("court", "")):
@@ -3451,12 +3458,23 @@ def _routed_fields(S):
     return _routed_general(S)
 
 
-LABOR_ROUTED = ("labor_complaint", "labor_petition")       # (รง.๑) (รง.๒) ฉบับศาลแรงงานกลาง (31 ธ.ค. 2569 · tools/build_maps_1231b.py)
+LABOR_ROUTED = ("labor_complaint", "labor_petition")       # (รง.๑) (รง.๒) ฉบับศาลแรงงานกลาง (31 ธ.ค. 2569 · tools/build_maps_1231b.py) · ภาค ๒ ใช้ฉบับของตน (tools/build_maps_1231c.py)
+# รายการเงินที่ (รง.๑) ของศาลแรงงานภาค ๒ พิมพ์ช่องไว้ (ต่อจาก LABOR_PAY)
+LABOR_PAY_R2 = LABOR_PAY + (("deposit", "เงินประกัน"), ("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"),
+                            ("unfair_dismissal", "ค่าเสียหายจากการเลิกจ้างไม่เป็นธรรม"), ("provident", "เงินสมทบกองทุนสำรองเลี้ยงชีพ"))
+
+
+def labor_region2(S):
+    """ศาลแรงงานภาค ๒ ใช้ (รง.๑) (รง.๒) ฉบับของตน (ผู้ใช้กำหนด 31 ธ.ค. 2569) — ภาคอื่นใช้ฉบับศาลแรงงานกลาง"""
+    return bool(re.search(r"แรงงานภาค\s*(?:๒|2)(?![๐-๙0-9])", re.sub(r"\s+", " ", str(S.get("court", "")))))
 
 
 def _routed_labor(S):
     """(รง.๑) คำฟ้องคดีแรงงาน · (รง.๒) คำร้องคดีแรงงาน — spec คีย์เดิม แปลงเป็นช่องของ lbc_rg1_complaint / lbc_rg2_petition"""
     form, dropped, notes = S["form"], [], []
+    r2 = labor_region2(S)
+    if r2:
+        S["court"] = "แรงงานภาค ๒"        # เขียน ภาค2 / ภาค 2 มาก็ลงฉบับของภาค ๒
     d, pr = S.get("date", {}), S.get("prayer", {})
     txt = lambda v: "" if v in (None, True, False) else str(v).strip()
 
@@ -3476,6 +3494,8 @@ def _routed_labor(S):
     for k in ("signer_name",):
         if pr.get(k) or S.get(k):
             dropped.append("signer_name (ชื่อใต้เส้นลงชื่อ)")
+    if r2 and F.pop("court_province", ""):
+        dropped.append("court_province (แบบของศาลแรงงานภาค ๒ ไม่มีบรรทัด ศาลจังหวัด)")
     if form == "labor_complaint":
         pl, df = [P_(x) for x in S["plaintiffs"]], [P_(x) for x in S["defendants"]]
         role = S.get("plaintiff_role", "โจทก์")
@@ -3486,14 +3506,18 @@ def _routed_labor(S):
         if bad:
             raise SystemExit(f"violations ไม่รู้จัก {sorted(bad)} — ใช้ได้: " + " ".join(k for k, _ in LABOR_LAWS) + " other")
         pay = pr.get("lpa") or {}
-        more = [f"{lb} รวม {pay.pop(k)} บาท" for k, lb in (("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"), ("deposit", "เงินประกัน")) if pay.get(k)]
+        pays = LABOR_PAY_R2 if r2 else LABOR_PAY
+        more = [] if r2 else [f"{lb} รวม {pay.pop(k)} บาท" for k, lb in (("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"), ("deposit", "เงินประกัน")) if pay.get(k)]
         if more:        # ช่องที่มีเฉพาะฉบับภาค ๒ พิมพ์ไว้ — ลงเส้นว่างใต้ตารางเงินของฉบับกลาง
             pr["lpa_more"] = " ".join(more + ([str(pr["lpa_more"])] if pr.get("lpa_more") else []))
-        extra = [k for k in pay if k not in dict(LABOR_PAY) and pay.get(k)] + [k for k in ("revoke_more",) if pr.get(k)]
+        extra = [k for k in pay if k not in dict(pays) and pay.get(k)] + ([] if r2 else [k for k in ("revoke_more",) if pr.get(k)])
+        if r2 and (extra or pr.get("lpa_more")):
+            raise SystemExit(f"prayer: {extra or ['lpa_more']} ไม่มีช่องในแบบ รง.๑ ของศาลแรงงานภาค ๒ — ใต้ตารางเงินศาลพิมพ์ดอกเบี้ยไว้ ไม่มีเส้นว่าง "
+                             "รายการอื่นใส่เป็นข้อความใน prayer.other · รายการเงินที่มีช่อง: " + " ".join(k for k, _ in LABOR_PAY_R2))
         if extra:
             raise SystemExit(f"prayer: {extra} ไม่มีช่องในแบบ รง.๑ ของศาลแรงงานกลาง — รายการอื่นตามกฎหมายคุ้มครองแรงงานใส่เป็นข้อความใน prayer.lpa_more "
                              "(เส้นว่างใต้ตารางเงิน) หรือ prayer.other")
-        known = {"contract", "lpa", "lpa_more", "revoke", "tort_baht", "tort_more", "other", "signer_name"} | {k for k, _ in LABOR_BY}
+        known = {"contract", "lpa", "lpa_more", "revoke", "tort_baht", "tort_more", "other", "signer_name"} | {k for k, _ in LABOR_BY} | ({"revoke_more"} if r2 else set())
         if set(pr) - known:
             raise SystemExit(f"prayer ไม่รู้จักคีย์ {sorted(set(pr) - known)} — ใช้ได้: " + " ".join(sorted(known)))
         F.update(plaintiff=side_name(pl), defendant=side_name(df), p_name=pl[0]["name"], p_age=pl[0].get("age", ""), d_name=df[0]["name"],
@@ -3509,8 +3533,19 @@ def _routed_labor(S):
             raise SystemExit('มี violation_other แต่ violations ไม่มี "other" — ช่องกาต้องตรงกับข้อความ ถามผู้ใช้')
         for k in ["contract", "lpa_more", "revoke", "tort_baht", "tort_more", "other"] + [k for k, _ in LABOR_BY]:
             F[k] = txt(pr.get(k))
-        F.update({"pay_" + k: txt(pay.get(k)) for k, _ in LABOR_PAY})
+        F.update({"pay_" + k: txt(pay.get(k)) for k, _ in pays})
         F.update({"req_" + k: "x" for k in ["contract", "revoke", "other"] + [k for k, _ in LABOR_BY] if pr.get(k)})
+        if r2:
+            F.update(subject=S.get("subject", ""), claim_amount=S.get("claim_amount", ""), revoke_more=txt(pr.get("revoke_more")))
+            if F["revoke_more"]:
+                F["req_revoke"] = "x"
+            if any(pay.values()):
+                notes.append("คำขอท้ายคำฟ้องของศาลแรงงานภาค ๒ พิมพ์ดอกเบี้ยไว้แล้ว: ร้อยละ ๑๕ ต่อปี (ค่าจ้าง ถึง สินจ้างแทนการบอกกล่าวล่วงหน้า) และร้อยละ ๕ ต่อปี (ค่าเสียหายจากการเลิกจ้างไม่เป็นธรรม "
+                             "เงินสมทบกองทุน) นับแต่วันผิดนัด — ผู้ใช้ต้องตรวจว่าตรงกับที่จะขอ ถ้าไม่ตรงต้องขีดฆ่าแก้ไขเอง")
+        else:
+            for k, lb in (("subject", "เรื่อง"), ("claim_amount", "จำนวนทุนทรัพย์")):
+                if S.get(k):
+                    dropped.append(f"{k} ({lb} — มีช่องเฉพาะแบบของศาลแรงงานภาค ๒)")
         if any(pay.values()) or F["lpa_more"]:
             F["req_lpa"] = "x"
         if F["tort_baht"] or F["tort_more"]:
@@ -3520,7 +3555,7 @@ def _routed_labor(S):
         t1 = re.sub(r"^\s*(?:\*\*)?ข้อ\s*[๑1]\s*\.?(?:\*\*)?(?![๐-๙0-9])\s*", "", t0)
         body[0] = t1 if isinstance(body[0], str) else dict(body[0], text=t1)
         lists = ((pl, "โจทก์"), (df, "จำเลย"))
-        fid = "lbc_rg1_complaint"
+        fid = "lbchnc_rg1_complaint" if r2 else "lbc_rg1_complaint"
     else:
         f = with_default(S["filer"])
         op = [P_(x) for x in S.get("opponents", [])] or [{"name": ""}]
@@ -3529,13 +3564,20 @@ def _routed_labor(S):
         if ok not in kinds:
             raise SystemExit('labor_petition ต้องระบุ opponent_kind เป็น "กรรมการลูกจ้าง" "กรรมการกิจการสัมพันธ์" หรือ "นายจ้าง" — ถามผู้ใช้ ห้ามเลือกแทน')
         S.setdefault("plaintiffs", [f.get("name", "")]); S.setdefault("defendants", [o.get("name", "") for o in op])
-        S.setdefault("side_labels", ["ผู้ร้อง", ok])
+        S.setdefault("side_labels", ["ผู้ร้อง", "ผู้คัดค้าน" if r2 else ok])
+        frole = S.get("filer_role", "ผู้ร้อง")
+        if frole not in ("ผู้ร้อง", "ผู้แทนผู้ร้อง"):
+            raise SystemExit('filer_role ต้องเป็น "ผู้ร้อง" หรือ "ผู้แทนผู้ร้อง"')
+        if r2:
+            F["strike_sign_" + ("rep" if frole == "ผู้ร้อง" else "petitioner")] = "x"
+        elif frole != "ผู้ร้อง":
+            notes.append("ยื่นโดยผู้แทนผู้ร้อง แต่แบบของศาลแรงงานกลางพิมพ์ช่องลงชื่อว่า ผู้ร้อง คำเดียว — ตรวจกับเจ้าหน้าที่ศาลก่อน")
         F.update(plaintiff=f["name"] + (f' กับพวกรวม {S["filer_count"]} คน' if S.get("filer_count") else ""), defendant=side_name(op) if op[0].get("name") else "",
                  p_name=f["name"], p_age=f.get("age", ""), p_count=str(S.get("filer_count", "") or ""), d_name=op[0].get("name", ""),
                  d_count=_labor_count(S, "opponent_count", op))
         F.update(person("p_", f)); F.update(person("d_", op[0]))
         F.update({f"strike_{p}_{c}": "x" for p in ("p1", "p3") for k, c in kinds.items() if k != ok})
-        if ok != "กรรมการลูกจ้าง":
+        if ok != "กรรมการลูกจ้าง" and not r2:
             F["strike_caption_committee"] = "x"
             F["defendant"] = (F["defendant"] + "  " + ok).strip()
             notes.append(f"ศาลพิมพ์คำว่า กรรมการลูกจ้าง ไว้ที่หัวแบบ จึงขีดฆ่าและเขียนคำว่า {ok} ต่อท้ายชื่อคู่กรณี — ผู้ยื่นควรลงชื่อกำกับรอยขีดฆ่า")
@@ -3560,7 +3602,7 @@ def _routed_labor(S):
         elif pr.get("order"):
             notes.append("ข้อขอให้พ้นจากตำแหน่ง ศาลพิมพ์ กรรมการลูกจ้าง/กรรมการกิจการสัมพันธ์ ไว้ — ยังไม่ได้ขีดฆ่าคำที่ไม่ใช้ เพราะ spec ไม่บอกว่าผู้ใดดำรงตำแหน่งใด")
         lists = ((op, ok),)
-        fid = "lbc_rg2_petition"
+        fid = "lbchnc_rg2_petition" if r2 else "lbc_rg2_petition"
     for lst, rl in lists:
         if len(lst) > 1:
             body += [{"page": "cont"}] + party_list_rows([with_default(y) for y in lst], rl)
