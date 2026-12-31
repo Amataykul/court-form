@@ -122,23 +122,250 @@ def entry(form_id):
     return None
 
 
-# หนังสือมอบอำนาจของศาลแรงงาน (ผู้ใช้กำหนด 31 ธ.ค. 2569: มีหลายแบบ ต้องเรียกให้ถูกศาล) — ใช้รหัสกลาง labor_poa แล้วสคริปต์เลือกจาก court
-LABOR_POA = {1: "lb1_poa", 5: "lb5_poa", 7: "lb7_poa"}
-LABOR_POA_ALL = set(LABOR_POA.values()) | {"lbc_power_of_attorney", "labor_poa"}
+# แบบของศาลแรงงานที่แต่ละภาคพิมพ์ไม่เหมือนกัน (ผู้ใช้กำหนด 31 ธ.ค. 2569: มีหลายแบบ ต้องเรียกให้ถูกศาล) — ใช้รหัสกลางแล้วสคริปต์เลือกจาก court
+LABOR_PICK = {
+    "labor_poa": {"name": "หนังสือมอบอำนาจ", "map": {1: "lb1_poa", 5: "lb5_poa", 7: "lb7_poa"}, "other": "lbc_power_of_attorney"},
+    # ศาลแรงงานกลางมีไฟล์ แต่พิมพ์เหตุโควิดไว้ (original_only) · ภาคอื่นไม่พบว่าลงฉบับของตน (1 ม.ค. 2570)
+    "labor_ehearing": {"name": "คำร้องขอพิจารณาคดีทางอิเล็กทรอนิกส์", "map": {3: "lb3_ehearing", 5: "lb5_ehearing", 7: "lb7_ehearing"}, "other": None,
+                       "none": 'ใช้ court_form.py "form": "request" แบบ (๗) เขียนเหตุจริง โปรแกรม อุปกรณ์ เครือข่ายอินเทอร์เน็ต สถานที่ และช่องทางติดต่อ ลงในเนื้อความ (ไฟล์ของศาลแรงงานกลางพิมพ์เหตุการแพร่ระบาดของโควิดไว้ ไม่ตรงเหตุปัจจุบัน)'},
+}
+LABOR_FAMILY = {f: g for g, d in LABOR_PICK.items() for f in [g, d["other"], *d["map"].values()] if f}
 
 
-def labor_poa_pick(form, court):
-    """(รหัสแบบ, ชื่อศาลเต็ม) ของหนังสือมอบอำนาจตามศาลแรงงานที่จะยื่น — ระบุรหัสของศาลอื่นมา ให้หยุดและบอกรหัสที่ถูก"""
+def labor_pick(form, court):
+    """(รหัสแบบ, ชื่อศาลเต็ม) ตามศาลแรงงานที่จะยื่น — ระบุรหัสของศาลอื่นมา ให้หยุดและบอกรหัสที่ถูก"""
+    g = LABOR_FAMILY[form]
+    d = LABOR_PICK[g]
     c = cf.th_text(re.sub(r"\s+", " ", str(court or "")).strip())
     m = re.search(r"แรงงานภาค\s*([๑-๙])(?![๐-๙])", c)
     if not m and not re.search(r"แรงงานกลาง", c):
-        raise SystemExit(f'หนังสือมอบอำนาจของศาลแรงงานมีหลายแบบ ต้องระบุ "court" ให้ชัด เช่น ศาลแรงงานกลาง หรือ ศาลแรงงานภาค ๕ — spec ระบุ "{court or ""}" · ไม่รู้ว่ายื่นศาลใด ให้ถามผู้ใช้ ห้ามเดา')
+        raise SystemExit(f'{d["name"]}ของศาลแรงงานมีหลายแบบ ต้องระบุ "court" ให้ชัด เช่น ศาลแรงงานกลาง หรือ ศาลแรงงานภาค ๕ — spec ระบุ "{court or ""}" · ไม่รู้ว่ายื่นศาลใด ให้ถามผู้ใช้ ห้ามเดา')
     n = "๐๑๒๓๔๕๖๗๘๙".index(m.group(1)) if m else 0
     full = f"ศาลแรงงานภาค {m.group(1)}" if m else "ศาลแรงงานกลาง"
-    want = LABOR_POA.get(n, "lbc_power_of_attorney")
-    if form not in ("labor_poa", want):
-        raise SystemExit(f'แบบ {form} ไม่ใช่หนังสือมอบอำนาจของ{full} — ต้องใช้ {want} (หรือใส่ "form": "labor_poa" ให้สคริปต์เลือกจาก court เอง)')
+    want = d["map"].get(n, d["other"])
+    if want is None:
+        raise SystemExit(f'{full} ไม่มี{d["name"]}ฉบับที่กรอกได้ — {d["none"]}')
+    if form not in (g, want):
+        raise SystemExit(f'แบบ {form} ไม่ใช่{d["name"]}ของ{full} — ต้องใช้ {want} (หรือใส่ "form": "{g}" ให้สคริปต์เลือกจาก court เอง)')
     return want, full
+
+
+# ---------- แบบที่ศาลให้เป็นไฟล์ Word สำหรับพิมพ์ต่อ (status fill_docx) — กรอกลงไฟล์ .docx ของศาลโดยตรง ผลเป็น .docx ----------
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_w = lambda t: "{%s}%s" % (W_NS, t)
+
+
+def _ptext(p):
+    """[(อักษร, run, ลูกของ run, ตำแหน่ง)] ของย่อหน้า — นับเฉพาะ w:t และ w:tab ไม่แตะรูปวาด"""
+    out = []
+    for r in p.findall(_w("r")):
+        for c in r:
+            if c.tag == _w("t"):
+                out += [(ch, r, c, i) for i, ch in enumerate(c.text or "")]
+            elif c.tag == _w("tab"):
+                out.append(("\t", r, c, 0))
+    return out
+
+
+def _mk_run(like, text, strike=False, dotted=True):
+    import copy
+    from lxml import etree
+    r = etree.Element(_w("r"))
+    rp = like.find(_w("rPr"))
+    rp = copy.deepcopy(rp) if rp is not None else etree.Element(_w("rPr"))
+    r.append(rp)
+    for t in ("u", "strike"):
+        for x in rp.findall(_w(t)): rp.remove(x)
+    def put(tag, before, **kw):
+        el = etree.Element(_w(tag))
+        for k, v in kw.items(): el.set(_w(k), v)
+        i = next((n for n, x in enumerate(rp) if etree.QName(x).localname in before), len(rp))
+        rp.insert(i, el)
+    if strike: put("strike", ("dstrike", "outline", "shadow", "emboss", "imprint", "noProof", "snapToGrid", "vanish", "color", "spacing", "w", "kern", "position", "sz", "szCs", "highlight", "u", "cs", "lang"))
+    if dotted: put("u", ("effect", "bdr", "shd", "fitText", "vertAlign", "rtl", "cs", "em", "lang", "eastAsianLayout", "specVanish", "oMath"), val="dotted")
+    for part in re.split(r"(\t)", text):
+        if part == "\t":
+            r.append(etree.Element(_w("tab")))
+        elif part:
+            t = etree.SubElement(r, _w("t")); t.text = part
+            t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    return r
+
+
+def _replace(p, a, b, new):
+    """แทนอักษรช่วง [a, b) ของย่อหน้าด้วย run ใหม่ (รายการ) โดยไม่แตะข้อความนอกช่วง"""
+    import copy
+    ch = _ptext(p)
+    first = ch[a][1] if a < len(ch) else ch[-1][1]
+    if a == b:                       # แทรกหน้าอักษรตัวที่ a
+        first = ch[a - 1][1]
+    # แบ่ง run ที่คร่อมขอบช่วงให้ขาดพอดี
+    def split(at):
+        c = _ptext(p)
+        if at <= 0 or at >= len(c) or c[at][1] is not c[at - 1][1]: return
+        r, node, i = c[at][1], c[at][2], c[at][3]
+        r2 = copy.deepcopy(r)
+        k = list(r).index(node)
+        kids, kids2 = list(r), list(r2)
+        for x in kids2[:k]:
+            if x.tag != _w("rPr"): r2.remove(x)
+        for x in kids[k + 1:]: r.remove(x)
+        if node.tag == _w("t") and i:
+            kids2[k].text = node.text[i:]; node.text = node.text[:i]
+            for t in (node, kids2[k]): t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        else:
+            r.remove(node)
+        r.addnext(r2)
+    split(b); split(a)
+    c = _ptext(p)
+    if a == b:
+        anchor = c[a - 1][1]
+        for n in reversed(new): anchor.addnext(n)
+        return
+    runs = []
+    for x in c[a:b]:
+        if x[1] not in runs: runs.append(x[1])
+    prev = runs[0]
+    for n in new: prev.addprevious(n)
+    for r in runs:
+        for x in list(r):
+            if x.tag in (_w("t"), _w("tab")): r.remove(x)
+        if all(x.tag == _w("rPr") for x in r): r.getparent().remove(r)
+
+
+def fill_docx(e, S, out):
+    """กรอกลงไฟล์ .docx ของศาล: แผนที่ช่องบอกย่อหน้า (p) และช่องว่างลำดับที่ k (dots = จุดไข่ปลา · tabs = เส้นประจากแท็บ · after = ต่อท้ายคำที่ศาลพิมพ์)"""
+    import zipfile, copy
+    try:
+        from lxml import etree
+    except ImportError:
+        raise SystemExit("แบบนี้เป็นไฟล์ Word ต้องมี lxml — ติดตั้งด้วย pip install lxml --break-system-packages แล้วรันใหม่")
+    from PIL import ImageFont
+    if not out.lower().endswith(".docx"):
+        raise SystemExit(f'แบบ {e["id"]} ศาลให้เป็นไฟล์ Word สำหรับพิมพ์ต่อ ผลลัพธ์ต้องเป็น .docx — เปลี่ยนชื่อไฟล์ผลเป็นนามสกุล .docx')
+    M, src = load_map(e), original_path(e)
+    F, raw, errors = M["fields"], dict(S.get("fields", {})), []
+    issues = S.get("issues") or []
+    if not isinstance(issues, list) or not issues or not all(isinstance(x, str) and x.strip() for x in issues):
+        errors.append('ต้องมี "issues": ["ถ้อยคำประเด็นที่ ๑", "ถ้อยคำประเด็นที่ ๒", …] — ประเด็นต้องเป็นประเด็นที่ศาลกำหนด ได้จากผู้ใช้หรือรายงานกระบวนพิจารณา ห้ามคิดเอง')
+        issues = []
+    vals = {}
+    for k, v in raw.items():
+        if k not in F: errors.append(f'ไม่มีช่อง "{k}" ในแบบ {e["id"]} (ดูชื่อช่องด้วย --fields {e["id"]})')
+        elif str(v or "").strip(): vals[k] = re.sub(r"\s+", " ", cf.th_text(v).translate(cf.UNPUA)).strip()
+    role = vals.pop("lawyer_for", "")
+    if role and role not in ("โจทก์", "จำเลย"): errors.append('"lawyer_for" ต้องเป็น โจทก์ หรือ จำเลย (ผู้สอบถามเป็นทนายฝ่ายใด)')
+    issues = [cf.th_text(x).translate(cf.UNPUA).strip() for x in issues]
+    for k, v in list(vals.items()) + [(f"issues[{i}]", x) for i, x in enumerate(issues)]:
+        if re.search(r"[0-9]", cf.KEEP_ARABIC.sub("", v)): errors.append(f'"{k}" ยังมีเลขอารบิก')
+    if errors: raise SystemExit("คำเตือน — ต้องแก้ก่อน:\n  - " + "\n  - ".join(errors))
+    zin = zipfile.ZipFile(src)
+    root = etree.fromstring(zin.read("word/document.xml"))
+    body = root.find(_w("body"))
+    P = body.findall(_w("p"))
+    before = ["".join(c[0] for c in _ptext(p)) for p in P]
+    font = ImageFont.truetype(os.path.join(cf.font_dir(), "THSarabunNew.ttf"), 170)       # ๑๗ pt ตามไฟล์ของศาล
+    tw = lambda t: font.getlength(t) / 10.0
+    TAB = 36.0
+    def adv(x, t):
+        for part in re.split(r"(\t)", t):
+            x = (int(x / TAB + 1e-6) + 1) * TAB if part == "\t" else x + tw(part)
+        return x
+    def ind(p):
+        i = p.find(_w("pPr")).find(_w("ind")) if p.find(_w("pPr")) is not None else None
+        g = lambda k: int(i.get(_w(k), 0)) / 20.0 if i is not None else 0.0
+        return g("left") + g("firstLine"), M["text_width"] - g("right")
+    # กรอกจากช่องท้ายย่อหน้าขึ้นมา ตำแหน่งช่องก่อนหน้าจึงไม่เลื่อน
+    jobs = {}
+    for k, f in F.items():
+        if k in vals: jobs.setdefault(f["p"], []).append((k, f))
+    PAT = {"dots": r"\.{4,}", "tabs": r"[ \t]*\t[ \t]*"}
+    for pi, js in jobs.items():
+        p, t = P[pi], before[pi]
+        spans = []
+        for k, f in js:
+            if "after" in f:
+                i = t.index(f["after"]) + len(f["after"]); spans.append((i, i, k, "after"))
+            else:
+                kind = "dots" if "dots" in f else "tabs"
+                m = list(re.finditer(PAT[kind], t))[f[kind]]; a = m.start()
+                if kind == "tabs":                            # ช่องว่างจัดระยะที่ไม่ขีดเส้นใต้ ไม่ใช่ช่องกรอก
+                    ch = _ptext(p)
+                    while a < m.end() - 1 and ch[a][1].find(_w("rPr") + "/" + _w("u")) is None: a += 1
+                spans.append((a, m.end(), k, kind))
+        spans.sort()
+        x0, right = ind(p)
+        x, new, pos = x0, [], 0
+        for a, b, k, kind in spans:                       # คำนวณแท็บให้คำถัดไปอยู่แนวเดิมของศาล
+            x = adv(x, t[pos:a]); v = " " + vals[k] + " "
+            if kind == "tabs":
+                end = adv(adv(x0, t[:a]), t[a:b])
+                x = adv(x, v)
+                while x < end - 0.5: v += "\t"; x = adv(x, "\t")
+            else:
+                x += tw(v)
+            new.append((a, b, k, v)); pos = b
+        x = adv(x, t[pos:].rstrip())
+        if "dots" not in {s[3] for s in spans} and x > right + 1:
+            errors.append(f'บรรทัดที่มีช่อง {" · ".join(s[2] for s in spans)} ยาวเกินหน้ากระดาษราว {x - right:.0f} pt — ย่อข้อความในช่องเหล่านี้')
+        for a, b, k, v in reversed(new):
+            like = _ptext(p)[a if a < b else a - 1][1]
+            _replace(p, a, b, [_mk_run(like, v)])
+    if errors: raise SystemExit("คำเตือน — ต้องแก้ก่อน:\n  - " + "\n  - ".join(errors))
+    if role:
+        p = P[M["role_p"]]; w_ = "ทนายจำเลย" if role == "โจทก์" else "ทนายโจทก์"
+        t = "".join(c[0] for c in _ptext(p)); i = t.index(w_)
+        _replace(p, i, i + len(w_), [_mk_run(_ptext(p)[i][1], w_, strike=True, dotted=False)])
+    # ประเด็น: แทนบรรทัดประเด็นเปล่าของศาลด้วยประเด็นจริง ใช้ย่อหน้าและตัวอักษรเดียวกับของศาล
+    q = P[M["issues_p"][0]]
+    like = _ptext(q)[0][1]
+    made = []
+    for i, x in enumerate(issues):
+        for j, ln in enumerate(l.strip() for l in x.split("\n") if l.strip()):
+            n = etree.Element(_w("p")); pp = copy.deepcopy(q.find(_w("pPr"))); n.append(pp)
+            jc = pp.find(_w("jc"))
+            if jc is not None: jc.set(_w("val"), "both")    # thaiDistribute ยืดบรรทัดสุดท้ายใน Word
+            n.append(_mk_run(like, (f"ประเด็นที่ {cf.th_text(i + 1)}. " if j == 0 else "") + ln))
+            q.addprevious(n); made.append(n)
+    for i in M["issues_p"]: P[i].getparent().remove(P[i])
+    for n in [made[-1]] + [P[i] for i in M["keep_next"]]:    # ถ้อยคำท้ายสุด คำรับรอง และลายมือชื่ออยู่หน้าเดียวกัน
+        pp = n.find(_w("pPr"))
+        if pp.find(_w("keepNext")) is None:
+            pp.insert(1 if pp.find(_w("pStyle")) is not None else 0, etree.Element(_w("keepNext")))
+    data = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    tmp = out + ".part"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+        for n in zin.namelist(): z.writestr(n, data if n == "word/document.xml" else zin.read(n))
+    # ด่านตรวจ: อ่านกลับ — ค่าทุกช่องอยู่ครบ · ข้อความที่ศาลพิมพ์ไว้ไม่หายไม่เปลี่ยน · ส่วนอื่นของไฟล์เหมือนต้นฉบับทุกไบต์
+    zc = zipfile.ZipFile(tmp)
+    PP = etree.fromstring(zc.read("word/document.xml")).find(_w("body")).findall(_w("p"))
+    lo, hi = M["issues_p"][0], M["issues_p"][-1] + 1
+    keep_new = PP[:lo] + PP[lo + len(made):]
+    keep_old = before[:lo] + before[hi:]
+    sq = lambda t: re.sub(r"\s+|\.{3,}", "", t)
+    bad = [] if len(keep_new) == len(keep_old) else ["จำนวนย่อหน้าไม่ตรง"]
+    for i, (n, o) in enumerate(zip(keep_new, keep_old)):
+        oi = i if i < lo else i + hi - lo
+        t = "".join(c[0] for c in _ptext(n))
+        for k, f in sorted(((k, f) for k, f in F.items() if f["p"] == oi and k in vals), key=lambda y: -len(vals[y[0]])):
+            if " " + vals[k] + " " not in t: bad.append(f"ช่อง {k} อ่านกลับไม่พบ")
+            t = t.replace(" " + vals[k] + " ", " ", 1)
+        if sq(t) != sq(o): bad.append(f'ข้อความที่ศาลพิมพ์ไว้เปลี่ยน: "{o.strip()[:40]}"')
+    txt = ["".join(c[0] for c in _ptext(p)) for p in PP[lo:lo + len(made)]]
+    want = [(f"ประเด็นที่ {cf.th_text(i + 1)}. " if j == 0 else "") + l for i, x in enumerate(issues) for j, l in enumerate(y.strip() for y in x.split("\n") if y.strip())]
+    if txt != want: bad.append("ถ้อยคำในประเด็นอ่านกลับไม่ตรง")
+    bad += [f"ส่วนประกอบ {n} เปลี่ยน" for n in zin.namelist() if n != "word/document.xml" and zin.read(n) != zc.read(n)]
+    zc.close()
+    if bad:
+        os.remove(tmp); raise SystemExit("ด่านตรวจไม่ผ่าน ไม่เขียนไฟล์:\n  - " + "\n  - ".join(bad))
+    os.replace(tmp, out)
+    print(f'แบบ: {e["title"]} · {e["court"]}\nต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
+    print(f"กรอก {len(vals) + bool(role)} ช่อง · {len(issues)} ประเด็น · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ข้อความที่ศาลพิมพ์ไว้คงเดิม · ส่วนอื่นของไฟล์เหมือนต้นฉบับ)")
+    empty = [f'{k} ({f["label"]})' for k, f in F.items() if k not in vals and k != "lawyer_for"] + ([] if role else ["lawyer_for (ทนายฝ่ายใด)"])
+    if empty: print("ช่องที่ยังว่าง: " + " · ".join(empty))
+    print("ส่วนที่ระบบไม่กรอก/ข้อควรรู้ของแบบ: " + " · ".join(M["unfilled"]))
+    print(f"เขียน {out} — เป็นไฟล์ Word ให้ผู้ใช้เปิดตรวจและพิมพ์แก้ต่อได้ (แปลงเป็นภาพตรวจด้วย soffice ได้ แต่ระยะบรรทัดอาจต่างจาก Word)")
+    return 0
 
 
 def sha256(path):
@@ -840,13 +1067,14 @@ def fill(spec_path, out_pdf):
     from PIL import Image, ImageChops
     S = json.load(open(spec_path, encoding="utf-8"))
     errors = []
-    if S.get("form") in LABOR_POA_ALL:
-        S["form"], S["court"] = labor_poa_pick(S["form"], S.get("court"))
-        print(f'หนังสือมอบอำนาจของ{S["court"]}: ใช้แบบ {S["form"]}')
+    if S.get("form") in LABOR_FAMILY:
+        nm = LABOR_PICK[LABOR_FAMILY[S["form"]]]["name"]
+        S["form"], S["court"] = labor_pick(S["form"], S.get("court"))
+        print(f'{nm}ของ{S["court"]}: ใช้แบบ {S["form"]}')
     e = entry(S.get("form", ""))
     if e is None:
         raise SystemExit(f'ไม่พบแบบ "{S.get("form")}" ในทะเบียน — ดูรายการด้วย --list')
-    if e["status"] != "fill":
+    if e["status"] not in ("fill", "fill_docx"):
         raise SystemExit(f'แบบ {e["id"]} สถานะ "{e["status"]}": {e.get("note", "")} — ต้นฉบับ: {e["original"].get("url", "")}'
                          + (f' · คัดไฟล์ต้นฉบับด้วย court_original.py --original {e["id"]} <โฟลเดอร์>' if "file" in e.get("original", {}) else ""))
     court = (S.get("court") or "").strip()
@@ -873,6 +1101,8 @@ def fill(spec_path, out_pdf):
             also = "".join(f' {x}…' for x in e.get("court_family_also", []))
             raise SystemExit(f'แบบ {e["id"]} ใช้ได้กับศาลที่ชื่อขึ้นต้นด้วย {family}…{also} (ระบุชื่อเต็ม เช่น {eg}) แต่ spec ระบุศาล "{court}"')
         raise SystemExit(f'แบบ {e["id"]} เป็นแบบของ{want} แต่ spec ระบุศาล "{court}" — แบบนี้พิมพ์ชื่อศาลเจ้าของแบบไว้ ใช้กับศาลอื่นไม่ได้')
+    if e["status"] == "fill_docx":
+        return fill_docx(e, S, out_pdf)
     M = load_map(e)
     src = original_path(e, "render" if "render" in e else "original")
     raw = dict(S.get("fields", {}))
@@ -1261,16 +1491,17 @@ def main():
     ap.add_argument("--sources", action="store_true",
                     help="ใช้คู่กับ --list: แสดงที่มา วันที่ดึง และ sha256 ของไฟล์ต้นฉบับทุกไฟล์ (รวมแบบทั่วไปใน forms/sources_coj.json) · คืนค่า 1 ถ้ามีไฟล์ที่ไม่มีที่มา")
     ap.add_argument("--fields")
-    ap.add_argument("--court", help="ใช้คู่กับ --fields/--example/--original labor_poa: ชื่อศาลแรงงานที่จะยื่น สคริปต์เลือกแบบให้")
+    ap.add_argument("--court", help="ใช้คู่กับ --fields/--example/--original ของรหัสกลาง labor_poa labor_ehearing: ชื่อศาลแรงงานที่จะยื่น สคริปต์เลือกแบบให้")
     ap.add_argument("--example", metavar="ID", help="พิมพ์ตัวอย่าง spec ของแบบ (จากข้างสคริปต์ หรือดึงจากคลัง)")
     ap.add_argument("--original", nargs=2, metavar=("ID", "OUTDIR"),
                     help="คัดไฟล์ต้นฉบับของศาล (ดึงจากคลังถ้าไม่มีในเครื่อง ตรวจ sha256) ไปไว้ที่ OUTDIR — ใช้ส่งแบบที่สถานะ ส่งต้นฉบับให้กรอกเอง")
     a = ap.parse_args()
     for k in ("fields", "example", "original"):
         v = getattr(a, k)
-        if v and (v[0] if k == "original" else v) == "labor_poa":
-            fid, full = labor_poa_pick("labor_poa", a.court)
-            print(f"หนังสือมอบอำนาจของ{full}: แบบ {fid}")
+        g = v and (v[0] if k == "original" else v)
+        if g in LABOR_PICK:
+            fid, full = labor_pick(g, a.court)
+            print(f'{LABOR_PICK[g]["name"]}ของ{full}: แบบ {fid}')
             setattr(a, k, [fid, v[1]] if k == "original" else fid)
     if a.original:
         e = entry(a.original[0])
@@ -1316,7 +1547,7 @@ def main():
         for c, es in by.items():
             print(c)
             for e in es:
-                st = {"fill": "กรอกลงต้นฉบับได้", "original_only": "ส่งต้นฉบับให้กรอกเอง", "court_form": "ใช้ court_form.py"}.get(e["status"], e["status"])
+                st = {"fill": "กรอกลงต้นฉบับได้", "fill_docx": "กรอกลงไฟล์ Word ของศาลได้", "original_only": "ส่งต้นฉบับให้กรอกเอง", "court_form": "ใช้ court_form.py"}.get(e["status"], e["status"])
                 fam = (f' · ใช้ได้กับศาลที่ชื่อขึ้นต้นด้วย {e["court_family"]}' + "".join(f" / {x}" for x in e.get("court_family_also", []))) if e.get("court_family") else ""
                 if any("fixed" in f_ for f_ in (json.load(open(os.path.join(FORMS, e["map"]), encoding="utf-8"))["fields"].values()
                                                  if e.get("map") and os.path.exists(os.path.join(FORMS, e["map"])) else [])):
@@ -1325,9 +1556,15 @@ def main():
         return 0
     if a.fields:
         e = entry(a.fields)
-        if e is None or e["status"] != "fill":
+        if e is None or e["status"] not in ("fill", "fill_docx"):
             raise SystemExit("ไม่พบแบบนี้ในกลุ่มที่กรอกลงต้นฉบับได้")
         M = load_map(e)
+        if e["status"] == "fill_docx":
+            print(f'{e["title"]} · {e["court"]} · ไฟล์ Word ของศาล ผลลัพธ์เป็น .docx')
+            for k, f in M["fields"].items():
+                print(f'  {k:22s} {f["label"]}')
+            print('  นอก fields: "issues": ["ถ้อยคำประเด็นที่ ๑", …] (จำเป็น · ขึ้นย่อหน้าใหม่ในประเด็นเดียวกันใช้ \\n)')
+            return 0
         print(f'{e["title"]} · {e["court"]} · {M["pages"]} หน้า')
         for wmsg in M.get("warnings", []):
             print("  คำเตือนของแบบ: " + wmsg)
