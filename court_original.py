@@ -836,6 +836,9 @@ def fill(spec_path, out_pdf):
     # แบบที่ไม่พิมพ์ชื่อศาลเจ้าของแบบ (เว้นช่องชื่อศาลหรือไม่มีชื่อศาลเลย) ใช้ได้ทุกศาลในกลุ่มเดียวกัน
     # ทะเบียนตั้ง court_family: "<ชื่อกลุ่มศาล>" (ผู้ใช้กำหนด 18 ธ.ค. 2569: ศาลอาญาคดีทุจริตฯ ทุกภาคใช้แบบชุดเดียวกัน)
     # แบบที่พิมพ์ชื่อศาลไว้ในตัวแบบ ใช้ได้เฉพาะศาลนั้น เพราะชื่อศาลที่พิมพ์ไว้จะผิด
+    own = e.get("not_for", {}).get(cf.th_text(court))     # ศาลที่มีฉบับของตนเอง (31 ธ.ค. 2569)
+    if own:
+        raise SystemExit(f'{court} มีแบบนี้ฉบับของศาลเอง — ใช้ "form": "{own}" แทน {e["id"]} (ชื่อช่องดู --fields {own})')
     family = e.get("court_family")
     if prefix and court.startswith(e["court"]) and len(court) > len(e["court"]):
         pass
@@ -1021,9 +1024,22 @@ def fill(spec_path, out_pdf):
         with sync_playwright() as pw:
             br = pw.chromium.launch()
             pg = br.new_page()
-            pg.set_content(html)
-            pg.evaluate("document.fonts.ready")
-            res = pg.evaluate(FILL_JS, [0.5])
+            # ช่องเติมซ้ำในใบรับหมาย ("or_blank" ในแผนที่): ลงไม่พอ ย่อชื่อคู่ความเป็น กับพวก ก่อน ยังไม่พอเว้นว่างให้เขียนด้วยมือ (31 ธ.ค. 2569)
+            for _ in range(3):
+                pg.set_content(html)
+                pg.evaluate("document.fonts.ready")
+                res = pg.evaluate(FILL_JS, [0.5])
+                over = [k for k, r in res.items() if not r["ok"] and M["fields"][k].get("or_blank")]
+                if not over:
+                    break
+                for k in over:
+                    short = re.sub(r"(?: กับพวกรวม .+ คน| ที่ ๑ .+ ที่ ๒)$", " กับพวก", values[k])
+                    if short != values[k]:
+                        values[k] = short
+                    else:
+                        run_warnings.append(f'ช่อง "{k}" ({M["fields"][k].get("label", "")}): ช่องของศาลแคบ ข้อความ {values[k]} ลงไม่พอ จึงเว้นว่างไว้ ให้เขียนด้วยมือ')
+                        del values[k]
+                html, used = build_html(M, {**values, **{k: "" for k in flow_only}}, font_css(), flow_only)
             pg.pdf(path=ov, prefer_css_page_size=True, print_background=False)
             br.close()
         notes = []
