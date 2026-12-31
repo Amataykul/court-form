@@ -914,6 +914,50 @@
    },
    "map": "lbc_rg2_petition.json",
    "court_prefix": true
+  },
+  {
+   "id": "lbchnc_rg1_complaint",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(รง.๑) คำฟ้องคดีแรงงาน + คำขอท้ายคำฟ้องคดีแรงงาน (Version 1.4 ทั่วไป)",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · ไฟล์ศาล ๗ หน้า ใช้ ๔ หน้าแรก (หน้า ๕–๗ เป็นใบ (๔๐ ก.)) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231c.py) · ใช้เฉพาะศาลแรงงานภาค ๒ (ผู้ใช้กำหนด 31 ธ.ค. 2569)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32323",
+    "fetched": "2026-12-31",
+    "file": "originals/lbchnc/06_rg1_v1_4_general.docx",
+    "sha256": "49d512780d7e0017be70bbcf57cdef5a441356a0915e0593c7bcf8eb57701e2c",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lbchnc_rg1_complaint.json",
+   "render": {
+    "file": "originals/lbchnc/06_rg1_v1_4_general.word2016.pdf",
+    "sha256": "056823433512ee743cc02baee6a7c7f294685fa43145348dc66fa12dbbafc280",
+    "made": "แปลงจากไฟล์ .docx ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๗ หน้า"
+   }
+  },
+  {
+   "id": "lbchnc_rg2_petition",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(รง.๒) คำร้องคดีแรงงาน + คำขอท้ายคำร้องคดีแรงงาน (Version 1.1)",
+   "status": "fill",
+   "note": "ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · ไฟล์ศาล ๖ หน้า ใช้ ๓ หน้าแรก (หน้า ๔–๖ เป็นใบ (๔๐ ก.)) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231c.py) · ใช้เฉพาะศาลแรงงานภาค ๒ (ผู้ใช้กำหนด 31 ธ.ค. 2569)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32324",
+    "fetched": "2026-12-31",
+    "file": "originals/lbchnc/07_rg2_petition.doc",
+    "sha256": "e5ba72a8483577701c5d595037fcdb6b836d59a1419ebd4c86c05a3d2f688b98",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lbchnc_rg2_petition.json",
+   "render": {
+    "file": "originals/lbchnc/07_rg2_petition.word2016.pdf",
+    "sha256": "d815f7de683c76eb9225780f948b1df523624daf6d0e74ea148e6a7f6dc26077",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
+   }
   }
  ]
 }
