@@ -1029,6 +1029,15 @@ def _compose(src, cpath, extra, cont_pages, base_n=None, tail=(), cont_first=0, 
 
 def expand_table(e, M, src, rows, raw, notes):
     """จัดรายการลงแถวของตารางในไฟล์ศาล หนึ่งบรรทัดต่อหนึ่งแถว รายการเดียวไม่แยกข้ามตาราง — เกินแล้วต่อใบต่อของศาลทั้งใบ (หน้าและหลัง)"""
+    # บัญชีพยาน: ช่องที่อยู่ของเอกสารและวัตถุขึ้นต้นว่า อยู่ที่… ทุกอันดับ ไม่เขียนชื่อฝ่ายเฉย ๆ (ผู้ใช้กำหนด 1 ม.ค. 2570)
+    bare = []
+    for r in rows if isinstance(rows, list) else []:
+        ad = r.get("address") if isinstance(r, dict) else None
+        ad = str((ad[0] if isinstance(ad, list) and ad else ad) or "").strip()
+        if re.fullmatch(r"(โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|ผู้ถูกร้อง)(ที่\s*[๐-๙0-9]+)?.{0,3}", ad):
+            bare.append(str(r.get("no", "")))
+    if bare:
+        notes.append(f'บัญชีพยานอันดับ {" ".join(bare)}: ช่องที่อยู่เขียนชื่อฝ่ายเฉย ๆ — แก้ให้ขึ้นต้นว่า อยู่ที่ เช่น อยู่ที่โจทก์ อยู่ที่จำเลยที่ ๒ แล้วทำไฟล์ใหม่ก่อนส่ง')
     import copy
     T, C = M["table"], M["table"]["cont"]
     base_pages, pt = M["pages"], float(M.get("font_pt", 16))
