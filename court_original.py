@@ -546,6 +546,14 @@ def _body_blocks(items, indent, notes, keep=False):
     return out
 
 
+def _need_40k(cpath, name):
+    """ด้านหน้าของใบต่อต้องมีป้าย (๔๐ ก.) — ไม่มีให้หยุด ไม่ทำไฟล์ที่ป้ายขาด"""
+    from pypdf import PdfReader
+    t = re.sub(r"\s", "", PdfReader(cpath).pages[0].extract_text() or "")
+    if not re.search(r"[๔4][๐0]ก", t):
+        raise SystemExit(f"หน้าแรกของใบต่อ {name} ไม่มีป้าย (๔๐ ก.) — ไม่ทำไฟล์ (หน้า ๓ เป็นต้นไปต้องเป็นแบบ (๔๐ ก.) ทุกหน้า)")
+
+
 def expand_body(e, M, src, items, notes):
     """จัดเนื้อความลงเส้นบรรทัดของไฟล์ศาล ต่อใบต่อของศาลตามจำนวนที่ต้องใช้ — คืน (แผนที่ช่องที่ขยายแล้ว, ไฟล์ฐานที่ต่อใบต่อแล้ว, ค่าของช่องเนื้อความ)"""
     import copy
@@ -567,12 +575,20 @@ def expand_body(e, M, src, items, notes):
         else:
             notes.append(f'ไฟล์ของศาลพิมพ์คำว่า {lab} ไว้ต้นบรรทัดแรกของเนื้อความ แต่เนื้อความที่ให้มาไม่ได้ขึ้นต้นด้วย {lab} — ข้อความจะต่อท้ายคำนั้น ต้องบอกผู้ใช้')
     blocks = _body_blocks(items, float(B.get("indent", 72)), notes)
-    base = [dict(p=p, x0=x0, x1=x1, y=y) for p, x0, x1, y in B["lines"]]
-    base_pages = M["pages"]
+    # แบบที่ไฟล์เดียวรวมใบอื่นไว้ด้วย (31 ธ.ค. 2569): "file_pages" = จำนวนหน้าทั้งไฟล์ของศาล ใช้เฉพาะ "pages" หน้าแรก ·
+    # body.tail_pages = หน้าท้ายแบบที่ต้องอยู่หลังใบต่อ (เช่น (๓๓) ท้ายอุทธรณ์) · body.min_pages = หน้าเนื้อความที่คงไว้เสมอ เกินนั้นตัดหน้าที่ไม่ได้ใช้
+    tail = int(B.get("tail_pages", 0))
+    # กติกาหน้าต่อ (ผู้ใช้กำหนด 24 พ.ย. 2569 ย้ำ 31 ธ.ค. 2569): หน้า ๓ เป็นต้นไปเป็นแบบ (๔๐ ก.) ทุกหน้า
+    # ใบ (๔๐ ก.) ของศาลพิมพ์มาสองหน้า ป้ายมีเฉพาะด้านหน้า จึงใช้ด้านหน้าซ้ำทุกหน้า ไม่ใช้ด้านหลัง และไม่ใช้หน้าเปล่าหน้า ๓ ของไฟล์แบบ
+    form_pages = M["pages"] - tail              # หน้าเนื้อความในไฟล์ของศาล (ก่อนหน้าท้ายแบบ)
+    base_pages = min(form_pages, 2)
+    front = C["pages"][0]
+    _need_40k(cpath, C["file"])
+    base = [dict(p=p, x0=x0, x1=x1, y=y) for p, x0, x1, y in B["lines"] if p <= base_pages]
     MAXS = 60                                   # ใบต่อสูงสุด (หน้า) ที่ลองจัด
     lines = list(base)
     for k in range(MAXS):
-        for (x0, x1, y) in C["pages"][k % len(C["pages"])]:
+        for (x0, x1, y) in front:
             lines.append(dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y))
     pt = float(M.get("font_pt", 16))
     res = _measure(BODY_JS, [lines, blocks, pt, 3, bool(B.get("run_in", True)), base_pages], pt)
@@ -582,7 +598,7 @@ def expand_body(e, M, src, items, notes):
     vals = {}
     sx = float(B.get("sign_x", 300))
     n = 0
-    last_p = base_pages if B.get("always_base_pages", True) else 1
+    last_p = min(int(B.get("min_pages", base_pages)), base_pages)
     for r in res["rows"]:
         ln = lines[r["li"]]
         if not (r.get("text") or r.get("sign") or r.get("name")):
@@ -613,12 +629,17 @@ def expand_body(e, M, src, items, notes):
     PN = B.get("pageno")
     if PN and last_p > 1:
         for p in range(2, last_p + 1):
-            y = PN["y_base"] if p <= base_pages else PN["y_cont"][(p - base_pages - 1) % len(PN["y_cont"])]
+            y = PN["y_base"] if p <= base_pages else PN["y_cont"][0]
             M2["fields"][f"pageno_{p}"] = dict(label=f"เลขหน้า {p}", p=p, segs=[[PN["x0"], PN["x1"], y]], align="center")
             vals[f"pageno_{p}"] = cf.th_text(str(p))
     # ไฟล์ฐาน = ไฟล์แบบของศาล + ใบต่อของศาลตามจำนวนหน้าที่ใช้
-    out = _compose(src, cpath, max(0, last_p - base_pages), len(C["pages"]))
-    M2["pages"] = max(base_pages, last_p)
+    kept = min(base_pages, last_p)
+    out = _compose(src, cpath, max(0, last_p - base_pages), 1, kept, range(form_pages, M["pages"]))
+    if tail:                                    # ช่องของหน้าท้ายแบบเลื่อนไปอยู่หลังหน้าเนื้อความสุดท้าย
+        for k, f in M["fields"].items():
+            if f.get("p", 1) > form_pages:
+                M2["fields"][k]["p"] = last_p + f["p"] - form_pages
+    M2["pages"] = last_p + tail
     if last_p > base_pages:
         notes.append(f'เนื้อความต่อใบต่อของศาล ({os.path.basename(C["file"])}) {cf.th_text(str(last_p - base_pages))} หน้า — เปิดภาพตรวจรอยต่อทุกหน้า')
     M2.pop("body")
@@ -680,17 +701,20 @@ def _measure(js, args, pt):
     return res
 
 
-def _compose(src, cpath, extra, cont_pages):
-    """ไฟล์ฐาน = ไฟล์แบบของศาล + ใบต่อของศาล extra หน้า"""
+def _compose(src, cpath, extra, cont_pages, base_n=None, tail=(), cont_first=0):
+    """ไฟล์ฐาน = ไฟล์แบบของศาล (base_n หน้าแรก ไม่ระบุ = ทั้งไฟล์) + ใบต่อของศาล extra หน้า + หน้าท้ายแบบ (ลำดับหน้าในไฟล์แบบ นับจาก ๐)
+    cont_first = หน้าแรกของใบต่อในไฟล์ใบต่อ (นับจาก ๐) ใช้เมื่อศาลรวมใบต่อไว้ในไฟล์เดียวกับแบบ"""
     import atexit, shutil
     from pypdf import PdfReader, PdfWriter
     tmp = tempfile.mkdtemp(prefix="court_body_")
     atexit.register(shutil.rmtree, tmp, True)
     w = PdfWriter()
-    for page in PdfReader(src).pages:
+    for page in list(PdfReader(src).pages)[:base_n]:
         w.add_page(page)
     for k in range(extra):
-        w.add_page(PdfReader(cpath).pages[k % cont_pages])
+        w.add_page(PdfReader(cpath).pages[cont_first + k % cont_pages])
+    for i in tail:
+        w.add_page(PdfReader(src).pages[i])
     out = os.path.join(tmp, "base.pdf")
     with open(out, "wb") as fh:
         w.write(fh)
@@ -730,13 +754,14 @@ def expand_table(e, M, src, rows, raw, notes):
     lab = ("อันดับ", "ชื่อและสกุลพยาน", "ที่อยู่", "หมายเหตุ")
     gi = groups(); g = next(gi); at = 0; last_p = base_pages
     big = max(len(x["ys"]) for x in allg)
+    sub = int(T.get("sub", 1))      # บรรทัดข้อความต่อหนึ่งแถวของตาราง (แถวสูงพอสองบรรทัด = 2) — แต่ละรายการเริ่มต้นแถวใหม่เสมอ
     for i, r in enumerate(rows):
         who = r.get("name") or f"รายการที่ {i + 1}"
         while True:
             cs = res[json.dumps(g["cols"])][4 * i:4 * i + 4]
             if any(c is None for c in cs):
                 raise SystemExit(f'ตาราง: "{who}" มีคำที่ยาวกว่าความกว้างช่อง — ไม่ทำไฟล์ ให้ย่อหรือเว้นวรรค')
-            h = max(1, max(len(c) for c in cs))
+            h = -(-max(1, max(len(c) for c in cs)) // sub) * sub
             if h > big:
                 raise SystemExit(f'ตาราง: "{who}" ยาว {h} แถว เกินตารางหนึ่งหน้า ({big} แถว) — ไม่ทำไฟล์ ให้ย่อข้อความ')
             if at + h <= len(g["ys"]):
@@ -761,9 +786,10 @@ def expand_table(e, M, src, rows, raw, notes):
                 M2["fields"][n] = dict(M["fields"][key], p=base_pages + k * C["page_count"] + 1, segs=[sg])
                 vals[n] = raw[key]
     extra = sheets * C["page_count"]
-    if extra:
+    if extra or M.get("file_pages", base_pages) > base_pages:
         cpath = original_path({"original": C})      # sha256 ไม่ตรงหรือไม่มีไฟล์ให้หยุด ห้ามวาดใบต่อขึ้นเอง
-        src = _compose(src, cpath, extra, C["page_count"])
+        src = _compose(src, cpath, extra, C["page_count"], base_pages, cont_first=int(C.get("first_page", 0)))
+    if extra:
         notes.append(f'รายการต่อใบต่อของศาล ({os.path.basename(C["file"])}) {cf.th_text(str(sheets))} ใบ — เปิดภาพตรวจทุกหน้า')
     M2["pages"] = base_pages + extra
     M2.pop("table")

@@ -197,6 +197,7 @@ FORMS = {
 #   คดีแรงงาน หน้าแบบฟอร์มของศาลแรงงานภาค ๓ ลง (๗) (๑๑) (๑๕) (๓๒)–(๓๕) (๔๐ ก.) คู่กับ รง.๑–รง.๗)
 CONSUMER_OWN = {"complaint": "consumer_complaint", "answer": "consumer_answer", "appeal": "consumer_appeal",
                 "appeal_reply": "consumer_appeal_reply", "dika": "consumer_dika", "dika_reply": "consumer_dika_reply"}
+LBC_FORMS = ("request", "lawyer_appointment", "answer", "witness_list", "appeal", "appeal_reply")   # ศาลแรงงานกลางลงฉบับของตนเอง (31 ธ.ค. 2569)
 LABOR_OWN = {"complaint": "labor_complaint"}      # รง.๑ คำฟ้องคดีแรงงาน · รง.๒ ใช้เมื่อเริ่มคดีด้วยคำร้อง (ผู้ใช้เลือกเอง)
 # ศาลภาษีอากร (เว็บศาลภาษีอากรกลาง taxc.coj.go.th ดึง 15 ธ.ค. 2569): ลงแบบทั่วไป (๔) (๕) (๗) (๑๑) (๑๕) (๑๕ ทวิ) ใบแต่งทนาย ใบมอบฉันทะ
 #   คู่กับแบบ ภษ. ของศาลเอง (ลง 13 พ.ย. 2566) — ภษ.๗ บันทึกถ้อยคำพยานที่บันทึกไว้ล่วงหน้า ใช้แทน (๒๑ ทวิ) กรอกลงต้นฉบับด้วย court_original.py (23 ธ.ค. 2569)
@@ -377,7 +378,7 @@ def court_gate(S):
             other = str(S.get("consolidation_reason_other", "")).strip()
             if other:
                 notes.append("ศาลแรงงานกลางมีแบบคำร้องขอรวมพิจารณาของศาลเอง แต่พิมพ์เหตุไว้เหตุเดียว (โจทก์ทั้งหลายเป็นลูกจ้างของจำเลยรายเดียวกัน) "
-                             f"ผู้ใช้ยืนยันว่าเหตุของคดีนี้ต่างออกไป ({other}) จึงใช้แบบ (๗) ทั่วไป — ต้องบอกผู้ใช้ว่าไม่ได้ใช้แบบของศาลและเพราะเหตุใด")
+                             f"ผู้ใช้ยืนยันว่าเหตุของคดีนี้ต่างออกไป ({other}) จึงใช้แบบ (๗) — ต้องบอกผู้ใช้ว่าไม่ได้ใช้แบบคำร้องขอรวมพิจารณาสำเร็จรูปของศาลและเพราะเหตุใด")
             else:
                 errs.append(f'เรื่อง "{subj}" ศาลแรงงานกลางมีแบบของศาลเอง ((๗) คำร้องขอรวมพิจารณา) ซึ่งศาลพิมพ์เหตุไว้ว่าโจทก์ทั้งหลายเป็นลูกจ้างของจำเลยรายเดียวกัน '
                             'และมูลกรณีเดียวกัน — ถ้าเหตุของคดีตรงตามนั้น ใช้ court_original.py แบบ lbc_consolidation_request · ถ้าเหตุต่างออกไป '
@@ -436,6 +437,8 @@ def court_gate(S):
         elif form in own:
             errs.append(f'ศาล/คดีนี้ ({court_why(S, cc[0])}) ใช้{cc[1]} ซึ่งระบบยังไม่มีแบบสำหรับ {form} — ไม่สร้างไฟล์ · '
                         'แจ้งผู้ใช้ว่ายังไม่มีแบบของศาลนี้ บอกชื่อแบบที่ถูก และส่งไฟล์ต้นฉบับของศาลให้กรอก ห้ามทำแบบทั่วไปแทน')
+        elif cc[0] == "labor" and "แรงงานกลาง" in str(S.get("court", "")) and form in LBC_FORMS:
+            pass            # กรอกลงไฟล์ฉบับของศาลแรงงานกลางเอง (_routed_lbc) — บรรทัด แบบ: และ ต้นฉบับ: บอกที่มาอยู่แล้ว
         elif not str(form).startswith(("consumer_", "labor_")):
             notes.append(f"{court_why(S, cc[0])}: ใช้แบบทั่วไป {form} ได้ตามรายการแบบพิมพ์ที่ศาลเผยแพร่ "
                          "(แบบเฉพาะของคดีประเภทนี้มีเพียง" + cc[1].split(" (")[0] + " ตามทะเบียนในคู่มือ) — ถ้าศาลที่ยื่นกำหนดแบบของตนเอง ให้ถือแบบของศาลนั้น")
@@ -4288,6 +4291,75 @@ def _year4(y):
 
 
 def _routed_fields(S):
+    """แบบที่กรอกลงไฟล์ของศาล — ศาลแรงงานกลางใช้ไฟล์ของศาลแรงงานกลางเองก่อน ศาลอื่นใช้แบบทั่วไป"""
+    if "แรงงานกลาง" in str(S.get("court", "")):
+        r = _routed_lbc(S)
+        if r:
+            return r
+    return _routed_general(S)
+
+
+def _routed_lbc(S):
+    """แบบทั่วไปที่ศาลแรงงานกลางเผยแพร่ฉบับของตนเอง (lbc.coj.go.th ดึง 31 ธ.ค. 2569 · tools/build_maps_1231.py) — spec คีย์เดิม แปลงเป็นช่องของ lbc_*
+    คืน None = เรื่องนี้ใช้แบบทั่วไป ((๑๐) ใบมอบฉันทะ ไฟล์ตรงกับแบบทั่วไปทุกไบต์ · ใบแต่งทนาย E-Filing · ใบแต่งทนายของฝ่ายโจทก์)"""
+    form = S.get("form")
+    clean = lambda F: {k: v for k, v in F.items() if str(v or "").strip() or k == "powers"}
+    full_no = lambda k: (f'{S[k + "_no"]}/๒๕{yy(S.get(k + "_year", ""))}' if S.get(k + "_no") and yy(S.get(k + "_year", "")) else S.get(k + "_no", ""))
+    if form in ("appeal", "appeal_reply"):
+        d, doc = S.get("date", {}), APPEAL[form]
+        pl, df = [P_(x) for x in S.get("plaintiffs", [])], [P_(x) for x in S.get("defendants", [])]
+        F = {"black_no": full_no("black"), "red_no": full_no("red"), "day": d.get("day", ""), "month": d.get("month", ""), "year": _year4(d.get("year", "")),
+             "case_type": S.get("case_kind", ""), "plaintiff": side_name(pl) if pl else "", "defendant": side_name(df) if df else "",
+             "filer": S.get("filer_line", ""), "filer_2": S.get("filer_line2", ""), "copies": S.get("copies", "")}
+        if form == "appeal":
+            jd, rd = S.get("judgment_date", {}), S.get("read_date", {})
+            F.update(charge=S.get("charge", ""), claim_baht=S.get("claim_baht", ""), claim_satang=S.get("claim_satang", ""), against=S.get("against", ""),
+                     judgment_day=jd.get("day", ""), judgment_month=jd.get("month", ""), judgment_year=_year4(jd.get("year", "")),
+                     read_day=rd.get("day", ""), read_month=rd.get("month", ""), read_year=_year4(rd.get("year", "")))
+        else:
+            F["of_whom"] = S.get("of_whom", "")
+        dr, ty = lawyer(S, "drafter"), lawyer(S, "typist")
+        F.update({"drafter_" + k: dr.get(k, "") for k in ("name", "license", "near") + ADDR_KEYS})
+        F.update({"typist_" + k: ty.get(k, "") for k in ("name", "near") + ADDR_KEYS if k not in ("fax", "email")})
+        dropped = []
+        if S.get("signer_label", doc["signer"]) != doc["signer"]:
+            dropped.append(f'signer_label "{S["signer_label"]}" (แบบของศาลพิมพ์คำว่า {doc["signer"]} ไว้แล้ว)')
+        if S.get("signer_name"):
+            dropped.append("signer_name (ชื่อใต้เส้นลงชื่อ)")
+        return "lbc_" + form, clean(F), dropped, list(S["body"])
+    if form not in LBC_FORMS or (form == "lawyer_appointment" and S.get("filing") != "paper"):
+        return None
+    if form == "lawyer_appointment":
+        line = str(S.get("appointer_line", "")).strip()
+        m = re.search(r"\s*\(?จำเลย(?:\s*ที่\s*([๐-๙0-9]+))?\)?$", line)
+        if not m:
+            if not re.search(r"(โจทก์|ผู้ร้อง|ผู้คัดค้าน|ผู้ร้องสอด|จำเลยร่วม)", line):
+                raise SystemExit(f'ใบแต่งทนายความ ศาลแรงงานกลาง: appointer_line "{line}" ไม่บอกฐานะผู้แต่งทนาย — ไฟล์ของศาลพิมพ์คำว่า จำเลย ไว้ จึงใช้ได้เฉพาะฝ่ายจำเลย '
+                                 'ให้ใส่ฐานะต่อท้ายชื่อ เช่น "นาย ก จำเลยที่ ๒" หรือ "บริษัท ข จำกัด โจทก์"')
+            S["_route_note"] = ("ใบแต่งทนายความที่ศาลแรงงานกลางเผยแพร่พิมพ์คำว่า จำเลย ไว้ท้ายช่อง ข้าพเจ้า ใช้กับฝ่ายนี้ไม่ได้ "
+                                "จึงกรอกลงแบบ (๙) ทั่วไปของศาลยุติธรรมแทน — ต้องบอกผู้ใช้")
+            return None
+    fid, F, dropped, body = _routed_general(S)
+    F["year"] = _year4(S.get("date", {}).get("year", ""))
+    bd = [F.pop(k, "") for k in ("birth_day", "birth_month", "birth_year")]
+    if any(bd):
+        F["birth_date"] = " ".join(x for x in bd[:2] + [_year4(bd[2])] if x)
+    if form == "request":
+        kind = str(F.pop("case_type", "") or "แพ่ง").strip()
+        if kind != "แพ่ง":
+            raise SystemExit(f'แบบ (๗) ของศาลแรงงานกลางพิมพ์คำว่า ความแพ่ง ไว้แล้ว แต่ case_kind = "{kind}" — ตรวจประเภทคดีกับผู้ใช้ก่อน')
+    elif form == "lawyer_appointment":
+        F["client"] = line[:m.start()].strip() + (f" (ที่ {m.group(1)})" if m.group(1) else "")
+        F["client_2"] = S.get("appointer_line2", "")
+    elif form == "answer":
+        F["answerer"], F["answerer_id"] = F.pop("filer", ""), F.pop("filer_id", "")
+        # ไฟล์ของศาลพิมพ์ ๑. ไว้ต้นบรรทัดแรก (ไม่มีคำว่า ข้อ) — หัวข้อทุกข้อจึงใช้ ๑. ๒. ๓. ให้เป็นแบบเดียวกัน
+        lab = lambda t: re.sub(r"^(\s*(?:\*\*)?)ข้อ\s*([๐-๙0-9]+(?:\.[๐-๙0-9]+)*)(?=\s*\.|\s)", r"\1\2", t)
+        body = [lab(b) if isinstance(b, str) else dict(b, text=lab(b["text"])) if isinstance(b.get("text"), str) else b for b in body]
+    return "lbc_" + form, clean(F), dropped, body
+
+
+def _routed_general(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
     if form not in ("proxy", "lawyer_appointment", "request", "answer", "witness_list"):
@@ -4488,6 +4560,8 @@ def render_via_original(S, routed, out_pdf, out_docx):
         os.unlink(tf.name)
     if rc == 0:
         print(f"แบบ {S['form']} กรอกลงไฟล์ที่ศาลเผยแพร่ ({fid}) — ตราครุฑและตัวแบบมาจากไฟล์ของศาล · คำตอบที่ส่งไฟล์ต้องบอกที่มาและวันที่ดึงไฟล์ต้นฉบับ (บรรทัด ต้นฉบับ: ข้างบน)")
+        if S.get("_route_note"):
+            print("คำเตือน (ต้องบอกผู้ใช้): " + S["_route_note"])
         for k in dropped:
             print(f"หมายเหตุ: ไฟล์ของศาลไม่มีช่องสำหรับ {k} จึงไม่ได้พิมพ์ลงแบบ — ต้องบอกผู้ใช้")
     sys.exit(rc)
