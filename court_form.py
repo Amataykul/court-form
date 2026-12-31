@@ -1389,7 +1389,7 @@ def form_labor_complaint(S, flows, seq):
     if pr.get("contract"):
         items.append("ให้จำเลยปฏิบัติตามสัญญาจ้างแรงงานหรือข้อตกลงเกี่ยวกับสภาพการจ้าง โดย " + pr["contract"])
     r2 = labor_region2(S)
-    pays = [f"{lb} รวม {pay[k]} บาท" for k, lb in (LABOR_PAY_R2[:-2] if r2 else LABOR_PAY) if pay.get(k)]
+    pays = [f"{lb} รวม {pay[k]} บาท" for k, lb in (LABOR_PAY_R2[:-2] if r2 else labor_pays(S)) if pay.get(k)]
     pays5 = [f"{lb} รวม {pay[k]} บาท" for k, lb in LABOR_PAY_R2[-2:] if r2 and pay.get(k)]
     if r2:          # ถ้อยคำดอกเบี้ยตามที่ศาลแรงงานภาค ๒ พิมพ์ไว้ในแบบ
         pays += ["พร้อมด้วยดอกเบี้ยอัตราร้อยละ ๑๕ ต่อปี นับแต่วันผิดนัดเป็นต้นไปจนกว่าจะชำระเสร็จ"] if pays else []
@@ -3448,7 +3448,7 @@ def _year4(y):
 
 
 def _routed_fields(S):
-    """แบบที่กรอกลงไฟล์ของศาล — ศาลแรงงานใช้ชุดที่ศาลแรงงานกลางเผยแพร่ เว้น รง.๑ รง.๒ ของภาค ๒ (ผู้ใช้กำหนด 31 ธ.ค. 2569) ศาลอื่นใช้แบบทั่วไป"""
+    """แบบที่กรอกลงไฟล์ของศาล — ศาลแรงงานใช้ชุดที่ศาลแรงงานกลางเผยแพร่ เว้น รง.๑ ของภาค ๑ ๒ ๓ ๔ ๗ และ รง.๒ ของภาค ๒ (ผู้ใช้กำหนด 31 ธ.ค. 2569) ศาลอื่นใช้แบบทั่วไป"""
     if S.get("form") in LABOR_ROUTED:
         return _routed_labor(S)
     if "แรงงาน" in str(S.get("court", "")):
@@ -3458,23 +3458,67 @@ def _routed_fields(S):
     return _routed_general(S)
 
 
-LABOR_ROUTED = ("labor_complaint", "labor_petition")       # (รง.๑) (รง.๒) ฉบับศาลแรงงานกลาง (31 ธ.ค. 2569 · tools/build_maps_1231b.py) · ภาค ๒ ใช้ฉบับของตน (tools/build_maps_1231c.py)
+LABOR_ROUTED = ("labor_complaint", "labor_petition")       # (รง.๑) (รง.๒) ฉบับศาลแรงงานกลาง (31 ธ.ค. 2569 · tools/build_maps_1231b.py) · ภาค ๑ ๒ ๓ ๔ ๗ ใช้ฉบับของตน (LABOR_OWN_RG1)
 # รายการเงินที่ (รง.๑) ของศาลแรงงานภาค ๒ พิมพ์ช่องไว้ (ต่อจาก LABOR_PAY)
 LABOR_PAY_R2 = LABOR_PAY + (("deposit", "เงินประกัน"), ("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"),
                             ("unfair_dismissal", "ค่าเสียหายจากการเลิกจ้างไม่เป็นธรรม"), ("provident", "เงินสมทบกองทุนสำรองเลี้ยงชีพ"))
 
 
+# (รง.๑) ของศาลแรงงานภาค ๗ พิมพ์ช่องเพิ่มสองรายการ
+LABOR_PAY_R7 = LABOR_PAY + (("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"), ("unfair_dismissal", "ค่าเสียหายจากการเลิกจ้างไม่เป็นธรรม"))
+LABOR_OWN_RG1 = {1: "๑", 2: "๒", 3: "๓", 4: "๔", 7: "๗"}      # ภาคที่ใช้ (รง.๑) ฉบับของตน (ผู้ใช้กำหนด 31 ธ.ค. 2569 · tools/build_maps_1231c.py 1231d.py) ภาคอื่นใช้ฉบับศาลแรงงานกลาง
+
+
+def labor_region(S):
+    """เลขภาคของศาลแรงงานใน spec (ไม่ใช่ศาลแรงงานภาค = 0)"""
+    m = re.search(r"แรงงานภาค\s*([๑-๙1-9])(?![๐-๙0-9])", str(S.get("court", "")))
+    return int(m.group(1)) if m else 0
+
+
 def labor_region2(S):
-    """ศาลแรงงานภาค ๒ ใช้ (รง.๑) (รง.๒) ฉบับของตน (ผู้ใช้กำหนด 31 ธ.ค. 2569) — ภาคอื่นใช้ฉบับศาลแรงงานกลาง"""
-    return bool(re.search(r"แรงงานภาค\s*(?:๒|2)(?![๐-๙0-9])", re.sub(r"\s+", " ", str(S.get("court", "")))))
+    """ศาลแรงงานภาค ๒ ใช้ทั้ง (รง.๑) และ (รง.๒) ฉบับของตน"""
+    return labor_region(S) == 2
+
+
+# ความกว้างช่องที่อยู่ของ (รง.๑) ภาค ๑ ๓ ๔ (pt) — ศาลพิมพ์ช่องไว้แคบ ถนนของโจทก์กว้างราวสี่ตัวอักษร
+_ADDR = ("house_no", "moo", "road", "soi", "near", "subdistrict", "district", "province")
+_RG1_W13 = {"p_": (34.9, 34.2, 23.8, 32.0, 93.6, 65.9, 84.2, 71.6), "d_": (45.0, 51.8, 194.4, 0, 37.4, 59.1, 57.3, 102.3)}
+_RG1_W4 = {"p_": (38.9, 40.7, 18.4, 30.2, 87.8, 67.7, 79.2, 69.5), "d_": (41.4, 53.3, 191.1, 0, 41.8, 56.1, 53.3, 99.4)}
+
+
+def labor_narrow(F, own, pre, x):
+    """ช่องที่อยู่ที่ข้อความยาวเกินแม้ย่อถึง ๑๑ pt: เว้นช่องนั้น แล้วลงรายละเอียดเต็มในบัญชีแนบท้ายตามที่แบบอ้างถึง — คืนชื่อช่องที่เว้น"""
+    from PIL import ImageFont
+    font = ImageFont.truetype(os.path.join(font_dir(), "THSarabunNew.ttf"), 110)
+    fits = lambda t, w: font.getlength(str(t)) / 10 <= w - 4
+    out = []
+    for k, w in zip(_ADDR, (_RG1_W4 if own == 4 else _RG1_W13)[pre]):
+        v = F.get(pre + k, "")
+        if not v or fits(v, w):
+            continue
+        if k == "province" and x.get("postcode") and fits(x.get("province", ""), w):
+            F[pre + k] = x["province"]
+            out.append("รหัสไปรษณีย์")
+            continue
+        F[pre + k] = ""
+        out.append({"house_no": "บ้านเลขที่", "moo": "หมู่ที่", "road": "ถนน" if pre == "p_" else "ถนนและซอย", "soi": "ตรอก/ซอย", "near": "ใกล้เคียง", "subdistrict": "ตำบล/แขวง", "district": "อำเภอ/เขต", "province": "จังหวัด"}[k])
+    return out
+
+
+def labor_pays(S):
+    """รายการเงินที่ (รง.๑) ของศาลนั้นพิมพ์ช่องไว้"""
+    return {2: LABOR_PAY_R2, 7: LABOR_PAY_R7}.get(labor_region(S), LABOR_PAY)
 
 
 def _routed_labor(S):
     """(รง.๑) คำฟ้องคดีแรงงาน · (รง.๒) คำร้องคดีแรงงาน — spec คีย์เดิม แปลงเป็นช่องของ lbc_rg1_complaint / lbc_rg2_petition"""
-    form, dropped, notes = S["form"], [], []
-    r2 = labor_region2(S)
-    if r2:
-        S["court"] = "แรงงานภาค ๒"        # เขียน ภาค2 / ภาค 2 มาก็ลงฉบับของภาค ๒
+    form, dropped, notes, full_list = S["form"], [], [], []
+    reg = labor_region(S)
+    r2 = reg == 2
+    own = reg if form == "labor_complaint" and reg in LABOR_OWN_RG1 else 0
+    ra = own in (1, 3, 4)                   # รุ่นที่มีช่อง เกิดวันที่ ไปรษณีย์อิเล็กทรอนิกส์ ทะเบียนเลขที่จำเลย
+    if own or r2:
+        S["court"] = "แรงงานภาค " + LABOR_OWN_RG1[reg]        # เขียน ภาค4 / ภาค 4 มาก็ลงฉบับของภาคนั้น
     d, pr = S.get("date", {}), S.get("prayer", {})
     txt = lambda v: "" if v in (None, True, False) else str(v).strip()
 
@@ -3483,7 +3527,18 @@ def _routed_labor(S):
         n = re.sub(r"\D", "", str(x.get("id", "")))
         o[pre + "id"] = f"{n[0]} {n[1:5]} {n[5:10]} {n[10:12]} {n[12:]}" if len(n) == 13 else x.get("id", "")
         o[pre + "province"] = " ".join(v for v in (x.get("province", ""), x.get("postcode", "")) if v)
-        lost = [lb for k, lb in (("fax", "โทรสาร"), ("email", "ไปรษณีย์อิเล็กทรอนิกส์"), ("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ")) if x.get(k)]
+        birth = " ".join(v for v in (x.get("birth_day", ""), x.get("birth_month", ""), _year4(x.get("birth_year", ""))) if v)
+        if ra:
+            o[pre + "birth"], o[pre + "email"] = birth, x.get("email", "")
+            if pre == "d_":                 # จำเลย: ช่องเลขประจำตัวประชาชนกับทะเบียนเลขที่แยกกัน และไม่มีช่องตรอก/ซอย
+                if is_juristic(x):
+                    o["d_reg"] = o.pop("d_id")
+                soi = o.pop("d_soi", "")
+                if soi:
+                    o["d_road"] = f'{o["d_road"]} {soi if soi.startswith(("ซอย", "ตรอก")) else "ซอย" + soi}'.strip()
+        elif birth:
+            dropped.append(f'วันเกิด ของ {x.get("name", "")}')
+        lost = [lb for k, lb in (("fax", "โทรสาร"),) + (() if ra else (("email", "ไปรษณีย์อิเล็กทรอนิกส์"),)) + (("race", "เชื้อชาติ"), ("nationality", "สัญชาติ"), ("occupation", "อาชีพ")) if x.get(k)]
         if lost:
             dropped.append(f'{" ".join(lost)} ของ {x.get("name", "")}')
         return o
@@ -3494,8 +3549,12 @@ def _routed_labor(S):
     for k in ("signer_name",):
         if pr.get(k) or S.get(k):
             dropped.append("signer_name (ชื่อใต้เส้นลงชื่อ)")
-    if r2 and F.pop("court_province", ""):
-        dropped.append("court_province (แบบของศาลแรงงานภาค ๒ ไม่มีบรรทัด ศาลจังหวัด)")
+    if (r2 or own in (1, 3, 7)) and F.pop("court_province", ""):
+        dropped.append(f"court_province (แบบของศาลแรงงานภาค {LABOR_OWN_RG1[reg]} ไม่มีบรรทัด ศาลจังหวัด)")
+    if ra:
+        F["black_year"] = _year4(F["black_year"])               # ศาลไม่ได้พิมพ์ ๒๕ ไว้
+        if own == 4:
+            F["black_no"] = re.sub(r"^\s*ร\s*\.?\s*", "", str(F["black_no"]))        # ศาลพิมพ์ ร ไว้แล้ว
     if form == "labor_complaint":
         pl, df = [P_(x) for x in S["plaintiffs"]], [P_(x) for x in S["defendants"]]
         role = S.get("plaintiff_role", "โจทก์")
@@ -3506,8 +3565,8 @@ def _routed_labor(S):
         if bad:
             raise SystemExit(f"violations ไม่รู้จัก {sorted(bad)} — ใช้ได้: " + " ".join(k for k, _ in LABOR_LAWS) + " other")
         pay = pr.get("lpa") or {}
-        pays = LABOR_PAY_R2 if r2 else LABOR_PAY
-        more = [] if r2 else [f"{lb} รวม {pay.pop(k)} บาท" for k, lb in (("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"), ("deposit", "เงินประกัน")) if pay.get(k)]
+        pays = labor_pays(S)
+        more = [f"{lb} รวม {pay.pop(k)} บาท" for k, lb in (("notice_pay", "สินจ้างแทนการบอกกล่าวล่วงหน้า"), ("deposit", "เงินประกัน")) if k not in dict(pays) and pay.get(k)]
         if more:        # ช่องที่มีเฉพาะฉบับภาค ๒ พิมพ์ไว้ — ลงเส้นว่างใต้ตารางเงินของฉบับกลาง
             pr["lpa_more"] = " ".join(more + ([str(pr["lpa_more"])] if pr.get("lpa_more") else []))
         extra = [k for k in pay if k not in dict(pays) and pay.get(k)] + ([] if r2 else [k for k in ("revoke_more",) if pr.get(k)])
@@ -3515,7 +3574,7 @@ def _routed_labor(S):
             raise SystemExit(f"prayer: {extra or ['lpa_more']} ไม่มีช่องในแบบ รง.๑ ของศาลแรงงานภาค ๒ — ใต้ตารางเงินศาลพิมพ์ดอกเบี้ยไว้ ไม่มีเส้นว่าง "
                              "รายการอื่นใส่เป็นข้อความใน prayer.other · รายการเงินที่มีช่อง: " + " ".join(k for k, _ in LABOR_PAY_R2))
         if extra:
-            raise SystemExit(f"prayer: {extra} ไม่มีช่องในแบบ รง.๑ ของศาลแรงงานกลาง — รายการอื่นตามกฎหมายคุ้มครองแรงงานใส่เป็นข้อความใน prayer.lpa_more "
+            raise SystemExit(f"prayer: {extra} ไม่มีช่องในแบบ รง.๑ ของศาล{"แรงงานภาค " + LABOR_OWN_RG1[own] if own else "แรงงานกลาง"} — รายการอื่นตามกฎหมายคุ้มครองแรงงานใส่เป็นข้อความใน prayer.lpa_more "
                              "(เส้นว่างใต้ตารางเงิน) หรือ prayer.other")
         known = {"contract", "lpa", "lpa_more", "revoke", "tort_baht", "tort_more", "other", "signer_name"} | {k for k, _ in LABOR_BY} | ({"revoke_more"} if r2 else set())
         if set(pr) - known:
@@ -3531,6 +3590,8 @@ def _routed_labor(S):
         F["law_other_text"] = S.get("violation_other", "")
         if F["law_other_text"] and "other" not in vio:
             raise SystemExit('มี violation_other แต่ violations ไม่มี "other" — ช่องกาต้องตรงกับข้อความ ถามผู้ใช้')
+        if ra and F.pop("law_other_text", ""):
+            dropped.append(f'violation_other "{S["violation_other"]}" (ข้อ กฎหมายอื่นๆ มีแต่ช่องกา ไม่มีเส้นให้เขียน — ระบุชื่อกฎหมายในเนื้อคำฟ้อง)')
         for k in ["contract", "lpa_more", "revoke", "tort_baht", "tort_more", "other"] + [k for k, _ in LABOR_BY]:
             F[k] = txt(pr.get(k))
         F.update({"pay_" + k: txt(pay.get(k)) for k, _ in pays})
@@ -3555,7 +3616,12 @@ def _routed_labor(S):
         t1 = re.sub(r"^\s*(?:\*\*)?ข้อ\s*[๑1]\s*\.?(?:\*\*)?(?![๐-๙0-9])\s*", "", t0)
         body[0] = t1 if isinstance(body[0], str) else dict(body[0], text=t1)
         lists = ((pl, "โจทก์"), (df, "จำเลย"))
-        fid = "lbchnc_rg1_complaint" if r2 else "lbc_rg1_complaint"
+        for pre, lst, rl in (("p_", pl, "โจทก์"), ("d_", df, "จำเลย")) if ra else ():
+            left = labor_narrow(F, own, pre, lst[0])
+            if left:
+                full_list.append(rl)
+                notes.append(f'ช่อง {" ".join(left)} ของ{rl} ศาลพิมพ์ไว้แคบเกินเขียน จึงเว้นช่องนั้นและลงรายละเอียดเต็มในบัญชีแนบท้าย (๔๐ ก.) — ต้องบอกผู้ใช้')
+        fid = "lbchnc_rg1_complaint" if r2 else f"lb{own}_rg1_complaint" if own else "lbc_rg1_complaint"
     else:
         f = with_default(S["filer"])
         op = [P_(x) for x in S.get("opponents", [])] or [{"name": ""}]
@@ -3604,7 +3670,7 @@ def _routed_labor(S):
         lists = ((op, ok),)
         fid = "lbchnc_rg2_petition" if r2 else "lbc_rg2_petition"
     for lst, rl in lists:
-        if len(lst) > 1:
+        if len(lst) > 1 or rl in full_list:
             body += [{"page": "cont"}] + party_list_rows([with_default(y) for y in lst], rl)
     if notes:
         S["_route_note"] = " · ".join(notes)
@@ -4067,7 +4133,7 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
     P = float(S.get("line_pitch_pt", 32))
-    if re.match(r"(coj|lbc|lbchnc|mil)_|judgment_by_consent", str(S.get("form", ""))):
+    if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|judgment_by_consent", str(S.get("form", ""))):
         print(f'แบบ {S["form"]} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {S["form"]})')
         sys.exit(2)
     # ด่านศาลและแบบ — ตรวจก่อนสร้างทั้ง PDF และ Word

@@ -958,6 +958,93 @@
     "sha256": "d815f7de683c76eb9225780f948b1df523624daf6d0e74ea148e6a7f6dc26077",
     "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
    }
+  },
+  {
+   "id": "lb1_rg1_complaint",
+   "court": "ศาลแรงงานภาค ๑",
+   "title": "(รง.๑) คำฟ้องคดีแรงงาน + คำขอท้ายคำฟ้องคดีแรงงาน",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๑ (ศาลลงรายการ 24 พ.ย. 2559) · ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231d.py) · ใช้เฉพาะศาลนี้ (ผู้ใช้กำหนด 31 ธ.ค. 2569)",
+   "original": {
+    "url": "https://lblbrc.coj.go.th/th/content/category/index/id/35",
+    "file_url": "https://lblbrc.coj.go.th/th/file/get/file/201809257b420088a658ae67c7442bb3f370a78e221449.doc",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r1_rg1.doc",
+    "sha256": "51dd69bf1304c862651c879cd243ece4550071e2495526d01a2ba651d5575ff2",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lb1_rg1_complaint.json",
+   "render": {
+    "file": "originals/labor-regions/r1_rg1.word2016.pdf",
+    "sha256": "15f0380508cc4c77b9527c2bd038358a7823fffdc509f0cc5b8e759437a41945",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
+   }
+  },
+  {
+   "id": "lb3_rg1_complaint",
+   "court": "ศาลแรงงานภาค ๓",
+   "title": "(รง.๑) คำฟ้องคดีแรงงาน + คำขอท้ายคำฟ้องคดีแรงงาน",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๓ (ศาลลงรายการ 19 ส.ค. 2562) · ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231d.py) · ใช้เฉพาะศาลนี้ (ผู้ใช้กำหนด 31 ธ.ค. 2569)",
+   "original": {
+    "url": "https://lbnksc.coj.go.th/th/content/category/index/id/35",
+    "file_url": "https://lbnksc.coj.go.th/th/file/get/file/20190819284358d6e6cd889be9dbd8f6e9cacdaa151756.doc",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r3_rg1.doc",
+    "sha256": "cabd8bb5a9706395bdc6b444b8fc529a10290851fed5192e50753e3e78166652",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lb3_rg1_complaint.json",
+   "render": {
+    "file": "originals/labor-regions/r3_rg1.word2016.pdf",
+    "sha256": "b67b8e6f7da1d1a0fdef6b8b0a89088c7ec1adf0d2c7f3e38f7c63dd03bd5ef4",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
+   }
+  },
+  {
+   "id": "lb4_rg1_complaint",
+   "court": "ศาลแรงงานภาค ๔",
+   "title": "(รง.๑) คำฟ้องคดีแรงงาน + คำขอท้ายคำฟ้องคดีแรงงาน",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๔ (ศาลลงรายการ 22 ธ.ค. 2569) · ศาลเผยแพร่เป็น PDF · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231d.py) · ใช้เฉพาะศาลนี้ (ผู้ใช้กำหนด 31 ธ.ค. 2569)",
+   "original": {
+    "url": "https://lbudtc.coj.go.th/th/content/category/index/id/35",
+    "file_url": "https://lbudtc.coj.go.th/th/file/get/file/202612224d4badb8bbe738c73fb4cf239220612c153922.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r4_rg1.pdf",
+    "sha256": "063dfef656e455e9e34d1c3e0d995078d3a6fcbfc3be11438277b4eeb5ebc8cf",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lb4_rg1_complaint.json"
+  },
+  {
+   "id": "lb7_rg1_complaint",
+   "court": "ศาลแรงงานภาค ๗",
+   "title": "(รง.๑) คำฟ้องคดีแรงงาน + คำขอท้ายคำฟ้องคดีแรงงาน",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๗ (ศาลลงรายการ 19 ธ.ค. 2562) · ศาลเผยแพร่เป็น Word · กรอกลง PDF ที่แปลงด้วย Word 2016 (render) · แผนที่ช่อง 31 ธ.ค. 2569 (tools/build_maps_1231d.py) · ใช้เฉพาะศาลนี้ (ผู้ใช้กำหนด 31 ธ.ค. 2569)",
+   "original": {
+    "url": "https://lbkcbc.coj.go.th/th/content/category/index/id/35",
+    "file_url": "https://lbkcbc.coj.go.th/th/file/get/file/201912194d4badb8bbe738c73fb4cf239220612c161905.doc",
+    "fetched": "2026-12-31",
+    "file": "originals/labor-regions/r7_rg1.doc",
+    "sha256": "cbb514342b3e1723f1c3543b052ca69b11d4362b6bb61cb7f1018be1b37b55c6",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lb7_rg1_complaint.json",
+   "render": {
+    "file": "originals/labor-regions/r7_rg1.word2016.pdf",
+    "sha256": "bce44f1f072094e9ff66c11890010915f2517af9a998194a163265e243fac3cd",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 31 ธ.ค. 2569 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๖ หน้า"
+   }
   }
  ]
 }
