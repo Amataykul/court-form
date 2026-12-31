@@ -25,7 +25,7 @@ run = lambda x0, w, n, y, h: [[x0 + w * i, y, w, h] for i in range(n)]
 ASK = CHECK_NOTE + " · โปรแกรม อุปกรณ์ เครือข่ายอินเทอร์เน็ต สถานที่ และช่องทางติดต่อ ต้องถามผู้ใช้ ห้ามเดา"
 
 # ภาค ๓
-x = Form(DET, OUT, "ศาลแรงงานภาค ๓", "lb3_ehearing", "r3", "originals/labor-regions/r3_ehearing.pdf", "(๗) คำร้อง (ขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์)", 2, [595.3, 842.0], CEN)
+x = Form(DET, OUT, "ศาลแรงงานภาค ๓", "lb3_ehearing", "r3", "originals/labor-regions/r3_ehearing.pdf", "(๗) คำร้องขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์", 2, [595.3, 842.0], CEN)
 yb = x.seg(1, 24)[2]
 put(x, [("black_no", 7), ("black_year", 8), ("red_no", 10), ("red_year", 11), ("day", 13), ("month", 14)])
 x.add("year", "พุทธศักราช (สองหลักท้าย หลัง ๒๕)", [15]).add("case_type", "ความ (แพ่ง)", [16], align="center")
@@ -42,7 +42,7 @@ x.check("place_home", "สถานที่: ภูมิลำเนา / ท�
 for k, w, s in (("place_no", "เลขที่", 3), ("place_moo", "หมู่ที่", 4), ("place_road", "ถนน", 5), ("place_subdistrict", "ตำบล/แขวง", 6), ("place_district", "อำเภอ/เขต", 7), ("place_province", "จังหวัด", 8)):
     x.add(k, "สำนักงาน " + w, [s], 2, min_pt=11)
 x.add("drafter", "คำร้องฉบับนี้ข้าพเจ้า … เป็นผู้เรียง/พิมพ์", [10], 2, align="center")
-x.unfilled = [SIGN + " (ผู้ร้อง/ผู้แถลง/ผู้ขอ หน้า ๑ · ผู้ร้องและผู้เรียง/พิมพ์ หน้า ๒)", ASK, "ศาลแรงงานภาค ๓ แจ้งในเว็บว่าใช้ Google Meet และให้ระบุเครือข่ายโทรศัพท์เคลื่อนที่กับอินเทอร์เน็ตที่ใช้ด้วย แต่แบบไม่มีช่องนี้ ให้เขียนรวมในช่อง reason",
+x.unfilled = [SIGN + " (ผู้ร้อง/ผู้แถลง/ผู้ขอ หน้า ๑ · ผู้ร้องและผู้เรียง/พิมพ์ หน้า ๒)", ASK, "ชื่อแบบปรับจากไฟล์ของศาลเป็นสองบรรทัด ไม่ใส่วงเล็บ ต้องบอกผู้ใช้", "ศาลแรงงานภาค ๓ แจ้งในเว็บว่าใช้ Google Meet และให้ระบุเครือข่ายโทรศัพท์เคลื่อนที่กับอินเทอร์เน็ตที่ใช้ด้วย แต่แบบไม่มีช่องนี้ ให้เขียนรวมในช่อง reason",
               "คำว่า ผู้ร้อง / ผู้แถลง / ผู้ขอ และ คำร้อง / คำแถลง / คำขอ ผู้ใช้ขีดฆ่าคำที่ไม่ใช้เอง"]
 x.write()
 
@@ -108,7 +108,7 @@ rp = os.path.join(OUT, "registry.json"); raw = open(rp, encoding="utf-8").read()
 sha = lambda p: hashlib.sha256(open(os.path.join(ROOT, p), "rb").read()).hexdigest()
 D = "originals/labor-regions/"
 for fid, ct, tt, f, url, fu, dt in (
-        ("lb3_ehearing", "ศาลแรงงานภาค ๓", "(๗) คำร้อง (ขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์)", "r3_ehearing.pdf", "https://lbnksc.coj.go.th/th/content/category/detail/id/8974/iid/156803",
+        ("lb3_ehearing", "ศาลแรงงานภาค ๓", "(๗) คำร้องขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์", "r3_ehearing.pdf", "https://lbnksc.coj.go.th/th/content/category/detail/id/8974/iid/156803",
          "https://lbnksc.coj.go.th/th/file/get/file/20221107d41d8cd98f00b204e9800998ecf8427e135710.pdf", "ไฟล์ของศาลลงวันที่ 7 พ.ย. 2565"),
         ("lb5_ehearing", "ศาลแรงงานภาค ๕", "(๗) คำร้องขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์", "r5_ehearing.doc", "https://lbcmic.coj.go.th/th/content/category/detail/id/6232/iid/437082",
          "https://lbcmic.coj.go.th/th/file/get/file/20240813d41d8cd98f00b204e9800998ecf8427e145733.doc", "ศาลลงรายการ 13 ส.ค. 2567"),
@@ -119,5 +119,8 @@ for fid, ct, tt, f, url, fu, dt in (
     if f.endswith(".doc"):
         w = D + f[:-4] + ".word2016.pdf"
         e["render"] = {"file": w, "sha256": sha(w), "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว) · ๘ หน้า ใช้สองหน้าแรก"}
+    if fid == "lb3_ehearing":
+        w = D + "r3_ehearing.title.pdf"
+        e["render"] = {"file": w, "sha256": sha(w), "adjusted": True, "made": "จากไฟล์ PDF ของศาล ชื่อแบบซึ่งศาลพิมพ์ว่า คำร้อง (ขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์) ตัวเล็กในวงเล็บ ปรับเป็นสองบรรทัด ไม่ใส่วงเล็บ (tools/fix_r3_ehearing_title.py · ผู้ใช้สั่ง 1 ม.ค. 2570) ใช้ตัวอักษรเดิมของไฟล์ศาล ส่วนอื่นเหมือนต้นฉบับทุกจุด"}
     R["forms"] = [z for z in R["forms"] if z["id"] != fid] + [e]
 open(rp, "w", encoding="utf-8").write(json.dumps(R, ensure_ascii=False, indent=1) + TAIL)
