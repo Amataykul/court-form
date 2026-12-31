@@ -1261,9 +1261,24 @@
    "map": "lb7_poa.json"
   },
   {
+   "id": "lb9_witness_statement",
+   "court": "ศาลแรงงานภาค ๙",
+   "title": "บันทึกถ้อยคำพยานบุคคล",
+   "status": "fill_docx",
+   "note": "ฉบับของศาลแรงงานภาค ๙ (ไฟล์ของศาลลงวันที่ 11 ก.พ. 2565) · เป็นไฟล์ Word สำหรับพิมพ์ต่อ ผลลัพธ์เป็น .docx · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_map_ws9.py) · ใช้เฉพาะศาลนี้",
+   "original": {
+    "url": "https://lbsklc.coj.go.th/th/content/category/detail/id/35/iid/280145",
+    "file_url": "https://lbsklc.coj.go.th/th/file/get/file/20220211d41d8cd98f00b204e9800998ecf8427e100025.docx",
+    "fetched": "2027-01-01",
+    "file": "originals/labor-regions/r9_witness_statement.docx",
+    "sha256": "d44d282b32e7cc1b53fdba2290467bc4561bd1a27f3d0ed029c3c2e2b3ce572f"
+   },
+   "map": "lb9_witness_statement.json"
+  },
+  {
    "id": "lb3_ehearing",
    "court": "ศาลแรงงานภาค ๓",
-   "title": "(๗) คำร้อง (ขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์)",
+   "title": "(๗) คำร้องขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์",
    "status": "fill",
    "note": "ฉบับของศาลแรงงานภาค ๓ (ไฟล์ของศาลลงวันที่ 7 พ.ย. 2565) · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_ehearing.py) · คนละแบบกับของภาคอื่นและของศาลแรงงานกลาง ใช้เฉพาะศาลนี้",
    "original": {
@@ -1273,7 +1288,13 @@
     "file": "originals/labor-regions/r3_ehearing.pdf",
     "sha256": "0d92b6d840b16a87b5a2b88b6a6f46d4882387dd2d63eb57f73efdb33267c431"
    },
-   "map": "lb3_ehearing.json"
+   "map": "lb3_ehearing.json",
+   "render": {
+    "file": "originals/labor-regions/r3_ehearing.title.pdf",
+    "sha256": "5e4fac83d99260bca038b2717c9e48b92a368bfa95978ef3be453fd723f112da",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ชื่อแบบซึ่งศาลพิมพ์ว่า คำร้อง (ขอใช้วิธีพิจารณาคดีทางอิเล็กทรอนิกส์) ตัวเล็กในวงเล็บ ปรับเป็นสองบรรทัด ไม่ใส่วงเล็บ (tools/fix_r3_ehearing_title.py · ผู้ใช้สั่ง 1 ม.ค. 2570) ใช้ตัวอักษรเดิมของไฟล์ศาล ส่วนอื่นเหมือนต้นฉบับทุกจุด"
+   }
   },
   {
    "id": "lb5_ehearing",
@@ -1309,21 +1330,6 @@
     "sha256": "3be2efb0b3fa9488d45a0c8062a6ebf13355e717865ee9922106ab253c18be66"
    },
    "map": "lb7_ehearing.json"
-  },
-  {
-   "id": "lb9_witness_statement",
-   "court": "ศาลแรงงานภาค ๙",
-   "title": "บันทึกถ้อยคำพยานบุคคล",
-   "status": "fill_docx",
-   "note": "ฉบับของศาลแรงงานภาค ๙ (ไฟล์ของศาลลงวันที่ 11 ก.พ. 2565) · เป็นไฟล์ Word สำหรับพิมพ์ต่อ ผลลัพธ์เป็น .docx · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_map_ws9.py) · ใช้เฉพาะศาลนี้",
-   "original": {
-    "url": "https://lbsklc.coj.go.th/th/content/category/detail/id/35/iid/280145",
-    "file_url": "https://lbsklc.coj.go.th/th/file/get/file/20220211d41d8cd98f00b204e9800998ecf8427e100025.docx",
-    "fetched": "2027-01-01",
-    "file": "originals/labor-regions/r9_witness_statement.docx",
-    "sha256": "d44d282b32e7cc1b53fdba2290467bc4561bd1a27f3d0ed029c3c2e2b3ce572f"
-   },
-   "map": "lb9_witness_statement.json"
   }
  ]
 }

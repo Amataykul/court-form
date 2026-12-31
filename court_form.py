@@ -1055,7 +1055,10 @@ def request_subject(S):
     sub = [str(x).strip() for x in sub if str(x).strip()]
     if len(sub) > 2:
         raise SystemExit("subject ของแบบ (๗) ใส่ได้ไม่เกิน ๒ บรรทัด")
-    return sub
+    # ผู้ใช้สั่ง 1 ม.ค. 2570: ชื่อเรื่องไม่ใส่วงเล็บ — ตัดเฉพาะวงเล็บที่ครอบชื่อเรื่องทั้งชื่อ
+    j = "\n".join(sub)
+    m = re.fullmatch(r"\(([^()]*)\)", j)
+    return [x.strip() for x in m.group(1).split("\n") if x.strip()] if m else sub
 
 
 def form_request(S, flows, seq):
@@ -3971,8 +3974,7 @@ def _routed_general(S):
         sub = request_subject(S)
         F.update(filer=(f.get("name", "") + " " + f.get("role_text", "")).strip(), filer_id=f.get("id", ""))
         F.update({k: f.get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
-        for i, x in enumerate(sub[:2]):
-            F[f"subject{i + 1}"] = x
+        F["subject"] = "\n".join(sub)         # บรรทัดเดียวยาวเกิน สคริปต์ขึ้นบรรทัดที่สองตามคำเอง
         for part in ("title", "lead", "signer"):
             for k, code in zip(kinds, ("request", "statement", "application")):
                 if k != kind:
