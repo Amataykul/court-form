@@ -682,7 +682,13 @@
     "file": "originals/coj/29_settlement.pdf",
     "sha256": "9de1d24f29766e4ea3f82c95208aea8cb3c1d48086d498966f4c2f1fb4b6098e"
    },
-   "map": "coj_settlement.json"
+   "map": "coj_settlement.json",
+   "render": {
+    "file": "originals/coj/29_settlement.layout.pdf",
+    "sha256": "8b80907fb240d027cb92cf0ae4a621b16ec32378cb013fed9c7b0cdfa73f7937",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งบรรทัดเนื้อความสองบรรทัดของหน้า ๒ ตกอยู่ท้ายหน้า ๑ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_lines.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_witness_statement",
@@ -699,7 +705,13 @@
     "file": "originals/coj/21bis_witness_statement.pdf",
     "sha256": "0b5daf58d362d67237db0296d644848093176898d54788c93a08688320ef254a"
    },
-   "map": "coj_witness_statement.json"
+   "map": "coj_witness_statement.json",
+   "render": {
+    "file": "originals/coj/21bis_witness_statement.layout.pdf",
+    "sha256": "9592fdd0db6b5c5f8f3bd4fc35108a3816e580808664a21aec910e7139c5c241",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งบรรทัดเนื้อความสองบรรทัดของหน้า ๒ ตกอยู่ท้ายหน้า ๑ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_lines.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_property_list",
@@ -767,7 +779,13 @@
     "file": "originals/coj/21_testimony.pdf",
     "sha256": "eb686a3d156e4fa15415e7bcec0c6227ec9755c8f2cfc88408f3d5f6f1476dc3"
    },
-   "map": "coj_testimony.json"
+   "map": "coj_testimony.json",
+   "render": {
+    "file": "originals/coj/21_testimony.layout.pdf",
+    "sha256": "5808de87c00f821d583794149a2bad49298319aeec58ae9bb8f080b7c030e169",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งบรรทัดเนื้อความสองบรรทัดของหน้า ๒ ตกอยู่ท้ายหน้า ๑ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_lines.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_inquiry_notice",
@@ -801,7 +819,13 @@
     "file": "originals/coj/19_notice.pdf",
     "sha256": "b20c241979bb66026992953a76f471ff6f77122e416fa879829aea4591a829c6"
    },
-   "map": "coj_notice.json"
+   "map": "coj_notice.json",
+   "render": {
+    "file": "originals/coj/19_notice.layout.pdf",
+    "sha256": "5ee2c43bdab12e1c8e3c07a39902ecd3fe4f791dacc015c05d21b2ef09064c1d",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งบรรทัด ผู้รับหมายอยู่บ้านเลขที่ หมู่ที่ ถนนของหน้า ๒ ตกอยู่ท้ายหน้า ๑ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_lines.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_doc_order_civil",
