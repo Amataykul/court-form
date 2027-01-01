@@ -24,7 +24,9 @@
      127.3
     ]
    ],
-   "align": "center"
+   "align": "center",
+   "min_pt": 9,
+   "or_blank": true
   },
   "black_year": {
    "label": "คดีหมายเลขดำ ปี (สองหลักท้าย หลัง ๒๕)",
@@ -48,7 +50,9 @@
      156.4
     ]
    ],
-   "align": "center"
+   "align": "center",
+   "min_pt": 9,
+   "or_blank": true
   },
   "red_year": {
    "label": "คดีหมายเลขแดง ปี (สองหลักท้าย หลัง ๒๕)",
