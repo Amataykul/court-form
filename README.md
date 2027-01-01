@@ -64,6 +64,7 @@ python3 court_form.py spec.json out.pdf --docx     # สร้าง PDF แล�
 pip install pypdf pillow
 python3 court_original.py --list
 python3 court_original.py --fields lbc_rg7_poa
+python3 court_set.py examples/sets/set-labor-answer.json ชุดยื่นศาล.pdf   # รวมชุดยื่นศาลพร้อมเอกสารท้าย
 python3 court_original.py examples/original/lbc-rg7-poa.json out.pdf
 ```
 

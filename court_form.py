@@ -470,6 +470,8 @@ PROTECT = [
     re.compile(rf"(?:ข้อ|มาตรา|หมายเลข|ครั้งที่|ฉบับที่|เลขที่|หมู่ที่|ลำดับที่|อนุมาตรา|วรรค|โฉนดที่ดินเลขที่|"
                rf"คดีหมายเลข(?:ดำ|แดง)ที่)\s?{D}[๐-๙0-9/.,()\-]*"),
     re.compile(rf"(?:(?:ลง)?วันที่\s?)?{D}{{1,2}}\s(?:{MONTHS})\s(?:พ\.ศ\.\s?)?{D}{{4}}"),
+    re.compile(rf"(?:ลง)?วันที่\s?{D}{{1,2}}\s(?:{MONTHS})(?![ก-๎])"),                # วันที่ ๘ มิถุนายน (ไม่มีปี)
+    re.compile(rf"(?<=โรงพยาบาล){TH_NAME}{{2,16}}(?!{TH_NAME})"),                     # ชื่อโรงพยาบาลไม่ตัดกลาง
     re.compile(rf"{D}[๐-๙0-9,\.]*\s?(?:{UNITS})"),
     re.compile(r"\([^()\s]{1,12}\)"),
     # จำนวนเงินตัวอักษรในวงเล็บ เช่น (หนึ่งล้านสองแสนห้าหมื่นบาทถ้วน) — ยาวไม่เกินราวครึ่งบรรทัด
@@ -1634,6 +1636,14 @@ def witness_head(pg, top):
         x += w
     pg.add(h)
     return top + 40
+
+
+def check_witness_summary(S, n_wit):
+    """แถวสรุปท้ายบัญชีพยานต้องรวมเท่ากับจำนวนอันดับ (1 ม.ค. 2570)"""
+    n = [int(m.group(1).translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))) for x in S.get("summary", [])
+         for m in [re.search(r"([๐-๙0-9]+)\s*(?:ปาก|ชุด|ฉบับ|รายการ|แห่ง)\s*$", str(x))] if m]
+    if n and sum(n) != n_wit:
+        raise SystemExit(f"แถวสรุปท้ายบัญชีพยานรวม {th(sum(n))} แต่บัญชีมี {th(n_wit)} อันดับ — นับใหม่ให้ตรงก่อนทำไฟล์")
 
 
 def form_witness_list(S, flows, seq):
@@ -4054,6 +4064,7 @@ def _routed_general(S):
         rows = [{"no": "" if w.get("summary") else th(w.get("no", i)), "name": w.get("name", ""), "address": [w.get(k, "") for k in ("address1", "address2")],
                  "note": w.get("note", ""), "summary": bool(w.get("summary"))} for i, w in enumerate(ws, 1)]
         rows += [{"no": "", "name": x, "summary": True} for x in S.get("summary", [])]      # แถวสรุป ไม่มีเลขอันดับ ไม่นับ
+        check_witness_summary(S, n_wit)
         F.update(filer=S.get("filer_line", ""), count=th(n_wit))
         if S.get("signer_label", "ผู้ระบุ") != "ผู้ระบุ":
             dropped.append(f'signer_label "{S["signer_label"]}" (แบบของศาลพิมพ์คำว่า ผู้ระบุ ไว้แล้ว)')

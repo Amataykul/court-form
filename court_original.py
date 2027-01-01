@@ -1052,8 +1052,10 @@ def expand_table(e, M, src, rows, raw, notes):
             cells += [[t] if t.strip() else [] for t in (protect(cf.th_text(str(r.get(k, "")))) for k in keys)]
             continue
         nm = cf.th_text(str(r.get("name", "")))
+        keep = "[[" in nm
+        nm = re.sub(r"\[\[(.+?)\]\]", "\uE001\\1\uE002", nm)       # [[ห้ามตัดกลาง]] ใช้ในช่องพยานได้เหมือนเนื้อความ
         tk = nm.split()
-        if not r.get("summary") and 2 <= len(tk) <= 4 and not re.search(r"[0-9๐-๙/]", nm):      # ชื่อบุคคล: ตัดได้เฉพาะช่องว่าง
+        if not keep and not r.get("summary") and 2 <= len(tk) <= 4 and not re.search(r"[0-9๐-๙/]", nm):      # ชื่อบุคคล: ตัดได้เฉพาะช่องว่าง
             nm = " ".join(f"\uE001{x}\uE002" for x in tk)
         else:
             nm = protect(nm)
