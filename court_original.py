@@ -1063,6 +1063,8 @@ def expand_body(e, M, src, items, notes):
             if f.get("p", 1) > form_pages:
                 M2["fields"][k]["p"] = last_p + f["p"] - form_pages
     M2["pages"] = last_p + tail
+    if tail and TF and TF.get("made"):
+        notes.append(f'ฐานที่กรอก: {os.path.basename(TF["file"])} · {TF["made"]} — ต้องบอกผู้ใช้')
     if last_p > base_pages:
         notes.append(f'เนื้อความต่อใบต่อของศาล ({os.path.basename(C["file"])}) {cf.th_text(str(last_p - base_pages))} หน้า — เปิดภาพตรวจรอยต่อทุกหน้า')
     M2.pop("body")
