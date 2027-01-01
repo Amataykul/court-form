@@ -25,7 +25,15 @@
    "phone": "๐๘๑ ๒๓๔ ๕๖๗๘"
   }
  ],
- "third_party": "บริษัท ลูกหนี้สมมุติ จำกัด",
+ "third_party": {
+  "name": "บริษัท ลูกหนี้สมมุติ จำกัด",
+  "house_no": "๗",
+  "road": "สมมุติ",
+  "subdistrict": "ตัวอย่าง",
+  "district": "ตัวอย่าง",
+  "province": "กรุงเทพมหานคร",
+  "postcode": "๑๐๑๑๐"
+ },
  "debt_baht": "๕๐,๐๐๐",
  "debt_satang": "๐๐",
  "contract": "จ้างทำของ",

@@ -777,6 +777,46 @@
    "map": "coj_bail_request.json"
   },
   {
+   "id": "coj_injunction",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๘) หมายห้ามชั่วคราว",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_b.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112155707a76de9764c767ea47fb7134f81ae094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/28_injunction.pdf",
+    "sha256": "96a90637b653e90d511694aaee57b6a0fb0b993be59006d0f5bf3b36ab25cbbc"
+   },
+   "map": "coj_injunction.json",
+   "render": {
+    "file": "originals/coj/28_injunction.layout.pdf",
+    "sha256": "6dd12398c3a90c33b4f9308b99f2ac602d130067470ab484715f70c6f83779fd",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งที่อยู่ผู้รับหมายค่อมสองหน้า — ย้ายสองบรรทัดจากหน้า ๒ มาต่อในหน้า ๑ ด้วยคำสั่งวาดเดิมของไฟล์ ยกบรรทัดผู้พิพากษาและที่อยู่สองบรรทัดแรกขึ้น วางเส้นช่องรหัสไปรษณีย์ที่ตกบรรทัดให้อยู่บรรทัดเดียวกับป้าย และตัดหน้า ๒ ที่ว่างออก (tools/fix_injunction_address.py · 1 ม.ค. 2570) ถ้อยคำและตราเหมือนต้นฉบับทุกจุด"
+   }
+  },
+  {
+   "id": "coj_execution_writ",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๔๒) หมายบังคับคดี",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_b.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215891801428be67c4d9f0cefa890dcd260094823.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/42_execution_writ.pdf",
+    "sha256": "2155cf4973bdc7a361fd032db66ba0a28966224b1e1150e842989dc280cb1bb0"
+   },
+   "map": "coj_execution_writ.json"
+  },
+  {
    "id": "coj_testimony",
    "court": "ศาล",
    "court_family": "ศาล",
@@ -798,6 +838,80 @@
     "adjusted": true,
     "made": "จากไฟล์ PDF ของศาล ซึ่งบรรทัดเนื้อความสองบรรทัดของหน้า ๒ ตกอยู่ท้ายหน้า ๑ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_lines.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
    }
+  },
+  {
+   "id": "coj_attach_writ",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๔) หมายยึดทรัพย์ชั่วคราว",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_c.py) · ใช้เมื่อศาลมีคำสั่งตามคำขอ ป.วิ.พ. มาตรา ๒๕๔ (๑) แล้ว · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112152239a53d443a929cf9a6c979300c8370094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/24_attach_writ.pdf",
+    "sha256": "ee0f87810907b3344010546304ebb89a2ade8b55fe7ffe2ae42ef19ed0fc59e3"
+   },
+   "map": "coj_attach_writ.json"
+  },
+  {
+   "id": "coj_garnish_debtor",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๕) หมายอายัดทรัพย์ชั่วคราว (ถึงลูกหนี้ของจำเลย)",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_c.py) · ใช้เมื่อศาลมีคำสั่งตามคำขอ ป.วิ.พ. มาตรา ๒๕๔ (๑) แล้ว · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215294e7af9ed0cd0bb7e5f40e64e4197f9094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/25_garnish_debtor.pdf",
+    "sha256": "ee12973332ca67c27ca0e33115d2f1cd821adde5f744b3473cd3b309e31c748e"
+   },
+   "map": "coj_garnish_debtor.json"
+  },
+  {
+   "id": "coj_garnish_defendant",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๖) หมายอายัดชั่วคราว (ถึงจำเลย)",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_c.py) · ใช้เมื่อศาลมีคำสั่งตามคำขอ ป.วิ.พ. มาตรา ๒๕๔ (๑) แล้ว · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215c96ad50b313081d18ba6ddc92ada92d7094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/26_garnish_defendant.pdf",
+    "sha256": "5647e54fbba8ba9022f492aa6cf43febd020edba34b15f46c643b07247259de6"
+   },
+   "map": "coj_garnish_defendant.json",
+   "render": {
+    "file": "originals/coj/26_garnish_defendant.layout.pdf",
+    "sha256": "9f465ef9739c08b9fc026eacaaa5ad8c7360544abfc8656efd29051b51450733",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งวางที่อยู่จำเลยค่อมสองหน้า และเส้นของช่องรหัสไปรษณีย์ตกบรรทัด — ย้ายที่อยู่มาไว้ท้ายหน้าหมายครบทั้งชุด และต่อเส้นรหัสไปรษณีย์ในบรรทัดเดิม แบบจึงเหลือหน้าเดียวเพราะหน้า ๒ ไม่มีข้อความเหลือ (tools/fix_26_address.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
+  },
+  {
+   "id": "coj_garnish_officer",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๗) หมายอายัดชั่วคราว (ถึงเจ้าพนักงานบังคับคดี)",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_c.py) · ใช้เมื่อศาลมีคำสั่งตามคำขอ ป.วิ.พ. มาตรา ๒๕๔ (๑) แล้ว · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112157439aadb6e7e9e1366b42236d5114740094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/27_garnish_officer.pdf",
+    "sha256": "8c95355827f19c35610363f10477fd559b7c4c66611da564729b165de4e2e227"
+   },
+   "map": "coj_garnish_officer.json"
   },
   {
    "id": "coj_inquiry_notice",

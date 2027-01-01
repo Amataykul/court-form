@@ -293,7 +293,7 @@ def dash_empty(M, raw, leave, drop_pages=()):
     return done
 
 
-NAME_TWO = re.compile(r"client|to|name|[pd]_name|grantor|grantee")
+NAME_TWO = re.compile(r"client|to|name|[pd]_name|grantor|grantee|third_party|guide")
 
 
 def tight_phone(M, raw):
@@ -694,7 +694,7 @@ def build_html(M, values, css_font, flow_only=()):
                         f'top:{y - BASE_UP - 40}pt;text-align:{al}{sp}"><i class="st"></i><span class="tx"></span></div>')
                 used.setdefault(name, []).append((p, x0, x1, y, None))
         multi = len(f["segs"]) > 1
-        prot = _html.escape(protect(val), quote=True) if multi else esc
+        prot = _html.escape(re.sub(r"[^\s]+", "\uE001\\g<0>\uE002", val) if f.get("whole_words") else protect(val), quote=True) if multi else esc      # whole_words = ช่องชื่อ ตัดบรรทัดได้เฉพาะที่เว้นวรรค
         floor = float(f.get("min_pt", field_floor(f)))
         attrs = (f'data-pt="{pt}" data-min="{floor}" data-own="{0 if name in flow_only else 1}"'
                  + (f' data-next="{_html.escape(f["next"])}"' if f.get("next") else "")
