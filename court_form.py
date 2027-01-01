@@ -465,6 +465,8 @@ TITLE = ("(?:นางสาว|นาง(?!ฟ้า|งาม|แบบ|เอ
          "|ดาบตำรวจ|หม่อมหลวง|หม่อมราชวงศ์|ดร\\. ?)")
 PROTECT = [
     re.compile(rf"(?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|ผู้ร้องสอด|ผู้ถูกกล่าวหา)?ที่\s?{D}+(?:\s?(?:และ|ถึง)\s?(?:ที่\s?)?{D}+)?"),
+    re.compile(r"เอกสารหมาย\s?[ก-ฮ]{1,3}\.\s?[๐-๙0-9]+(?:/[๐-๙0-9]+)?"),     # เอกสารหมาย จ.๑ ล.๓
+    re.compile(r"พื้นที่\s?[๐-๙0-9]+"),                                        # สำนักงาน… พื้นที่ ๓
     re.compile(rf"(?:ข้อ|มาตรา|หมายเลข|ครั้งที่|ฉบับที่|เลขที่|หมู่ที่|ลำดับที่|อนุมาตรา|วรรค|โฉนดที่ดินเลขที่|"
                rf"คดีหมายเลข(?:ดำ|แดง)ที่)\s?{D}[๐-๙0-9/.,()\-]*"),
     re.compile(rf"(?:(?:ลง)?วันที่\s?)?{D}{{1,2}}\s(?:{MONTHS})\s(?:พ\.ศ\.\s?)?{D}{{4}}"),
@@ -692,9 +694,11 @@ def address_html(p):
     b = bkk(p)
     bits = []
     if p.get("house_no"):
-        bits.append(("สำนักงานใหญ่ตั้งอยู่เลขที่" if is_juristic(p) else "อยู่บ้านเลขที่") + f" {p['house_no']}")
+        # ที่อยู่ที่ไม่ขึ้นต้นด้วยเลข (เช่น สำนักงานเขตประเวศ ชั้น ๖) ไม่ใช้คำว่า บ้านเลขที่
+        num = re.match(r"\s*[0-9๐-๙]", str(p["house_no"]))
+        bits.append((("สำนักงานใหญ่ตั้งอยู่เลขที่" if is_juristic(p) else "อยู่บ้านเลขที่") if num else "ที่อยู่") + f" {p['house_no']}")
     if p.get("moo"): bits.append(f"หมู่ที่ {p['moo']}")
-    if p.get("soi"): bits.append(f"ซอย{p['soi']}")
+    if p.get("soi"): bits.append(("ซอย " if re.match(r"\s*[0-9๐-๙]", str(p["soi"])) else "ซอย") + str(p["soi"]))
     if p.get("road"): bits.append(f"ถนน{p['road']}")
     if p.get("subdistrict"): bits.append(("แขวง" if b else "ตำบล") + p["subdistrict"])
     if p.get("district"): bits.append(("เขต" if b else "อำเภอ") + p["district"])
