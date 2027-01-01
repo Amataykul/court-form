@@ -237,6 +237,52 @@ def _replace(p, a, b, new):
         if all(x.tag == _w("rPr") for x in r): r.getparent().remove(r)
 
 
+# ช่องที่ไม่มีข้อมูลใส่ - ทุกแบบ (ผู้ใช้กำหนด 1 ม.ค. 2570): ที่อยู่ ข้อมูลบุคคล บรรทัดที่สองของชื่อ และรายการเงินหรือคำขอที่ไม่ได้ใช้
+# คงว่างไว้: ช่องลายมือชื่อ ช่องที่เขียนด้วยมือ ช่องที่ศาลหรือเจ้าหน้าที่กรอก (วันที่ยื่น เลขคดีแดง วันนัด กำหนดส่ง ใบรับหมาย) ช่องกา ช่องตัวเลข ๑๓ หลัก
+# และช่องสาระสำคัญที่ขาดแล้วต้องถามผู้ใช้ (ชื่อคู่ความ อำนาจทนายความ วงเงินประกัน ข้อหา คำขอหลัก) — ใส่ - แทนไม่ได้ ระบบรายงานเป็นช่องที่ยังว่าง
+DASH_RE = re.compile(r"(.*?_)?(house_no|moo|road|soi|near|subdistrict|district|province|postcode|phone|fax|email|line_id|race|nationality|"
+                     r"occupation|age|birth_date|birth_day|birth_month|birth_year|birth|work|workplace|work_phone|id_expiry|position|unit|education)")
+DASH_SKIP = re.compile(r"(contact|mediation|court|program|link|composer)_")
+DASH_CLAIM = re.compile(r"(annual_leave|holiday_ot|holiday_pay|overtime|deposit|notice_pay|provident|severance|unfair_damages|wage|tort)_baht|pay_\w+|"
+                        r"cut_wage|dismiss|punish|employment|homework|lra|ssa|wca|revoke|revoke_and|revoke_more|tort_more|lpa_more|other|law_other_text|req_\w+_(text|more)")
+DASH_KEEP_LABEL = re.compile(r"ลงชื่อ|ลายมือ|ศาลใช้|เขียนเอง|ผู้พิพากษา|เจ้าหน้าที่|เจ้าพนักงาน|เว้นว่าง|ใช้เมื่อ|กรอกเมื่อ|ขีดฆ่า|ของศาล")
+
+
+def dash_empty(M, raw, leave, drop_pages=()):
+    """เติม - ในช่องที่ไม่มีข้อมูล คืนรายชื่อช่องที่เติม · leave = "leave_blank" ใน spec (ช่องที่ผู้ใช้จะเขียนเอง)
+    กลุ่มใดไม่ได้กรอกเลยสักช่อง (เช่น ที่อยู่ของคนหนึ่งทั้งชุด หรือรายการคำขอทั้งหมด) ถือว่ายังไม่ได้ข้อมูล คงว่างไว้และรายงาน ไม่ใส่ -"""
+    F, full = M["fields"], lambda k: str(raw.get(k) or "").strip() not in ("", "-")
+    group, todo = {}, []
+    for k, f in F.items():
+        m = DASH_RE.fullmatch(k)
+        if f.get("dash"):
+            todo.append(k)
+        elif DASH_KEEP_LABEL.search(f.get("label", "")):
+            continue
+        elif DASH_CLAIM.fullmatch(k):
+            group.setdefault("*claim", []).append(k)
+        elif m and not DASH_SKIP.match(k):
+            group.setdefault(m.group(1) or "", []).append(k)
+        elif k.endswith("_2") and k[:-2] in F and "บรรทัดที่สอง" in f.get("label", "") and full(k[:-2]):
+            todo.append(k)
+        elif k.endswith("_satang") and full(k[:-7] + "_baht"):
+            todo.append(k)
+    live = {g for g, ks in group.items() if any(full(k) for k in ks)}
+    live |= {g for g in group if g.endswith("_reg_") and g[:-4] in live}      # ที่อยู่ตามทะเบียนราษฎรของคนที่กรอกที่อยู่ปัจจุบันแล้ว
+    done = []
+    for k in [k for g, ks in group.items() if g in live for k in ks] + todo:
+        f = F[k]
+        if str(raw.get(k) or "").strip() or k in leave or f.get("p", 1) in drop_pages or f.get("kind", "text") != "text" \
+                or any(x in f for x in ("same", "default", "auto", "compose", "fixed", "copy")) or f.get("court_use"):
+            continue
+        raw[k] = "-"
+        done.append(k)
+    for k, f in F.items():
+        if str(raw.get(k) or "").strip() == "-" and len(f.get("segs") or []) == 1:
+            f["align"] = "center"
+    return done
+
+
 def fill_docx(e, S, out):
     """กรอกลงไฟล์ .docx ของศาล: แผนที่ช่องบอกย่อหน้า (p) และช่องว่างลำดับที่ k (dots = จุดไข่ปลา · tabs = เส้นประจากแท็บ · after = ต่อท้ายคำที่ศาลพิมพ์)"""
     import zipfile, copy
@@ -253,6 +299,7 @@ def fill_docx(e, S, out):
     if not isinstance(issues, list) or not issues or not all(isinstance(x, str) and x.strip() for x in issues):
         errors.append('ต้องมี "issues": ["ถ้อยคำประเด็นที่ ๑", "ถ้อยคำประเด็นที่ ๒", …] — ประเด็นต้องเป็นประเด็นที่ศาลกำหนด ได้จากผู้ใช้หรือรายงานกระบวนพิจารณา ห้ามคิดเอง')
         issues = []
+    dashed = dash_empty(M, raw, S.get("leave_blank") or [])
     vals = {}
     for k, v in raw.items():
         if k not in F: errors.append(f'ไม่มีช่อง "{k}" ในแบบ {e["id"]} (ดูชื่อช่องด้วย --fields {e["id"]})')
@@ -366,6 +413,7 @@ def fill_docx(e, S, out):
     print(f'แบบ: {e["title"]} · {e["court"]}\nต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     print(f"กรอก {len(vals) + bool(role)} ช่อง · {len(issues)} ประเด็น · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ข้อความที่ศาลพิมพ์ไว้คงเดิม · ส่วนอื่นของไฟล์เหมือนต้นฉบับ)")
     empty = [f'{k} ({f["label"]})' for k, f in F.items() if k not in vals and k != "lawyer_for"] + ([] if role else ["lawyer_for (ทนายฝ่ายใด)"])
+    if dashed: print(f"หมายเหตุ: ไม่มีข้อมูล ใส่ - แล้ว {len(dashed)} ช่อง: " + " · ".join(f'{k} ({F[k]["label"]})' for k in dashed) + " — ต้องบอกผู้ใช้ ช่องใดมีข้อมูลจริงให้ใส่แทน")
     if empty: print("ช่องที่ยังว่าง: " + " · ".join(empty))
     print("ส่วนที่ระบบไม่กรอก/ข้อควรรู้ของแบบ: " + " · ".join(M["unfilled"]))
     print(f"เขียน {out} — เป็นไฟล์ Word ให้ผู้ใช้เปิดตรวจและพิมพ์แก้ต่อได้ (แปลงเป็นภาพตรวจด้วย soffice ได้ แต่ระยะบรรทัดอาจต่างจาก Word)")
@@ -1035,6 +1083,15 @@ def _compose(src, cpath, extra, cont_pages, base_n=None, tail=(), cont_first=0, 
 
 def expand_table(e, M, src, rows, raw, notes):
     """จัดรายการลงแถวของตารางในไฟล์ศาล หนึ่งบรรทัดต่อหนึ่งแถว รายการเดียวไม่แยกข้ามตาราง — เกินแล้วต่อใบต่อของศาลทั้งใบ (หน้าและหลัง)"""
+    # บัญชีพยาน: ช่องที่อยู่ของเอกสารและวัตถุขึ้นต้นว่า อยู่ที่… ทุกอันดับ ไม่เขียนชื่อฝ่ายเฉย ๆ (ผู้ใช้กำหนด 1 ม.ค. 2570)
+    bare = []
+    for r in rows if isinstance(rows, list) else []:
+        ad = r.get("address") if isinstance(r, dict) else None
+        ad = str((ad[0] if isinstance(ad, list) and ad else ad) or "").strip()
+        if re.fullmatch(r"(โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|ผู้ถูกร้อง)(ที่\s*[๐-๙0-9]+)?.{0,3}", ad):
+            bare.append(str(r.get("no", "")))
+    if bare:
+        notes.append(f'บัญชีพยานอันดับ {" ".join(bare)}: ช่องที่อยู่เขียนชื่อฝ่ายเฉย ๆ — แก้ให้ขึ้นต้นว่า อยู่ที่ เช่น อยู่ที่โจทก์ อยู่ที่จำเลยที่ ๒ แล้วทำไฟล์ใหม่ก่อนส่ง')
     import copy
     T, C = M["table"], M["table"]["cont"]
     base_pages, pt = M["pages"], float(M.get("font_pt", 16))
@@ -1206,6 +1263,7 @@ def fill(spec_path, out_pdf):
         if given and given.removeprefix("ศาล") != want_name:
             raise SystemExit(f'ช่อง {ck} "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
         raw[ck] = want_name
+    dashed = dash_empty(M, raw, S.get("leave_blank") or [], drop_pages)
     for k, f in M["fields"].items():
         if f.get("p", 1) in drop_pages:
             continue
@@ -1220,6 +1278,10 @@ def fill(spec_path, out_pdf):
         elif "default" in f and k not in raw:
             raw[k] = f["default"]
             run_warnings.append(f'ช่อง "{k}" ({f.get("label", "")[:40]}) ใช้ถ้อยคำมาตรฐานของแบบ เพราะ spec ไม่ได้ระบุ — ต้องบอกผู้ใช้ให้ตรวจว่าตรงกับที่ตกลงกับลูกความ')
+        # ช่องที่ปกติใช้ค่าเดียวกับช่องอื่น ("copy": <ช่อง>) เช่น ข้าพเจ้ายอมรับผิดชอบตามที่ = ชื่อทนายความ (ผู้ใช้กำหนด 1 ม.ค. 2570) — ใส่ค่าเองได้
+        elif f.get("copy"):
+            if k not in raw and str(raw.get(f["copy"]) or "").strip():
+                raw[k] = raw[f["copy"]]
         # คำที่ผู้ใช้กำหนดให้พิมพ์ประจำในช่อง ("auto": "<คำ>", "auto_when": <ช่องที่ต้องมีค่า>) เช่น คำว่า ทนายความ ชิดขวาบรรทัด ขอแต่งให้
         # (ผู้ใช้กำหนด 15 ธ.ค. 2569 ยืนยัน 25 ธ.ค. 2569) — เติมเมื่อช่องที่อ้างมีค่า ห้ามใส่เอง
         elif f.get("auto"):
@@ -1511,6 +1573,8 @@ def fill(spec_path, out_pdf):
     for k, f in M["fields"].items():
         if "fixed" in f and f.get("p", 1) not in drop_pages:
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
+    if dashed:
+        print(f"หมายเหตุ: ไม่มีข้อมูล ใส่ - แล้ว {len(dashed)} ช่อง: " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in dashed) + " — ต้องบอกผู้ใช้ ช่องใดมีข้อมูลจริงให้ใส่แทน")
     if blank:
         keys = [k for k in M["fields"] if k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
         checks = [k for k in keys if M["fields"][k].get("kind") == "check"]
