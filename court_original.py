@@ -968,7 +968,11 @@ TABLE_JS = r"""
   const cut = t => [...seg.segment(t)].map(s => s.segment);
   const toks = (t, w) => {                     // ช่วง \uE001…\uE002 ห้ามตัด เว้นช่วงที่ยาวกว่าช่องจริง
     const out = []; let depth = 0, buf = '';
-    const put = keep => { if (buf) { if (keep && width(buf) <= w) out.push(buf); else out.push(...cut(buf)); } buf = ''; };
+    const put = keep => {
+      if (buf && keep && width(buf) > w)           // ช่วงยาวกว่าช่อง เช่น วันที่ … และวันที่ … : แบ่งที่คำเชื่อมก่อน ไม่ตัดกลางวันที่
+        buf.split(/(?=(?:และ|ถึง)(?:วันที่|ที่|ลงวันที่))/).forEach(x => { if (width(x.trimEnd()) <= w) out.push(x); else out.push(...cut(x)); });
+      else if (buf) { if (keep) out.push(buf); else out.push(...cut(buf)); }
+      buf = ''; };
     for (const ch of t) {
       if (ch === '\uE001') { if (depth === 0) put(false); depth++; }
       else if (ch === '\uE002') { depth = Math.max(0, depth - 1); if (depth === 0) put(true); }
