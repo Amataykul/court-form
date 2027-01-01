@@ -635,6 +635,38 @@ def font_css():
         f"font-weight:{w};font-style:{st}}}" for fn, w, st in fset if os.path.exists(os.path.join(fdir, fn)))
 
 
+def full_fonts(path):
+    """ฝังฟอนต์ไทยเต็มชุดแทนชุดย่อยที่ Chromium ตัดให้ (1 ม.ค. 2570) — ชุดย่อยทุกไฟล์ใช้ชื่อ AAAAAA+THSarabunNew ซ้ำกันแต่อักษรข้างในไม่เท่ากัน
+    โปรแกรมอ่าน PDF บางตัวจำฟอนต์ตามชื่อ พอรวมหลายฉบับเป็นไฟล์เดียวจึงขึ้นเป็นกรอบสี่เหลี่ยม · เลขอักษร (GID) เท่าเดิม ข้อความและตำแหน่งไม่เปลี่ยน"""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import DecodedStreamObject, NameObject, NumberObject
+    fdir, w, done = cf.font_dir(), PdfWriter(clone_from=PdfReader(path)), {}
+    for pg in w.pages:
+        for ft in ((pg.get("/Resources") or {}).get("/Font") or {}).values():
+            ft = ft.get_object()
+            name = str(ft.get("/BaseFont", "")).lstrip("/")
+            m = re.fullmatch(r"[A-Z]{6}\+(THSarabun\S*)", name)
+            if not m or ft.get("/Subtype") != "/Type0":
+                continue
+            src = os.path.join(fdir, m.group(1) + ".ttf")
+            df = ft["/DescendantFonts"][0].get_object()
+            fd = df["/FontDescriptor"].get_object()
+            if not os.path.exists(src) or "/FontFile2" not in fd:
+                continue
+            if src not in done:
+                raw = open(src, "rb").read()
+                st = DecodedStreamObject(); st.set_data(raw)
+                st = st.flate_encode(); st[NameObject("/Length1")] = NumberObject(len(raw))
+                done[src] = w._add_object(st)
+            fd[NameObject("/FontFile2")] = done[src]
+            for o, k in ((ft, "/BaseFont"), (df, "/BaseFont"), (fd, "/FontName")):
+                o[NameObject(k)] = NameObject("/" + m.group(1))
+    if done:
+        with open(path, "wb") as fh:
+            w.write(fh)
+    return len(done)
+
+
 def raster(pdf, dpi, d, tag):
     subprocess.run(["pdftoppm", "-r", str(dpi), "-gray", "-png", pdf, os.path.join(d, tag)], check=True)
     return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.startswith(tag + "-") and f.endswith(".png")]
@@ -847,7 +879,21 @@ def expand_body(e, M, src, items, notes):
             lines = base + cont_lines(k) + [dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y) for (x0, x1, y) in B["tail_lines"]]
             res = need if need.get("error") == "WORD" else fit(lines)
             if res.get("error") != "LINES":
-                force = k; break
+                force = k
+                # หน้าลงชื่อต้องมีเนื้อความอย่างน้อย ๓ บรรทัด ไม่ปล่อยเป็นหน้าเปล่าที่มีแต่ช่องลงชื่อ (พบจากการทดสอบคำเบิกความ ๓ หน้า 1 ม.ค. 2570)
+                tail0 = len(lines) - len(B["tail_lines"])
+                used = [r["li"] for r in res.get("rows", []) if r.get("text") or r.get("sign") or r.get("name")]
+                if k and not res.get("error") and len([1 for t in set(used) if t >= tail0]) < 3:
+                    for cut in range(1, 7):
+                        l2 = lines[:tail0 - cut] + lines[tail0:]
+                        r2 = fit(l2)
+                        if r2.get("error"):
+                            break
+                        u2 = {r["li"] for r in r2["rows"] if r.get("text") or r.get("sign") or r.get("name")}
+                        if len([1 for t in u2 if t >= tail0 - cut]) >= 3:
+                            lines, res = l2, r2
+                            break
+                break
     else:
         lines = base + cont_lines(MAXS)
         res = fit(lines)
@@ -1300,6 +1346,7 @@ def fill(spec_path, out_pdf):
                 html, used = build_html(M, {**values, **{k: "" for k in flow_only}}, font_css(), flow_only)
             pg.pdf(path=ov, prefer_css_page_size=True, print_background=False)
             br.close()
+        full_fonts(ov)
         notes = []
         for k, r in res.items():
             fk = M["fields"][k]
