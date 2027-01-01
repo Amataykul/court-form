@@ -874,6 +874,7 @@ BODY_JS = r"""
       if (b.keep && p0 !== p1 && tries === 0) { start = lines.findIndex((l, k) => k > start && l.p !== p0); tries = 1; if (start < 0) return {error: 'LINES', at: out.length}; continue; }
       i = j; break;
     }
+    got.forEach(g => { g.k = !!b.keep; });       // k = แถวของก้อนลงชื่อหรือก้อนที่ห้ามแยกหน้า
     out.push(...got); firstRow = false;
   }
   meas.remove();
@@ -986,6 +987,21 @@ def expand_body(e, M, src, items, notes):
     else:
         lines = base + cont_lines(MAXS)
         res = fit(lines)
+        # หน้าที่มีช่องลงชื่อต้องมีเนื้อความอย่างน้อย ๓ บรรทัด ไม่เหลือแต่ช่องลงชื่อ: ตัดท้ายหน้าก่อนให้สั้นลงจนเนื้อความตามมา (1 ม.ค. 2570)
+        def lonely(ls, rs):
+            sp = sorted({ls[r["li"]]["p"] for r in rs if r.get("sign")})
+            return next((p for p in sp if p > 1 and len({r["li"] for r in rs if ls[r["li"]]["p"] == p and r.get("text") and not r.get("k")}) < 3), None)
+        if not res.get("error") and lonely(lines, res["rows"]):
+            p = lonely(lines, res["rows"])
+            end = next(i for i, l in enumerate(lines) if l["p"] == p)
+            for cut in range(1, 16):
+                if lines[end - cut]["p"] != p - 1 or lines[end - cut - 1]["p"] != p - 1:
+                    break
+                l2 = lines[:end - cut] + lines[end:]
+                r2 = fit(l2)
+                if not r2.get("error") and lonely(l2, r2["rows"]) is None:
+                    lines, res = l2, r2
+                    break
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
     M2 = copy.deepcopy(M)
