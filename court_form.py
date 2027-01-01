@@ -3962,6 +3962,114 @@ def _routed_writs(S, form, F, pl, df):
     return "coj_" + form, clean(F), dropped, None
 
 
+WRITS_C = ("attach_writ", "garnish_debtor", "garnish_defendant", "garnish_officer")      # 1 ม.ค. 2570 (tools/build_maps_writs_c.py)
+
+
+def _routed_writs_c(S, form, F, pl, df):
+    """(๒๔)–(๒๗) หมายยึดและหมายอายัดชั่วคราวก่อนพิพากษา — กรอกลงไฟล์ของศาล คีย์ข้อมูลของสิทธิเรียกร้องใช้ชุดเดียวกันทั้งสี่แบบ
+    สาระสำคัญที่ขาดเว้นว่างและเตือน ห้ามเดา · ช่องผู้พิพากษาเว้นว่างเสมอ"""
+    txt = lambda v: str(v or "").strip()
+    cut = lambda k, w: re.sub(rf"^{w}\s*(?=\S)", "", txt(S.get(k)))          # ศาลพิมพ์คำนำหน้าช่องไว้แล้ว ไม่ให้คำซ้ำ
+    kind = txt(S.get("case_kind"))
+    F.pop("case_type", None)
+    if kind and "แพ่ง" not in kind:
+        raise SystemExit(f'แบบ {FORMS[form]} ศาลพิมพ์คำว่า ความแพ่ง ไว้ แต่ case_kind = "{kind}" — เลือกแบบให้ตรงกับประเภทคดี')
+    dropped, lack, warn = [], [], []
+    if S.get("side_labels") and list(S["side_labels"]) != ["โจทก์", "จำเลย"]:
+        dropped.append(f'side_labels {" / ".join(S["side_labels"])} (แบบของศาลพิมพ์คำว่า โจทก์ จำเลย ไว้แล้ว)')
+    ds = [d for d in df if d.get("name")]
+    find = lambda n: next((i for i, d in enumerate(ds) if d["name"] == n), None)
+    order = lambda n: n + (f" ที่ {th(find(n) + 1)}" if len(ds) > 1 and find(n) is not None else "")      # คำว่า จำเลย พิมพ์ต่อท้ายช่องแล้ว ลำดับไม่ใส่วงเล็บ
+    fill = lambda base, x: dict(base, **{k: v for k, v in x.items() if txt(v)})
+    tp = P_(S.get("third_party"))
+    to = P_(S["to"]) if S.get("to") is not None else {"name": ""}
+    dn = S.get("defendant_name")
+    dn = [txt(x) for x in (dn if isinstance(dn, list) else [dn]) if txt(x)]
+
+    # ผู้รับหมาย
+    if form == "garnish_defendant":
+        if not to["name"]:
+            one = ds[0] if len(ds) == 1 else ds[find(dn[0])] if len(dn) == 1 and find(dn[0]) is not None else {"name": ""}
+            to = fill(one, to)
+        elif find(to["name"]) is None:
+            raise SystemExit(f'แบบ {FORMS[form]} เป็นหมายถึงจำเลย แต่ to "{to["name"]}" ไม่ตรงกับชื่อใน defendants — หมายถึงลูกหนี้ของจำเลยใช้ garnish_debtor ถึงเจ้าพนักงานบังคับคดีใช้ garnish_officer')
+        else:
+            to = fill(ds[find(to["name"])], to)
+        dn = dn or ([to["name"]] if to["name"] else [])
+        if len(ds) > 1 and to["name"]:
+            warn.append(f'คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to["name"]} คนเดียว — ต้องทำหมายแยกคนละฉบับ (ใส่ to ทีละคน)')
+    elif form == "garnish_debtor":
+        if to["name"] and find(to["name"]) is not None:
+            raise SystemExit(f'แบบ {FORMS[form]} เป็นหมายถึงลูกหนี้ของจำเลย แต่ to "{to["name"]}" เป็นจำเลย — หมายถึงจำเลยใช้ garnish_defendant')
+        if to["name"] and tp["name"] and to["name"] != tp["name"]:
+            warn.append(f'ผู้รับหมาย "{to["name"]}" ไม่ตรงกับลูกหนี้ของจำเลยในเนื้อหมาย "{tp["name"]}" — ให้ผู้ใช้ตรวจว่าตั้งใจ')
+        else:
+            to = fill(tp, to)
+        tp["name"] = tp["name"] or to["name"]
+    nm = order(to["name"]) if form == "garnish_defendant" else to["name"]
+    if nm and to.get("extra"):
+        nm += ("\n" if form == "garnish_defendant" else " ") + txt(to["extra"])
+    F["to"] = nm
+    if form in ("garnish_debtor", "garnish_defendant"):
+        F.update({k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
+        if nm and not any(txt(to.get(k)) for k in ("house_no", "subdistrict", "district", "province")):
+            lack.append("ที่อยู่ผู้รับหมาย")
+
+    # จำเลยที่ถูกยึดหรืออายัด: หลายคนต้องระบุว่าของคนใด
+    if not dn and len(ds) == 1:
+        dn = [ds[0]["name"]]
+    who = " ".join(order(x) for x in dn[:-1]) + (" และ" if len(dn) > 1 else "") + order(dn[-1]) if dn else ""
+    need = lambda k, v, label: (F.__setitem__(k, txt(v)), txt(v) or lack.append(label))
+    need("to", F["to"], "ผู้รับหมาย (to)")
+    need("defendant_name", who, ("ทรัพย์ของจำเลยคนใด" if form == "attach_writ" else "สิทธิเรียกร้องของจำเลยคนใด") + " (defendant_name)"
+         + (" — คดีมีจำเลยหลายคน ต้องระบุตามคำสั่งศาล" if len(ds) > 1 else ""))
+    day3 = lambda pre, d: {pre + "_day": d.get("day", ""), pre + "_month": d.get("month", ""), pre + "_year": yy(d.get("year", ""))}
+
+    def date(pre, key, label):
+        d = S.get(key) if isinstance(S.get(key), dict) else {"day": S.get(key)} if txt(S.get(key)) == "-" else {}
+        x = day3(pre, d)
+        if txt(S.get(key)) == "-":
+            x = dict.fromkeys(x, "-")
+        F.update(x)
+        if not all(txt(v) for v in x.values()):
+            lack.append(f"{label} ({key})")
+
+    if form in ("attach_writ", "garnish_officer"):
+        need("claim_baht", S.get("claim_baht"), "ทุนทรัพย์ (claim_baht)")
+        F["claim_satang"] = S.get("claim_satang", "")
+    if form == "attach_writ":
+        need("case_ref", cut("case_ref", "คดี"), 'ข้อความหลังคำว่า ด้วยคดี (case_ref)')
+        date("order", "order_date", "วันที่ศาลมีคำสั่ง")
+        need("guide", S.get("guide"), "ผู้นำเจ้าพนักงานบังคับคดีไปยึด (guide)")
+    else:
+        if form == "garnish_officer":
+            need("subject", cut("subject", "เรื่อง"), "เรื่องที่ฟ้อง (subject)")
+        else:
+            need("applicant", S.get("applicant") or F.get("plaintiff"), "โจทก์ผู้ยื่นคำร้อง (applicant)")
+        need("third_party", tp["name"], "ลูกหนี้ของจำเลย (third_party)")
+        baht, thing = txt(S.get("debt_baht")), cut("deliver", "ส่งมอบ")
+        if baht or thing:                           # ช่องเงินกับช่องส่งมอบ ใช้อย่างใดอย่างหนึ่ง อีกช่องใส่ -
+            F.update(debt_baht=baht or "-", debt_satang=S.get("debt_satang", "") if baht else "-", deliver=thing or "-")
+        else:
+            lack.append("จำนวนเงิน (debt_baht) หรือทรัพย์สินที่ต้องส่งมอบ (deliver)")
+        F["deliver_to"] = who
+        need("contract_name", cut("contract", "สัญญา"), "สัญญา (contract)")
+        date("contract", "contract_date", "วันที่ของสัญญา")
+    if form == "garnish_debtor":
+        F["forbid_to"] = who
+        need("payee", S.get("pay_to"), "ผู้รับชำระหรือรับมอบตามคำสั่งศาล (pay_to)")
+        need("within_days", re.sub(r"^ภายใน\s*|\s*วัน$", "", txt(S.get("days"))), "จำนวนวันตามคำสั่งศาล (days) ห้ามคำนวณหรือเดา")
+    use = {"attach_writ": ("order_date", "guide", "case_ref"), "garnish_debtor": ("pay_to", "days"), "garnish_officer": ("subject",)}.get(form, ())
+    for k, label in (("order_date", "วันที่ศาลมีคำสั่ง"), ("guide", "ผู้นำเจ้าพนักงานบังคับคดี"), ("pay_to", "ผู้รับชำระ"), ("days", "จำนวนวัน")):
+        if S.get(k) and k not in use:
+            dropped.append(f"{k} ({label})")
+    if lack:
+        warn.append("สาระสำคัญยังขาด เว้นว่างไว้ ต้องถามผู้ใช้หรือดูจากคำสั่งศาล: " + " · ".join(lack))
+    warn.append("หมายนี้ต้องมีคำขอตาม ป.วิ.พ. มาตรา ๒๕๔ (๑) คู่กัน และศาลต้องมีคำสั่งอนุญาตก่อน ข้อความในหมายต้องตรงกับคำขอและคำสั่งศาล")
+    S["_route_note"] = " · ".join(warn)
+    return "coj_" + form, {k: v for k, v in F.items() if txt(v)}, dropped, None
+
+
 def _routed_general3(S, form, F, pl, df):
     """แบบที่คู่ความยื่นชุดที่สาม: คำฟ้อง+คำขอท้ายฟ้อง (๓๒)–(๓๙) (๒๙) (๒๑ ทวิ) (๘) (๕๗) (๕๘) — คีย์ spec เดิม"""
     dropped = []
@@ -4108,7 +4216,7 @@ def _routed_general3(S, form, F, pl, df):
 def _routed_general(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
-    if form not in GENERAL_ROUTED:
+    if form not in GENERAL_ROUTED + WRITS_C:
         return None
     d = S.get("date", {})
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
@@ -4118,6 +4226,8 @@ def _routed_general(S):
          "case_type": S.get("case_kind", ""), "plaintiff": side_name(pl) if pl[0].get("name") else "",
          "defendant": side_name(df) if df[0].get("name") else ""}
     dropped = []
+    if form in WRITS_C:
+        return _routed_writs_c(S, form, F, pl, df)
     if form in WRIT_ROUTED:
         return _routed_writs(S, form, F, pl, df)
     if form in GENERAL_ROUTED[5:]:
@@ -4759,7 +4869,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.list or not a.spec:
         for k, v in FORMS.items():
-            print(f"{k:20s} {v}" + ("" if k in GENERAL_ROUTED + LABOR_ROUTED else " — [ยังไม่กรอกลงไฟล์ของศาล: ส่งไฟล์เปล่าหรือลิงก์ของศาล]"))
+            print(f"{k:20s} {v}" + ("" if k in GENERAL_ROUTED + WRITS_C + LABOR_ROUTED else " — [ยังไม่กรอกลงไฟล์ของศาล: ส่งไฟล์เปล่าหรือลิงก์ของศาล]"))
         sys.exit(0)
     dx = a.docx if isinstance(a.docx, str) else (re.sub(r"\.pdf$", "", a.out or "out") + "_ร่างแก้ข้อความ.docx" if a.docx else None)
     sys.exit(render(a.spec, a.out, a.html, dx))
