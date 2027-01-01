@@ -1158,6 +1158,7 @@ def form_request(S, flows, seq):
     t = person_rows(pg, t, f, "ผู้ยื่น", "request")
     pg.add(text_at(t + 3, LM, f"ขอยื่น{choose(kinds, kind)} มีข้อความตามที่จะกล่าวต่อไปนี้"))
     first_page_footer(pg, choose([who[k] for k in kinds], who[kind]))
+    strip_closing(S)
     body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f["name"]))
     S["_docx_lead"] = [f"ข้าพเจ้า {person_text(f)} ขอยื่น{kind} มีข้อความตามที่จะกล่าวต่อไปนี้"]
     S["_docx_body"] = body
@@ -1183,6 +1184,14 @@ def warrant_words(S):
     w = str(P_(S.get("prayer")).get("warrant", "") or "").strip()
     state = any("อัยการ" in str(P_(x).get("name", "")) for x in S.get("plaintiffs", []))
     return (w or "เรียก") if state else "ไต่สวนมูลฟ้องและเรียก"
+
+
+def strip_closing(S):
+    """(๗) (๑๑) สคริปต์เติม ควรมิควรแล้วแต่จะโปรด ให้เอง เนื้อความที่ปิดท้ายด้วยคำนี้มาแล้วตัดออก ไม่พิมพ์ซ้ำ (1 ม.ค. 2570)"""
+    bd = S.get("body")
+    if S.get("form") in ("request", "answer") and S.get("closing") is not False and isinstance(bd, list):
+        while bd and re.sub(r"\s", "", str(bd[-1].get("text", "") if isinstance(bd[-1], dict) else bd[-1])) == "ควรมิควรแล้วแต่จะโปรด":
+            bd.pop()
 
 
 def one_appointer(S):
@@ -1235,6 +1244,7 @@ def form_answer(S, flows, seq):
     # ผู้ลงชื่อท้ายคำให้การต้องตรงกับบรรทัด "ข้าพเจ้า" หน้าแรก (ผู้ใช้กำหนด 29 พ.ย. 2569) ค่าเริ่มต้นจึงใช้คำเดียวกัน
     signer = S.get("signer_label", role)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
+    strip_closing(S)
     body = list(S["body"]) + std_closing(S, "คำให้การ", *answer_signers(S, ans, nos, signer, S.get("signer_name", dflt)))
     S["_docx_lead"] = [f"ข้าพเจ้า {person_text(ans[0], role) if len(ans) == 1 else nm + ' ' + role} "
                        "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"]
@@ -4129,12 +4139,14 @@ def _routed_general(S):
             for k, code in zip(kinds, ("request", "statement", "application")):
                 if k != kind:
                     F[f"strike_{part}_{code}"] = "x"
+        strip_closing(S)
         body = list(S["body"]) + std_closing(S, kind, S.get("signer_label", who[kind]), S.get("signer_name", f.get("name")))
         return "coj_request", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
     if form == "answer":
         ans, nos, nm, role, signer, dflt = answer_parties(S)
         F.update(filer=nm, filer_id=ans[0].get("id", ""))
         F.update({k: ans[0].get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
+        strip_closing(S)
         body = list(S["body"]) + std_closing(S, "คำให้การ", *answer_signers(S, ans, nos, signer, S.get("signer_name", dflt)))
         if len(ans) > 1:
             body += [{"page": "cont"}] + party_list_rows(ans, "จำเลย", nos or None)
