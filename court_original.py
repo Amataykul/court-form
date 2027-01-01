@@ -297,7 +297,7 @@ def dash_name_line2(M, raw):
     for k, f in list(M["fields"].items()):
         v = str(raw.get(k) or "").strip()
         if not NAME_TWO.fullmatch(k) or len(f.get("segs") or []) != 2 or v in ("", "-") or k + "_line2" in M["fields"] \
-                or any(x in f for x in ("same", "alt_segs", "court_use")) or any(g.get("same") == k for g in M["fields"].values()):
+                or any(x in f for x in ("same", "alt_segs", "court_use")):
             continue
         x0, x1, _ = f["segs"][0]
         if font.getlength(cf.th_text(v)) * pt / 160 < (x1 - x0) * 0.94:
