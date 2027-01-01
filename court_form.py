@@ -4266,6 +4266,27 @@ def witness_notes(S):
     return out
 
 
+def age_notes(S):
+    """อายุในแบบต้องตรงกับวันเกิดและวันที่ในเอกสาร (1 ม.ค. 2570) — เตือนอย่างเดียว ไม่แก้ให้"""
+    M = "มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม".split()
+    num = lambda v: int(str(v).translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")))
+    out, d = [], S.get("date") or {}
+    for p in [S.get("filer"), S.get("witness")] + list(S.get("answering") or []) + (
+            list(S.get("plaintiffs") or []) + list(S.get("defendants") or []) if S.get("form") == "complaint" else []):      # เฉพาะคนที่แบบพิมพ์อายุ
+        if not isinstance(p, dict):
+            continue
+        b = re.fullmatch(r"\s*([๐-๙0-9]+)\s+(\S+)\s+([๐-๙0-9]{4})\s*", str(p.get("birth") or " ".join(str(p.get("birth_" + k, "")) for k in ("day", "month", "year"))))
+        try:
+            dy = num(d.get("year")); dy += 2500 if dy < 100 else 0
+            age = dy - num(b[3]) - ((M.index(d["month"]), num(d["day"])) < (M.index(b[2]), num(b[1])))
+            if str(p.get("age") or "").strip() and num(re.sub(r"\D", "", str(p["age"]))) != age:
+                m = f'อายุของ {p.get("name", "")} ใส่มา {th(p["age"])} ปี แต่คิดจากวันเกิดถึงวันที่ในเอกสารได้ {th(age)} ปี — ให้ผู้ใช้ยืนยัน'
+                out += [m] if m not in out else []
+        except (TypeError, ValueError, KeyError):
+            continue
+    return out
+
+
 def id_notes(S):
     """นิติบุคคลต้องมีเลขทะเบียนนิติบุคคล บุคคลธรรมดาต้องมีเลขประจำตัวประชาชน (ผู้ใช้กำหนด 1 ม.ค. 2570) — ขาดให้ถามผู้ใช้ ห้ามเติมเอง"""
     form, L = S.get("form"), lambda k: S.get(k) or []
@@ -4282,7 +4303,7 @@ def id_notes(S):
 
 def drafting_notes(S):
     """ข้อควรแก้ของ spec — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
-    return id_notes(S) + _drafting_notes(S)
+    return id_notes(S) + age_notes(S) + _drafting_notes(S)
 
 
 def _drafting_notes(S):
