@@ -241,10 +241,10 @@ def _replace(p, a, b, new):
 # คงว่างไว้: ช่องลายมือชื่อ ช่องที่เขียนด้วยมือ ช่องที่ศาลหรือเจ้าหน้าที่กรอก (วันที่ยื่น เลขคดีแดง วันนัด กำหนดส่ง ใบรับหมาย) ช่องกา ช่องตัวเลข ๑๓ หลัก
 # และช่องสาระสำคัญที่ขาดแล้วต้องถามผู้ใช้ (ชื่อคู่ความ อำนาจทนายความ วงเงินประกัน ข้อหา คำขอหลัก) — ใส่ - แทนไม่ได้ ระบบรายงานเป็นช่องที่ยังว่าง
 DASH_RE = re.compile(r"(.*?_)?(house_no|moo|road|soi|near|subdistrict|district|province|postcode|phone|fax|email|line_id|race|nationality|"
-                     r"occupation|age|birth_date|birth_day|birth_month|birth_year|birth|work|workplace|work_phone|id_expiry|position|unit|education)")
+                     r"occupation|age|birth_date|birth_day|birth_month|birth_year|birth|work|workplace|work_phone|workplace_phone|id_expiry|position|unit|education)")
 DASH_SKIP = re.compile(r"(contact|mediation|court|program|link|composer)_")
 DASH_CLAIM = re.compile(r"(annual_leave|holiday_ot|holiday_pay|overtime|deposit|notice_pay|provident|severance|unfair_damages|wage|tort)_baht|pay_\w+|"
-                        r"cut_wage|dismiss|punish|employment|homework|lra|ssa|wca|revoke|revoke_and|revoke_more|tort_more|lpa_more|other|law_other_text|req_\w+_(text|more)")
+                        r"cut_wage|contract|dismiss|punish|employment|homework|lra|ssa|wca|revoke|revoke_and|revoke_more|tort_more|lpa_more|other|law_other_text|req_\w+_(text|more)")
 DASH_KEEP_LABEL = re.compile(r"ลงชื่อ|ลายมือ|ศาลใช้|เขียนเอง|ผู้พิพากษา|เจ้าหน้าที่|เจ้าพนักงาน|เว้นว่าง|ใช้เมื่อ|กรอกเมื่อ|ขีดฆ่า|ของศาล")
 
 
@@ -257,12 +257,16 @@ def dash_empty(M, raw, leave, drop_pages=()):
         m = DASH_RE.fullmatch(k)
         if f.get("dash"):
             todo.append(k)
-        elif DASH_KEEP_LABEL.search(f.get("label", "")):
+        elif DASH_KEEP_LABEL.search(f.get("label", "")) and k != "court_province":
             continue
         elif DASH_CLAIM.fullmatch(k):
             group.setdefault("*claim", []).append(k)
         elif m and not DASH_SKIP.match(k):
-            group.setdefault(m.group(1) or "", []).append(k)
+            group.setdefault(re.sub(r"workplace_$", "", m.group(1) or ""), []).append(k)
+        elif k.endswith("_count") and "กับพวก" in f.get("label", "") and any(full(k[:-6] + x) for x in ("_name", "")):
+            todo.append(k)                                     # คู่ความคนเดียว: กับพวก รวม - คน
+        elif k == "court_province":
+            todo.append(k)                                     # ไม่ได้ยื่นผ่านศาลจังหวัด
         elif k.endswith("_2") and k[:-2] in F and "บรรทัดที่สอง" in f.get("label", "") and full(k[:-2]):
             todo.append(k)
         elif k.endswith("_satang") and full(k[:-7] + "_baht"):
@@ -278,9 +282,28 @@ def dash_empty(M, raw, leave, drop_pages=()):
         raw[k] = "-"
         done.append(k)
     for k, f in F.items():
-        if str(raw.get(k) or "").strip() == "-" and len(f.get("segs") or []) == 1:
-            f["align"] = "center"
+        if str(raw.get(k) or "").strip() == "-" and f.get("segs") and "_body" not in k:
+            f["segs"], f["align"] = f["segs"][:1], "center"       # ช่องหลายบรรทัดใส่ - บรรทัดแรก
     return done
+
+
+NAME_TWO = re.compile(r"client|to|name|[pd]_name|grantor|grantee")
+
+
+def dash_name_line2(M, raw):
+    """ช่องชื่อที่ศาลเว้นไว้สองบรรทัดเป็นช่องเดียวกัน ชื่อลงบรรทัดแรกพอ → บรรทัดที่สองใส่ - (ผู้ใช้กำหนด 1 ม.ค. 2570)"""
+    from PIL import ImageFont
+    font, pt = ImageFont.truetype(os.path.join(cf.font_dir(), "THSarabunNew.ttf"), 160), float(M.get("font_pt", 16))
+    for k, f in list(M["fields"].items()):
+        v = str(raw.get(k) or "").strip()
+        if not NAME_TWO.fullmatch(k) or len(f.get("segs") or []) != 2 or v in ("", "-") or k + "_line2" in M["fields"] \
+                or any(x in f for x in ("same", "alt_segs", "court_use")) or any(g.get("same") == k for g in M["fields"].values()):
+            continue
+        x0, x1, _ = f["segs"][0]
+        if font.getlength(cf.th_text(v)) * pt / 160 < (x1 - x0) * 0.94:
+            M["fields"][k + "_line2"] = dict(label=f.get("label", "") + " บรรทัดที่สอง", p=f.get("p", 1), segs=f["segs"][1:], align="center")
+            f["segs"] = f["segs"][:1]
+            raw[k + "_line2"] = "-"
 
 
 def fill_docx(e, S, out):
@@ -1264,6 +1287,7 @@ def fill(spec_path, out_pdf):
             raise SystemExit(f'ช่อง {ck} "{given}" ไม่ตรงกับศาลใน spec "{court}" — เว้นช่องนี้ไว้ สคริปต์เติมให้เอง')
         raw[ck] = want_name
     dashed = dash_empty(M, raw, S.get("leave_blank") or [], drop_pages)
+    dash_name_line2(M, raw)
     for k, f in M["fields"].items():
         if f.get("p", 1) in drop_pages:
             continue
