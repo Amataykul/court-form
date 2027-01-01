@@ -1162,6 +1162,8 @@ def fill(spec_path, out_pdf):
     M = load_map(e)
     src = original_path(e, "render" if "render" in e else "original")
     raw = dict(S.get("fields", {}))
+    if e["id"] == "lbc_rg4_summons" and raw.get("to"):      # ศาลพิมพ์คำว่า จำเลย ไว้ท้ายช่องแล้ว (จำเลยที่ ๑ ยังคงไว้)
+        raw["to"] = re.sub(r"\s+จำเลย$", "", str(raw["to"]).strip())
     body_notes = []
     if M.get("body"):
         if not S.get("body"):
