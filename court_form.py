@@ -1033,8 +1033,10 @@ def std_closing(S, doc_word, signer_label, signer_name):
     if S.get("closing") is False:
         return []
     dr = lawyer(S, "drafter")
-    out = [{"keep": [{"text": "ควรมิควรแล้วแต่จะโปรด", "align": "center"},
-                     {"sign": signer_label, "name": signer_name}]}]
+    # ผู้ลงชื่อหลายคน (signer_label เป็นรายการคู่ ป้าย ชื่อ): คนละเส้น อยู่ที่เดียวกัน · เกิน ๔ คน คนถัดไปขึ้นหน้าใหม่ได้
+    sg = signer_label if isinstance(signer_label, list) else [(signer_label, signer_name)]
+    sg = [{"sign": a, "name": b} for a, b in sg]
+    out = [{"keep": [{"text": "ควรมิควรแล้วแต่จะโปรด", "align": "center"}] + sg[:4]}] + [{"keep": [x]} for x in sg[4:]]
     role = S.get("drafter_role", dr.get("role", ""))
     nm = dr.get("name", "")
     who = (f"[[{nm}]] [[{role}]]" if nm else "​" + "." * 60) if (nm or role) else "​" + "." * 60
@@ -1164,6 +1166,28 @@ def form_request(S, flows, seq):
     seq += [pg, ("cont", "body", "p2")]
 
 
+def answer_signers(S, ans, nos, label, name):
+    """จำเลยหลายคนให้การฉบับเดียวกัน: ลงชื่อที่เดียวกัน คนละเส้น (ผู้ใช้กำหนด 1 ม.ค. 2570) — คืนรายการ (ป้าย, ชื่อใต้เส้น)
+    ทนายความลงชื่อแทน (signer_label ขึ้นต้นว่า ทนายความ) คงเส้นเดียว"""
+    if len(ans) < 2 or str(S.get("signer_label", "")).startswith("ทนาย"):
+        return label, name
+    out = []
+    for i, p in zip(nos or range(1, len(ans) + 1), ans):
+        m = re.match(r"โดย\s*((?:นาย|นางสาว|นาง|ว่าที่)\s?\S+\s+\S+)", str(p.get("extra") or "")) if is_juristic(p) else None
+        out.append((f"จำเลยที่ {th(i)}", p.get("signer_name") or (m.group(1) if m else None if is_juristic(p) else p.get("name"))))
+    return out, None
+
+
+def one_appointer(S):
+    """ใบแต่งทนายความ: คู่ความคนละใบ (ผู้ใช้กำหนด 1 ม.ค. 2570) — พบผู้แต่งหลายคนในใบเดียวให้หยุด"""
+    t = " ".join(str(S.get(k) or "") for k in ("appointer_line", "appointer_line2"))
+    for x in (t, str(S.get("acting_for") or "")):
+        n = set(re.findall(r"(?<!เลข)(?<!หมู่)ที่\s*([๐-๙0-9]+)", x))
+        if len(n) > 1 or re.search(r"กับพวก|(?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน)ทั้ง", x):
+            raise SystemExit(f'ใบแต่งทนายความหนึ่งใบใช้กับคู่ความคนเดียว แต่ข้อมูลระบุหลายคน ("{x}") — ทำแยกคนละใบ ใบละหนึ่งคน '
+                             '(appointer_line เช่น "นาย ก จำเลยที่ ๒" และ acting_for "จำเลยที่ ๒")')
+
+
 def answer_parties(S):
     """ผู้ให้การสำหรับกรอกลงไฟล์ (๑๑) ของศาล — แบบพิมพ์คำว่า จำเลย ต่อท้ายช่องข้าพเจ้าไว้แล้ว ลำดับจึงอยู่หลังชื่อ ไม่ใส่วงเล็บ"""
     ans = [P_(x) for x in S.get("answering", S["defendants"])]
@@ -1204,7 +1228,7 @@ def form_answer(S, flows, seq):
     # ผู้ลงชื่อท้ายคำให้การต้องตรงกับบรรทัด "ข้าพเจ้า" หน้าแรก (ผู้ใช้กำหนด 29 พ.ย. 2569) ค่าเริ่มต้นจึงใช้คำเดียวกัน
     signer = S.get("signer_label", role)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
-    body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
+    body = list(S["body"]) + std_closing(S, "คำให้การ", *answer_signers(S, ans, nos, signer, S.get("signer_name", dflt)))
     S["_docx_lead"] = [f"ข้าพเจ้า {person_text(ans[0], role) if len(ans) == 1 else nm + ' ' + role} "
                        "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"]
     S["_docx_body"] = body + (party_list_docx(ans, "จำเลย", nos or None) if len(ans) > 1 else [])
@@ -4087,7 +4111,7 @@ def _routed_general(S):
         ans, nos, nm, role, signer, dflt = answer_parties(S)
         F.update(filer=nm, filer_id=ans[0].get("id", ""))
         F.update({k: ans[0].get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
-        body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
+        body = list(S["body"]) + std_closing(S, "คำให้การ", *answer_signers(S, ans, nos, signer, S.get("signer_name", dflt)))
         if len(ans) > 1:
             body += [{"page": "cont"}] + party_list_rows(ans, "จำเลย", nos or None)
         return "coj_answer", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
@@ -4112,6 +4136,7 @@ def _routed_general(S):
         dropped += [k for k in ("witness1", "witness2") if S.get(k)]
         fid = "coj_proxy"
     else:
+        one_appointer(S)
         lw = lawyer(S, "lawyer")
         name = S.get("lawyer_name", lw.get("name", ""))
         lic = S.get("license", lw.get("license", ""))
