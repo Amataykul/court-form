@@ -112,6 +112,18 @@ def th_text(s):
     return "".join(out)
 
 
+ORDER_PAREN = re.compile(r"\s*[(（]\s*(ที่\s*[๐-๙0-9]+(?:\s*(?:,|ถึง|และ)?\s*(?:ที่\s*)?[๐-๙0-9]+)*)\s*[)）]")
+
+
+def plain_order(x):
+    """ลำดับคู่ความไม่ใส่วงเล็บ ทุกแบบ (ผู้ใช้กำหนด 1 ม.ค. 2570): "นาย ก (ที่ ๒)" → "นาย ก ที่ ๒" — ตัดให้ทุกข้อความใน spec"""
+    if isinstance(x, dict):
+        return {k: plain_order(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [plain_order(v) for v in x]
+    return ORDER_PAREN.sub(lambda m: (" " if m.start() else "") + m.group(1), x) if isinstance(x, str) else x
+
+
 def thai_spec(x, key=None):
     """แปลงเลขในค่าของ spec ทั้งก้อนเป็นเลขไทย (ไม่แตะคีย์ ค่าตรรกะ และค่าตัวเลขที่ใช้คุมการจัดหน้า)"""
     if isinstance(x, dict):
@@ -469,6 +481,12 @@ PROTECT = [
     re.compile(r"พื้นที่\s?[๐-๙0-9]+"),                                        # สำนักงาน… พื้นที่ ๓
     re.compile(rf"(?:ข้อ|มาตรา|หมายเลข|ครั้งที่|ฉบับที่|เลขที่|หมู่ที่|ลำดับที่|อนุมาตรา|วรรค|โฉนดที่ดินเลขที่|"
                rf"คดีหมายเลข(?:ดำ|แดง)ที่)\s?{D}[๐-๙0-9/.,()\-]*"),
+    # มาตรา ๖๘๖ วรรคสอง · มาตรา ๔๖๕ (๑) · มาตรา ๑๙๓ ตรี (1 ม.ค. 2570)
+    re.compile(rf"(?:มาตรา|ข้อ)\s?{D}[๐-๙0-9/]*(?:\s(?:ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|นว|ทศ)(?![ก-๎]))?(?:\s?\({D}{{1,2}}\))?"
+               r"(?:\s?วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|แรก|ท้าย|สุดท้าย))?(?:\s?\([๐-๙0-9]{1,2}\))?"),
+    re.compile(r"วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|แรก|ท้าย|สุดท้าย)"),
+    # จำนวนที่เขียนเป็นตัวอักษรกับหน่วย เช่น หกสิบวัน สิบห้าวัน สามเดือน
+    re.compile(r"(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|ยี่สิบ|สิบ|เอ็ด|ร้อย|พัน|หมื่น|แสน|ล้าน)+(?:วัน|เดือน|ปี|คน|บาท|ฉบับ|แผ่น|ปาก|ครั้ง|งวด)"),
     re.compile(rf"(?:(?:ลง)?วันที่\s?)?{D}{{1,2}}\s(?:{MONTHS})\s(?:พ\.ศ\.\s?)?{D}{{4}}"),
     re.compile(rf"(?:ลง)?วันที่\s?{D}{{1,2}}\s(?:{MONTHS})(?![ก-๎])"),                # วันที่ ๘ มิถุนายน (ไม่มีปี)
     re.compile(rf"(?<=โรงพยาบาล){TH_NAME}{{2,16}}(?!{TH_NAME})"),                     # ชื่อโรงพยาบาลไม่ตัดกลาง
@@ -675,6 +693,7 @@ def with_default(x):
     return P_(x)
 
 
+NAME_LINE_MAX = 78  # ช่อง ข้าพเจ้า / ขอยื่นฟ้อง ของ (๔)
 SIDE_MAX = 56       # จำนวนอักษรที่กินที่ (ไม่นับสระบนล่างและวรรณยุกต์) ที่ช่องคู่ความหัวแบบรับได้โดยประมาณ
 
 
@@ -760,7 +779,7 @@ def party_list_rows(parties, role, nos=None):
         ls += [str(p.get("extra") or ""), re.sub(r"<[^>]+>", "", address_html(p) or "").replace("&nbsp;", " "),
                g(("phone", "โทรศัพท์", ""), ("email", "ไปรษณีย์อิเล็กทรอนิกส์", ""))]
         head = role if len(parties) == 1 and not given else f"{role}ที่ {th(i)}"
-        out.append({"keep": [{"text": f"{head}  {p.get('name', '')}", "align": "none"}] + [{"text": x, "indent": 28} for x in ls if x.strip()]})
+        out.append({"keep": [{"text": f"{head}  {p.get('name', '')}", "align": "none"}] + [{"text": x, "indent": 28, "align": "ragged"} for x in ls if x.strip()]})
     return out
 
 
@@ -1014,8 +1033,10 @@ def std_closing(S, doc_word, signer_label, signer_name):
     if S.get("closing") is False:
         return []
     dr = lawyer(S, "drafter")
-    out = [{"keep": [{"text": "ควรมิควรแล้วแต่จะโปรด", "align": "center"},
-                     {"sign": signer_label, "name": signer_name}]}]
+    # ผู้ลงชื่อหลายคน (signer_label เป็นรายการคู่ ป้าย ชื่อ): คนละเส้น อยู่ที่เดียวกัน · เกิน ๔ คน คนถัดไปขึ้นหน้าใหม่ได้
+    sg = signer_label if isinstance(signer_label, list) else [(signer_label, signer_name)]
+    sg = [{"sign": a, "name": b} for a, b in sg]
+    out = [{"keep": [{"text": "ควรมิควรแล้วแต่จะโปรด", "align": "center"}] + sg[:4]}] + [{"keep": [x]} for x in sg[4:]]
     role = S.get("drafter_role", dr.get("role", ""))
     nm = dr.get("name", "")
     who = (f"[[{nm}]] [[{role}]]" if nm else "​" + "." * 60) if (nm or role) else "​" + "." * 60
@@ -1145,8 +1166,30 @@ def form_request(S, flows, seq):
     seq += [pg, ("cont", "body", "p2")]
 
 
+def answer_signers(S, ans, nos, label, name):
+    """จำเลยหลายคนให้การฉบับเดียวกัน: ลงชื่อที่เดียวกัน คนละเส้น (ผู้ใช้กำหนด 1 ม.ค. 2570) — คืนรายการ (ป้าย, ชื่อใต้เส้น)
+    ทนายความลงชื่อแทน (signer_label ขึ้นต้นว่า ทนายความ) คงเส้นเดียว"""
+    if len(ans) < 2 or str(S.get("signer_label", "")).startswith("ทนาย"):
+        return label, name
+    out = []
+    for i, p in zip(nos or range(1, len(ans) + 1), ans):
+        m = re.match(r"โดย\s*((?:นาย|นางสาว|นาง|ว่าที่)\s?\S+\s+\S+)", str(p.get("extra") or "")) if is_juristic(p) else None
+        out.append((f"จำเลยที่ {th(i)}", p.get("signer_name") or (m.group(1) if m else None if is_juristic(p) else p.get("name"))))
+    return out, None
+
+
+def one_appointer(S):
+    """ใบแต่งทนายความ: คู่ความคนละใบ (ผู้ใช้กำหนด 1 ม.ค. 2570) — พบผู้แต่งหลายคนในใบเดียวให้หยุด"""
+    t = " ".join(str(S.get(k) or "") for k in ("appointer_line", "appointer_line2"))
+    for x in (t, str(S.get("acting_for") or "")):
+        n = set(re.findall(r"(?<!เลข)(?<!หมู่)ที่\s*([๐-๙0-9]+)", x))
+        if len(n) > 1 or re.search(r"กับพวก|(?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน)ทั้ง", x):
+            raise SystemExit(f'ใบแต่งทนายความหนึ่งใบใช้กับคู่ความคนเดียว แต่ข้อมูลระบุหลายคน ("{x}") — ทำแยกคนละใบ ใบละหนึ่งคน '
+                             '(appointer_line เช่น "นาย ก จำเลยที่ ๒" และ acting_for "จำเลยที่ ๒")')
+
+
 def answer_parties(S):
-    """ผู้ให้การสำหรับกรอกลงไฟล์ (๑๑) ของศาล — แบบพิมพ์คำว่า จำเลย ต่อท้ายช่องข้าพเจ้าไว้แล้ว ลำดับจึงอยู่ในวงเล็บหลังชื่อ"""
+    """ผู้ให้การสำหรับกรอกลงไฟล์ (๑๑) ของศาล — แบบพิมพ์คำว่า จำเลย ต่อท้ายช่องข้าพเจ้าไว้แล้ว ลำดับจึงอยู่หลังชื่อ ไม่ใส่วงเล็บ"""
     ans = [P_(x) for x in S.get("answering", S["defendants"])]
     nos = [int(str(n).translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))) for n in S.get("answering_nos", [])]
     if nos and len(nos) != len(ans):
@@ -1155,7 +1198,7 @@ def answer_parties(S):
     nm = ans[0]["name"] if len(ans) == 1 else f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน"
     role = "จำเลย"
     if nos and n_def > 1:
-        nm += f" ({nos_text(nos)})"
+        nm += f" {nos_text(nos)}"
         if len(ans) == 1:
             role = "จำเลย" + nos_text(nos)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
@@ -1177,7 +1220,7 @@ def form_answer(S, flows, seq):
         if nos and n_def > 1:
             role = "จำเลย" + nos_text(nos)
     else:
-        nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" ({nos_text(nos)})" if nos else "")
+        nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" {nos_text(nos)}" if nos else "")
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", role)], left=168)); t += ROW
     t = person_rows(pg, t, ans[0], "จำเลย", "answer")
     pg.add(text_at(t + 3, LM, "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"))
@@ -1185,7 +1228,7 @@ def form_answer(S, flows, seq):
     # ผู้ลงชื่อท้ายคำให้การต้องตรงกับบรรทัด "ข้าพเจ้า" หน้าแรก (ผู้ใช้กำหนด 29 พ.ย. 2569) ค่าเริ่มต้นจึงใช้คำเดียวกัน
     signer = S.get("signer_label", role)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
-    body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
+    body = list(S["body"]) + std_closing(S, "คำให้การ", *answer_signers(S, ans, nos, signer, S.get("signer_name", dflt)))
     S["_docx_lead"] = [f"ข้าพเจ้า {person_text(ans[0], role) if len(ans) == 1 else nm + ' ' + role} "
                        "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"]
     S["_docx_body"] = body + (party_list_docx(ans, "จำเลย", nos or None) if len(ans) > 1 else [])
@@ -3811,7 +3854,7 @@ def _routed_lbc(S):
         if kind != "แพ่ง":
             raise SystemExit(f'แบบ (๗) ของศาลแรงงานกลางพิมพ์คำว่า ความแพ่ง ไว้แล้ว แต่ case_kind = "{kind}" — ตรวจประเภทคดีกับผู้ใช้ก่อน')
     elif form == "lawyer_appointment":
-        F["client"] = line[:m.start()].strip() + (f" (ที่ {m.group(1)})" if m.group(1) else "")
+        F["client"] = line[:m.start()].strip() + (f" ที่ {m.group(1)}" if m.group(1) else "")
         F["client_2"] = S.get("appointer_line2", "")
     elif form == "answer":
         F["answerer"], F["answerer_id"] = F.pop("filer", ""), F.pop("filer_id", "")
@@ -3852,7 +3895,15 @@ def _routed_writs(S, form, F, pl, df):
     to = to_person(S, "defendants" if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") else None)
     if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") and S.get("to") is None and len([d for d in df if d.get("name")]) > 1:
         S["_route_note"] = f"คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to.get('name')} คนเดียว — ต้องทำหมายแยกคนละฉบับ (ใส่ to ทีละคน)"
-    F.update({"to": to.get("name", "")}, **{k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
+    to_nm = to.get("name", "")
+    if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") and to_nm:
+        ds = [d for d in df if d.get("name")]
+        at = [i for i, d in enumerate(ds, 1) if d["name"] == to_nm]
+        if len(ds) > 1 and at:                      # แบบพิมพ์คำว่า จำเลย ไว้ท้ายช่อง ลำดับจึงอยู่หลังชื่อ ไม่ใส่วงเล็บ แบบเดียวกับ (๑๑)
+            to_nm += f" ที่ {th(at[0])}"
+        if to.get("extra"):
+            to_nm += ("\n" if form != "inquiry_notice" else " ") + to["extra"]
+    F.update({"to": to_nm}, **{k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
     if not to.get("name"):
         S["_route_note"] = "ยังไม่ระบุผู้รับหมาย (to) — ช่อง หมายถึง เว้นว่าง ให้ถามผู้ใช้"
     h, dl = S.get("hearing") or {}, S.get("deadline") or {}
@@ -3908,8 +3959,11 @@ def _routed_general3(S, form, F, pl, df):
         for pre, lst, role in (("plaintiff_", pl, "โจทก์"), ("defendant_", df, "จำเลย")):
             x = with_default(lst[0])
             F[pre + "name"] = x["name"] + (f" {role}ที่ ๑" if len(lst) > 1 else "")
+            one = len(lst) == 1 and x.get("extra") and _vis(f'{x["name"]} {x["extra"]}') <= NAME_LINE_MAX
+            if one:                                 # โดย… ผู้มีอำนาจกระทำการแทน ลงต่อท้ายชื่อในบรรทัดเดียวกันได้ ไม่ต้องมีใบต่อ
+                F[pre + "name"] = f'{x["name"]} {x["extra"]}'
             F.update({pre + k: x.get(k, "") for k in ("id", "race", "nationality", "occupation", "age") + ADDR_KEYS})
-            if len(lst) > 1 or x.get("extra"):
+            if len(lst) > 1 or (x.get("extra") and not one):
                 body += [{"page": "cont"}] + party_list_rows([with_default(y) for y in lst], role)
         items = [re.sub(r"^\s*(?:ข้อ\s*)?[๐-๙0-9]+\s*[.)]?\s+", "", str(x)) for x in pr["items"]]     # แบบพิมพ์เลข ๑–๔ ไว้แล้ว
         if len(items) > 4:
@@ -4057,7 +4111,7 @@ def _routed_general(S):
         ans, nos, nm, role, signer, dflt = answer_parties(S)
         F.update(filer=nm, filer_id=ans[0].get("id", ""))
         F.update({k: ans[0].get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
-        body = list(S["body"]) + std_closing(S, "คำให้การ", signer, S.get("signer_name", dflt))
+        body = list(S["body"]) + std_closing(S, "คำให้การ", *answer_signers(S, ans, nos, signer, S.get("signer_name", dflt)))
         if len(ans) > 1:
             body += [{"page": "cont"}] + party_list_rows(ans, "จำเลย", nos or None)
         return "coj_answer", {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
@@ -4082,6 +4136,7 @@ def _routed_general(S):
         dropped += [k for k in ("witness1", "witness2") if S.get(k)]
         fid = "coj_proxy"
     else:
+        one_appointer(S)
         lw = lawyer(S, "lawyer")
         name = S.get("lawyer_name", lw.get("name", ""))
         lic = S.get("license", lw.get("license", ""))
@@ -4174,8 +4229,26 @@ def witness_notes(S):
     return out
 
 
+def id_notes(S):
+    """นิติบุคคลต้องมีเลขทะเบียนนิติบุคคล บุคคลธรรมดาต้องมีเลขประจำตัวประชาชน (ผู้ใช้กำหนด 1 ม.ค. 2570) — ขาดให้ถามผู้ใช้ ห้ามเติมเอง"""
+    form, L = S.get("form"), lambda k: S.get(k) or []
+    who = {"complaint": list(L("plaintiffs")) + list(L("defendants")), "labor_complaint": list(L("plaintiffs")) + list(L("defendants")),
+           "answer": list(S.get("answering") or L("defendants")), "proxy": [S.get("grantor"), S.get("grantee")],
+           "lawyer_appointment": [S.get("lawyer")] if S.get("filing") == "paper" else [], "request": [S.get("filer")]}.get(form, [])
+    lack = {"เลขทะเบียนนิติบุคคล": [], "เลขประจำตัวประชาชน": []}
+    for x in who:
+        p = P_(x) if x else {}
+        if p.get("name") and not str(p.get("id") or "").strip():
+            lack["เลขทะเบียนนิติบุคคล" if is_juristic(p) else "เลขประจำตัวประชาชน"].append(p["name"])
+    return [f"ยังไม่มี{k}ของ {' · '.join(dict.fromkeys(v))} — ถามผู้ใช้หรือดูจากหนังสือรับรอง บัตรประชาชน ทะเบียนราษฎร ห้ามเติมเอง" for k, v in lack.items() if v]
+
+
 def drafting_notes(S):
-    """ข้อควรแก้ของเนื้อความแบบ (๗) — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    """ข้อควรแก้ของ spec — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    return id_notes(S) + _drafting_notes(S)
+
+
+def _drafting_notes(S):
     if S.get("form") == "witness_list":
         return witness_notes(S)
     if S.get("form") != "request":
@@ -4275,7 +4348,7 @@ def no_draw(S, out_pdf, out_docx):
 def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     raw_form = str(json.load(open(spec_path, encoding="utf-8")).get("form", ""))
-    S = split_birth(thai_spec(json.load(open(spec_path, encoding="utf-8"))))
+    S = split_birth(thai_spec(plain_order(json.load(open(spec_path, encoding="utf-8")))))
     P = float(S.get("line_pitch_pt", 32))
     if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|labor_(poa|ehearing|witness_statement)$|judgment_by_consent", raw_form):      # รหัสมีเลขอารบิก ตรวจก่อนแปลงเลขไทย
         print(f'แบบ {raw_form} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {raw_form}'

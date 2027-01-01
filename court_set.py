@@ -12,6 +12,7 @@ set.json
      {"title", "spec": {…} หรือ "ไฟล์.json"}      แบบพิมพ์ศาล (ส่งต่อ court_form.py หรือ court_original.py)
      {"title", "pdf": "ไฟล์.pdf"}                   ไฟล์ที่ทำเสร็จแล้ว
      {"exhibits": [{"no", "title", "files": [ไฟล์ภาพหรือ PDF], "pages": [หน้า]}], "of": "คำให้การ"}   เอกสารท้าย
+                                                     (ใส่ "certifier" ในรายการนี้ได้ เมื่อชุดเดียวมีเอกสารของทั้งสองฝ่าย)
   duplex     true (ค่าปกติ) แทรกหน้าว่างให้พิมพ์สองหน้าแล้วทุกฉบับขึ้นต้นด้านหน้ากระดาษ และเอกสารท้ายหนึ่งแผ่นอยู่บนกระดาษหนึ่งแผ่น
              (ตรงกับจำนวนแผ่นที่พิมพ์ไว้มุมขวาบน) · false = ไม่แทรก ใช้เมื่อพิมพ์หน้าเดียวหรือยื่นทางระบบออนไลน์
 
@@ -56,7 +57,7 @@ CITE = r"เอกสารท้าย(?:\[\[)?%s(?:\]\])?\s*หมายเล
 
 def cited(text, of):
     """หมายเลขเอกสารท้ายที่อ้าง ตามลำดับที่พบ — รับ หมายเลข ๓ และ ๔ · หมายเลข ๕ และหมายเลข ๖ · หมายเลข ๑ ถึง ๓"""
-    out = []
+    out, text = [], re.sub(r"\[\[|\]\]", "", text)                 # มาร์กอัปห้ามตัดบรรทัด เช่น [[หมายเลข ๑ ๒ และ ๓]]
     for m in re.finditer(CITE % re.escape(of), text):
         seq = re.findall(r"ถึง|" + NUMS, m.group(1))
         for i, t in enumerate(seq):
@@ -193,7 +194,7 @@ def build(S, out, base):
                     errs.append(f"แนบเอกสารท้าย{of}หมายเลข {' '.join(th(n) for n in idle)} แต่เนื้อความไม่ได้อ้างถึง")
                 if not lack and not idle and ref != nos:
                     warn.append(f"หมายเลขเอกสารท้าย{of}ไม่เรียงตามลำดับที่อ้างครั้งแรกในเนื้อความ (ลำดับที่อ้าง: {' '.join(th(n) for n in ref)})")
-                if not cert.get("role"):
+                if not (p.get("certifier") or cert).get("role"):
                     warn.append("ไม่ได้ระบุฐานะผู้รับรองสำเนา (certifier.role)")
                 made.append((p, of))
                 continue
@@ -220,7 +221,7 @@ def build(S, out, base):
         w = PdfWriter()
         for i, (p, of) in enumerate(made, 1):
             if of:
-                f, info, miss = sheets(p["exhibits"], of, cert, base, tmp, f"e{i}")
+                f, info, miss = sheets(p["exhibits"], of, p.get("certifier") or cert, base, tmp, f"e{i}")
                 if miss:
                     warn.append(f"เอกสารท้าย{of}หมายเลข {' '.join(th(n) for n in dict.fromkeys(miss))} ยังไม่มีไฟล์ พิมพ์เป็นแผ่นเปล่าไว้ให้แทรกสำเนา")
             elif "pdf" in p:

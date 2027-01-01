@@ -269,6 +269,8 @@ def dash_empty(M, raw, leave, drop_pages=()):
             todo.append(k)                                     # ไม่ได้ยื่นผ่านศาลจังหวัด
         elif k.endswith("_2") and k[:-2] in F and "บรรทัดที่สอง" in f.get("label", "") and full(k[:-2]):
             todo.append(k)
+        elif re.fullmatch(r"prayer_[2-9]", k) and full("prayer_1"):
+            todo.append(k)                                     # คำขอท้ายคำฟ้อง: ข้อที่ไม่ได้ใช้
         elif k.endswith("_satang") and full(k[:-7] + "_baht"):
             todo.append(k)
     live = {g for g, ks in group.items() if any(full(k) for k in ks)}
@@ -290,17 +292,29 @@ def dash_empty(M, raw, leave, drop_pages=()):
 NAME_TWO = re.compile(r"client|to|name|[pd]_name|grantor|grantee")
 
 
+def tight_phone(M, raw):
+    """เลขโทรศัพท์ในช่องที่แคบจนต้องย่อต่ำกว่า ๑๔ pt: เขียนติดกัน ไม่เว้นวรรค ให้ตัวเลขใหญ่ขึ้น"""
+    from PIL import ImageFont
+    font, pt = ImageFont.truetype(os.path.join(cf.font_dir(), "THSarabunNew.ttf"), 160), float(M.get("font_pt", 16))
+    for k, f in M["fields"].items():
+        v = str(raw.get(k) or "").strip()
+        if k.endswith("phone") and f.get("segs") and re.fullmatch(r"[๐-๙0-9][๐-๙0-9 \-]+", v):
+            x0, x1, _ = f["segs"][0]
+            if font.getlength(cf.th_text(v)) * 14 / 160 > x1 - x0 - 6:
+                raw[k] = re.sub(r"[ \-]", "", v)
+
+
 def dash_name_line2(M, raw):
     """ช่องชื่อที่ศาลเว้นไว้สองบรรทัดเป็นช่องเดียวกัน ชื่อลงบรรทัดแรกพอ → บรรทัดที่สองใส่ - (ผู้ใช้กำหนด 1 ม.ค. 2570)"""
     from PIL import ImageFont
     font, pt = ImageFont.truetype(os.path.join(cf.font_dir(), "THSarabunNew.ttf"), 160), float(M.get("font_pt", 16))
     for k, f in list(M["fields"].items()):
         v = str(raw.get(k) or "").strip()
-        if not NAME_TWO.fullmatch(k) or len(f.get("segs") or []) != 2 or v in ("", "-") or k + "_line2" in M["fields"] \
+        if not NAME_TWO.fullmatch(k) or len(f.get("segs") or []) != 2 or v in ("", "-") or "\n" in v or k + "_line2" in M["fields"] \
                 or any(x in f for x in ("same", "alt_segs", "court_use")):
             continue
         x0, x1, _ = f["segs"][0]
-        if font.getlength(cf.th_text(v)) * pt / 160 < (x1 - x0) * 0.94:
+        if font.getlength(cf.th_text(v)) * pt / 160 <= x1 - x0 - 6:
             M["fields"][k + "_line2"] = dict(label=f.get("label", "") + " บรรทัดที่สอง", p=f.get("p", 1), segs=f["segs"][1:], align="center")
             f["segs"] = f["segs"][:1]
             raw[k + "_line2"] = "-"
@@ -750,7 +764,7 @@ def raster(pdf, dpi, d, tag):
 # วางคำทีละบรรทัดบนเส้นไข่ปลาของศาล (ระยะบรรทัดตามไฟล์ศาล) หมดหน้าแล้วต่อใบต่อของศาลไม่จำกัดจำนวน
 BODY_JS = r"""
 (args) => {
-  const [lines, blocks, PT, PAD, RUNIN, BASEP] = args;
+  const [lines, blocks, PT, PAD, RUNIN, BASEP, TIGHT] = args;
   const seg = new Intl.Segmenter('th', {granularity: 'word'});
   const meas = document.createElement('span');
   meas.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0;font-size:' + PT + 'pt';
@@ -773,6 +787,7 @@ BODY_JS = r"""
   const GAP = 24, MINRUN = 40, WSMAX = 14;      // ช่องไฟคั่นย่อหน้าที่ขึ้นต่อท้ายบรรทัด · เพดานการกระจายต่อวรรค (pt) — ไม่ใช้ letter-spacing เพราะวรรณยุกต์เลื่อน
   const nsp = t => (t.match(/ /g) || []).length;
   // เนื้อความต่อเนื่องหลายย่อหน้า: กระจายเต็มบรรทัด และย่อหน้าถัดไปขึ้นต่อท้ายบรรทัดสุดท้ายของย่อหน้าก่อน (ไม่ทิ้งท้ายบรรทัดว่าง)
+  // ใช้เฉพาะแผนที่ที่ตั้ง run_in: true · ค่าปกติทุกแบบ: ทุกข้อ ข้อย่อย และย่อหน้าขึ้นบรรทัดใหม่ (ผู้ใช้กำหนด 1 ม.ค. 2570)
   // ท่อน (piece) = ข้อความติดกันแบบอักษรเดียว · ท่อนตัวหนา (ประโยคอ้างเอกสารท้าย) ไม่ถ่างช่องไฟ
   const flow = (rs, i, first, keep) => {
     const T = [];
@@ -814,7 +829,7 @@ BODY_JS = r"""
       if (cur !== '' && tk.b !== curB) commit();
       if (off + width((cur + tk.t).trimEnd(), tk.b) <= W(i)) { cur += tk.t; curB = tk.b; k++; continue; }
       if (cur.trim() === '' && pieces.length === 0) { if (off > 0) { off = 0; continue; } return null; }
-      flush(true);
+      flush(rs[0].align !== 'ragged');
     }
     if (i >= lines.length && (cur.trim() !== '' || pieces.length)) return 'LINES';
     if (cur !== '' || pieces.length) flush(false);
@@ -824,8 +839,10 @@ BODY_JS = r"""
     if (i >= lines.length) return 'LINES';
     if (r.t === 'blank') return [Array.from({length: r.n}, (_, k) => ({li: i + k, text: ''})), i + r.n];
     if (r.t === 'sign') {
-      const out = [{li: i, text: ''}, {li: i + 1, sign: r.label, prefix: r.prefix, lw: width(r.label), pw: width(r.prefix)}];
-      if (r.name) out.push({li: i + 2, name: '(' + r.name + ')'});
+      const at = TIGHT ? i : i + 1;            // TIGHT = ไม่เว้นบรรทัดว่างเหนือเส้นลงชื่อ ใช้เมื่อช่วยให้จบในหน้าเดียวกัน
+      const out = TIGHT ? [] : [{li: i, text: ''}];
+      out.push({li: at, sign: r.label, prefix: r.prefix, lw: width(r.label), pw: width(r.prefix)});
+      if (r.name) out.push({li: at + 1, name: '(' + r.name + ')'});
       return [out, i + out.length];
     }
     const plain = r.text.replace(/[\uE001-\uE004]/g, '');
@@ -859,6 +876,7 @@ BODY_JS = r"""
       if (b.keep && p0 !== p1 && tries === 0) { start = lines.findIndex((l, k) => k > start && l.p !== p0); tries = 1; if (start < 0) return {error: 'LINES', at: out.length}; continue; }
       i = j; break;
     }
+    got.forEach(g => { g.k = !!b.keep; });       // k = แถวของก้อนลงชื่อหรือก้อนที่ห้ามแยกหน้า
     out.push(...got); firstRow = false;
   }
   meas.remove();
@@ -866,6 +884,8 @@ BODY_JS = r"""
 }
 """
 
+EXHIBIT_RE = re.compile(r"เอกสารท้าย(?:\[\[)?(คำฟ้องแย้ง|คำฟ้อง|คำให้การ|คำร้อง|คำแถลง|คำขอ|คำคัดค้าน|คำแก้อุทธรณ์|คำแก้ฎีกา|อุทธรณ์|ฎีกา|ฟ้องแย้ง)(?:\]\])?\s*"
+                        r"(?:\[\[)?หมายเลข\s*([๐-๙0-9]+(?:(?:\s+|\s*และ\s*|\s*ถึง\s*)[๐-๙0-9]+(?![๐-๙0-9]*\s*(?:บาท|วัน|เดือน|ปี|คน)))*)(?:\]\])?")
 _MARK = re.compile(r"\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\{\{(.+?)\}\}")
 
 
@@ -893,6 +913,7 @@ def _body_blocks(items, indent, notes, keep=False):
             notes.append("เนื้อความมีมาร์กอัปขีดเส้นใต้/ขีดฆ่า — การกรอกลงไฟล์ของศาลยังพิมพ์เป็นตัวธรรมดา ต้องบอกผู้ใช้")
             t = _MARK.sub(lambda m: next(g for g in m.groups() if g), t)
         t = cf.th_text(t)
+        t = EXHIBIT_RE.sub(lambda m: f"เอกสารท้าย[[{m.group(1)}หมายเลข {m.group(2)}]]", t)          # ตัดบรรทัดได้ที่เดียวคือหลังคำว่า เอกสารท้าย
         t = protect(re.sub(r"\[\[(.+?)\]\]", "\uE001\\1\uE002", t)) if "[[" in t else protect(t)
         al = it.get("align", "")
         out.append({"keep": False, "rows": [{"t": "p", "text": t, "align": al, "indent": float(it.get("indent", indent)), "noindent": al in ("none",)}]})
@@ -941,7 +962,7 @@ def expand_body(e, M, src, items, notes):
     MAXS = 60                                   # ใบต่อสูงสุด (หน้า) ที่ลองจัด
     pt = float(M.get("font_pt", 16))
     cont_lines = lambda n: [dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y) for k in range(n) for (x0, x1, y) in front]
-    fit = lambda ls: _measure(BODY_JS, [ls, blocks, pt, 3, bool(B.get("run_in", True)), base_pages], pt)
+    fit = lambda ls, tight=False: _measure(BODY_JS, [ls, blocks, pt, 3, bool(B.get("run_in", False)), base_pages, tight], pt)
     force = None
     if B.get("tail_lines"):
         # เนื้อความช่วงท้ายอยู่บนหน้าเดียวกับช่องลงชื่อของแบบ (เช่น (๒๙) (๒๑ ทวิ) หน้า ๒): ใบต่อแทรกก่อนหน้านั้นเท่าที่จำเป็น
@@ -968,6 +989,25 @@ def expand_body(e, M, src, items, notes):
     else:
         lines = base + cont_lines(MAXS)
         res = fit(lines)
+        # หน้าที่มีช่องลงชื่อต้องมีเนื้อความอย่างน้อย ๓ บรรทัด ไม่เหลือแต่ช่องลงชื่อ: ตัดท้ายหน้าก่อนให้สั้นลงจนเนื้อความตามมา (1 ม.ค. 2570)
+        def lonely(ls, rs):
+            sp = sorted({ls[r["li"]]["p"] for r in rs if r.get("sign")})
+            return next((p for p in sp if p > 1 and len({r["li"] for r in rs if ls[r["li"]]["p"] == p and r.get("text") and not r.get("k")}) < 3), None)
+        if not res.get("error") and lonely(lines, res["rows"]):
+            r2 = fit(lines, True)               # ลองตัดบรรทัดว่างเหนือเส้นลงชื่อก่อน ถ้าจบในหน้าเดิมได้ไม่ต้องเลื่อนเนื้อความ
+            if not r2.get("error") and lonely(lines, r2["rows"]) is None:
+                res = r2
+        if not res.get("error") and lonely(lines, res["rows"]):
+            p = lonely(lines, res["rows"])
+            end = next(i for i, l in enumerate(lines) if l["p"] == p)
+            for cut in range(1, 16):
+                if lines[end - cut]["p"] != p - 1 or lines[end - cut - 1]["p"] != p - 1:
+                    break
+                l2 = lines[:end - cut] + lines[end:]
+                r2 = fit(l2)
+                if not r2.get("error") and lonely(l2, r2["rows"]) is None:
+                    lines, res = l2, r2
+                    break
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
     M2 = copy.deepcopy(M)
@@ -1201,7 +1241,7 @@ def expand_table(e, M, src, rows, raw, notes):
 
 def fill(spec_path, out_pdf):
     from PIL import Image, ImageChops
-    S = json.load(open(spec_path, encoding="utf-8"))
+    S = cf.plain_order(json.load(open(spec_path, encoding="utf-8")))
     errors = []
     if S.get("form") in LABOR_FAMILY:
         nm = LABOR_PICK[LABOR_FAMILY[S["form"]]]["name"]
@@ -1288,6 +1328,7 @@ def fill(spec_path, out_pdf):
         raw[ck] = want_name
     dashed = dash_empty(M, raw, S.get("leave_blank") or [], drop_pages)
     dash_name_line2(M, raw)
+    tight_phone(M, raw)
     for k, f in M["fields"].items():
         if f.get("p", 1) in drop_pages:
             continue

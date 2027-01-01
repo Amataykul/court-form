@@ -483,7 +483,13 @@
     "file": "originals/coj/09_lawyer_appointment.pdf",
     "sha256": "ce074347649feb770e45f133f634d82c6e7914536d5193db88b5a0d0946fc043"
    },
-   "map": "coj_lawyer_appointment.json"
+   "map": "coj_lawyer_appointment.json",
+   "render": {
+    "file": "originals/coj/09_lawyer_appointment.layout.pdf",
+    "sha256": "223ebb5eca225ad70a4d3eec79b42476f82ab28b8a255eba11515147a90f97cc",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งกรอบตารางและภาพตัดหัวตัวอักษรของ คดีหมายเลขแดงที่ และ /๒๕ — จัดลำดับวาดและขยายกรอบให้ตัวอักษรของศาลขึ้นเต็ม (tools/fix_header_layout.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ ส่วนอื่นเหมือนต้นฉบับทุกจุด · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_lawyer_appointment_efiling",
@@ -886,7 +892,13 @@
     "file": "originals/coj/13_summons_civil.pdf",
     "sha256": "7d30bdcc6c078d4f63011acb0e267b4a72157563b4b9052d16ecf31c0966d803"
    },
-   "map": "coj_summons_civil.json"
+   "map": "coj_summons_civil.json",
+   "render": {
+    "file": "originals/coj/13_summons_civil.layout.pdf",
+    "sha256": "a06759c48a806d2082d3a523f43aef8919ca15473ea7e9685620a046774caac1",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งตัดหัวตัวอักษร ค ของ คดีหมายเลขดำที่ และบรรทัด จำเลยอยู่บ้านเลขที่ … ถนน ของหลังหมายตกอยู่ท้ายหน้าหมาย — ให้ตัวอักษรของศาลขึ้นเต็ม และย้ายบรรทัดที่อยู่ไปไว้กับที่อยู่ส่วนที่เหลือบนหลังหมาย (tools/fix_header_layout.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ ส่วนอื่นเหมือนต้นฉบับทุกจุด · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_summons_minor",
