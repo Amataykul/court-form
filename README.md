@@ -51,8 +51,8 @@ python3 court_form.py spec.json out.pdf --docx     # สร้าง PDF แล�
 | `doc_summons_criminal` · `doc_order_civil` | (๑๗) หมายเรียก · (๑๘) คำสั่งเรียก พยานเอกสารหรือพยานวัตถุ | ใบรับ + คำเตือน |
 | `notice` · `inquiry_notice` | (๑๙) หมายนัด · (๑๙ ตรี) หมายนัดไต่สวนมูลฟ้อง | ใบรับหมาย + ด้านหลัง |
 | `testimony` | (๒๑) คำเบิกความพยาน | ประวัติพยาน ๕ ข้อ + คำเบิกความ |
-| `attach_writ` · `garnish_debtor` · `garnish_defendant` · `garnish_officer` · `injunction` | (๒๔)–(๒๘) หมายยึด อายัด ห้ามชั่วคราว | |
-| `enforcement_notice` · `execution_writ` | (๔๑) คำบังคับ · (๔๒) หมายบังคับคดี | |
+| `attach_writ` · `garnish_debtor` · `garnish_defendant` · `garnish_officer` · `injunction` | (๒๔)–(๒๘) หมายยึด อายัด ห้ามชั่วคราว | กรอกลงไฟล์ของศาล |
+| `enforcement_notice` · `execution_writ` | (๔๑) คำบังคับ · (๔๒) หมายบังคับคดี | (๔๒) กรอกลงไฟล์ของศาล · (๔๑) ไฟล์เปล่า |
 | `peace_bond` · `peace_surety` · `child_bond` | (๕๙) ทัณฑ์บน · (๖๐) สัญญาประกัน (ป.อ. ม.๔๖) · (๖๑) สัญญาให้ระวังเด็ก (ป.อ. ม.๗๔ (๒)) | |
 
 ## กรอกลงแบบต้นฉบับของศาล — `court_original.py`
