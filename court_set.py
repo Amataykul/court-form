@@ -12,7 +12,8 @@ set.json
      {"title", "spec": {…} หรือ "ไฟล์.json"}      แบบพิมพ์ศาล (ส่งต่อ court_form.py หรือ court_original.py)
      {"title", "pdf": "ไฟล์.pdf"}                   ไฟล์ที่ทำเสร็จแล้ว
      {"exhibits": [{"no", "title", "files": [ไฟล์ภาพหรือ PDF], "pages": [หน้า]}], "of": "คำให้การ"}   เอกสารท้าย
-  duplex     true (ค่าปกติ) แทรกหน้าว่างให้ทุกฉบับขึ้นต้นที่หน้ากระดาษด้านหน้าเมื่อพิมพ์สองหน้า
+  duplex     true (ค่าปกติ) แทรกหน้าว่างให้พิมพ์สองหน้าแล้วทุกฉบับขึ้นต้นด้านหน้ากระดาษ และเอกสารท้ายหนึ่งแผ่นอยู่บนกระดาษหนึ่งแผ่น
+             (ตรงกับจำนวนแผ่นที่พิมพ์ไว้มุมขวาบน) · false = ไม่แทรก ใช้เมื่อพิมพ์หน้าเดียวหรือยื่นทางระบบออนไลน์
 
 เอกสารท้ายทุกแผ่นมีหัวมุมขวา "เอกสารท้าย<คำคู่ความ>หมายเลข … จำนวน … แผ่น / แผ่นที่ …" และคำรับรองสำเนาท้ายแผ่น
 ด่านตรวจ: หมายเลขที่อ้างในเนื้อความต้องมีเอกสารแนบครบ แนบแล้วต้องมีที่อ้าง และหมายเลขเรียงตามลำดับที่อ้างครั้งแรก
@@ -231,13 +232,20 @@ def build(S, out, base):
             if S.get("duplex", True) and len(w.pages) % 2:
                 w.add_blank_page(*A4)
             start, rd = len(w.pages), PdfReader(f)
-            w.append(rd, import_outline=False)
+            step = 2 if info and S.get("duplex", True) else 1      # เอกสารท้าย: หลังแผ่นเว้นว่าง
+            if step == 2:
+                for j in range(len(rd.pages)):
+                    w.append(rd, pages=(j, j + 1), import_outline=False)
+                    if j < len(rd.pages) - 1:
+                        w.add_blank_page(*A4)
+            else:
+                w.append(rd, import_outline=False)
             if info:
                 top = w.add_outline_item(f"เอกสารท้าย{of}", start)
                 at = start
                 for no, title, n in info:
                     w.add_outline_item(f"หมายเลข {th(no)} {title}".strip(), at, parent=top)
-                    toc.append((f"เอกสารท้าย{of}หมายเลข {th(no)} {title}".strip(), at + 1, n)); at += n
+                    toc.append((f"เอกสารท้าย{of}หมายเลข {th(no)} {title}".strip(), at + 1, n * step - (step - 1))); at += n * step
             else:
                 t = p.get("title") or (p.get("spec") or {}).get("form") or os.path.basename(f)
                 w.add_outline_item(t, start)
