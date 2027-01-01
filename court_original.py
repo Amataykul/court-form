@@ -787,6 +787,7 @@ BODY_JS = r"""
   const GAP = 24, MINRUN = 40, WSMAX = 14;      // ช่องไฟคั่นย่อหน้าที่ขึ้นต่อท้ายบรรทัด · เพดานการกระจายต่อวรรค (pt) — ไม่ใช้ letter-spacing เพราะวรรณยุกต์เลื่อน
   const nsp = t => (t.match(/ /g) || []).length;
   // เนื้อความต่อเนื่องหลายย่อหน้า: กระจายเต็มบรรทัด และย่อหน้าถัดไปขึ้นต่อท้ายบรรทัดสุดท้ายของย่อหน้าก่อน (ไม่ทิ้งท้ายบรรทัดว่าง)
+  // ใช้เฉพาะแผนที่ที่ตั้ง run_in: true · ค่าปกติทุกแบบ: ทุกข้อ ข้อย่อย และย่อหน้าขึ้นบรรทัดใหม่ (ผู้ใช้กำหนด 1 ม.ค. 2570)
   // ท่อน (piece) = ข้อความติดกันแบบอักษรเดียว · ท่อนตัวหนา (ประโยคอ้างเอกสารท้าย) ไม่ถ่างช่องไฟ
   const flow = (rs, i, first, keep) => {
     const T = [];
@@ -958,7 +959,7 @@ def expand_body(e, M, src, items, notes):
     MAXS = 60                                   # ใบต่อสูงสุด (หน้า) ที่ลองจัด
     pt = float(M.get("font_pt", 16))
     cont_lines = lambda n: [dict(p=base_pages + k + 1, x0=x0, x1=x1, y=y) for k in range(n) for (x0, x1, y) in front]
-    fit = lambda ls: _measure(BODY_JS, [ls, blocks, pt, 3, bool(B.get("run_in", True)), base_pages], pt)
+    fit = lambda ls: _measure(BODY_JS, [ls, blocks, pt, 3, bool(B.get("run_in", False)), base_pages], pt)
     force = None
     if B.get("tail_lines"):
         # เนื้อความช่วงท้ายอยู่บนหน้าเดียวกับช่องลงชื่อของแบบ (เช่น (๒๙) (๒๑ ทวิ) หน้า ๒): ใบต่อแทรกก่อนหน้านั้นเท่าที่จำเป็น

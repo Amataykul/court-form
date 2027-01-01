@@ -767,7 +767,7 @@ def party_list_rows(parties, role, nos=None):
         ls += [str(p.get("extra") or ""), re.sub(r"<[^>]+>", "", address_html(p) or "").replace("&nbsp;", " "),
                g(("phone", "โทรศัพท์", ""), ("email", "ไปรษณีย์อิเล็กทรอนิกส์", ""))]
         head = role if len(parties) == 1 and not given else f"{role}ที่ {th(i)}"
-        out.append({"keep": [{"text": f"{head}  {p.get('name', '')}", "align": "none"}] + [{"text": x, "indent": 28} for x in ls if x.strip()]})
+        out.append({"keep": [{"text": f"{head}  {p.get('name', '')}", "align": "none"}] + [{"text": x, "indent": 28, "align": "ragged"} for x in ls if x.strip()]})
     return out
 
 
@@ -4192,8 +4192,26 @@ def witness_notes(S):
     return out
 
 
+def id_notes(S):
+    """นิติบุคคลต้องมีเลขทะเบียนนิติบุคคล บุคคลธรรมดาต้องมีเลขประจำตัวประชาชน (ผู้ใช้กำหนด 1 ม.ค. 2570) — ขาดให้ถามผู้ใช้ ห้ามเติมเอง"""
+    form, L = S.get("form"), lambda k: S.get(k) or []
+    who = {"complaint": list(L("plaintiffs")) + list(L("defendants")), "labor_complaint": list(L("plaintiffs")) + list(L("defendants")),
+           "answer": list(S.get("answering") or L("defendants")), "proxy": [S.get("grantor"), S.get("grantee")],
+           "lawyer_appointment": [S.get("lawyer")] if S.get("filing") == "paper" else [], "request": [S.get("filer")]}.get(form, [])
+    lack = {"เลขทะเบียนนิติบุคคล": [], "เลขประจำตัวประชาชน": []}
+    for x in who:
+        p = P_(x) if x else {}
+        if p.get("name") and not str(p.get("id") or "").strip():
+            lack["เลขทะเบียนนิติบุคคล" if is_juristic(p) else "เลขประจำตัวประชาชน"].append(p["name"])
+    return [f"ยังไม่มี{k}ของ {' · '.join(dict.fromkeys(v))} — ถามผู้ใช้หรือดูจากหนังสือรับรอง บัตรประชาชน ทะเบียนราษฎร ห้ามเติมเอง" for k, v in lack.items() if v]
+
+
 def drafting_notes(S):
-    """ข้อควรแก้ของเนื้อความแบบ (๗) — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    """ข้อควรแก้ของ spec — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
+    return id_notes(S) + _drafting_notes(S)
+
+
+def _drafting_notes(S):
     if S.get("form") == "witness_list":
         return witness_notes(S)
     if S.get("form") != "request":
