@@ -457,7 +457,7 @@ def yy(y):
 D = r"[๐-๙0-9]"
 MONTHS = "มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม"
 UNITS = ("บาท|สตางค์|ปี|เดือน|วัน|ตัน|คน|ฉบับ|หลัง|ชั่วโมง|นาที|ไร่|งาน|ตารางวา|ตารางเมตร|เมตร|กิโลกรัม|"
-         "ครั้ง|แปลง|เล่ม|หน้า|รายการ|ชุด|คัน|เครื่อง|ห้อง|หุ้น|ราย|อันดับ|ปาก")
+         "ครั้ง|แปลง|เล่ม|หน้า|รายการ|ชุด|คัน|เครื่อง|ห้อง|หุ้น|ราย|อันดับ|ปาก|แผ่น|ท่อน|ถุง")
 # คำประสมที่ห้ามตัดกลางคำ (ICU ตัดตามคำในพจนานุกรม จึงอาจแยกคำประสมกฎหมาย) — เพิ่มได้ใน assets/keep_words.txt
 KEEP_WORDS = """
 ค้ำประกัน ผู้ค้ำประกัน บอกกล่าว ทวงถาม ลูกหนี้ร่วม ค่าฤชาธรรมเนียม ค่าทนายความ ค่าเสียหาย ค่าสินไหมทดแทน
@@ -4051,9 +4051,16 @@ def _routed_general3(S, form, F, pl, df):
             pass
         return "coj_property_list", clean(F), dropped, {"rows": rows}
     F.pop("case_type", None)            # (๕๗) (๕๘) ศาลพิมพ์ ความอาญา ไว้
+    def nth(name):                      # คดีมีจำเลยหลายคน พิมพ์ลำดับหลังชื่อ ไม่ใส่วงเล็บ (1 ม.ค. 2570)
+        ds = [str(P_(x).get("name", "")).strip() for x in S.get("defendants", [])]
+        nm = re.sub(r"\s*(?:ผู้ต้องหา|จำเลย)?\s*ที่\s*[๐-๙0-9]+$", "", str(name or "")).strip()
+        return f"{nm} ที่ {th(ds.index(nm) + 1)}" if len(ds) > 1 and nm in ds else str(name or "")
+    def id13(v):                        # เลขประจำตัวในช่องเส้นไข่ปลา เว้นวรรคตามบัตร
+        d = re.sub(r"[\s-]", "", str(v or ""))
+        return f"{d[0]} {d[1:5]} {d[5:10]} {d[10:12]} {d[12]}" if re.fullmatch(r"[๐-๙0-9]{13}", d) else v
     if form == "bail_contract":
         su = with_default(S["surety"])
-        F.update(surety=su.get("name", ""), surety_id=su.get("id", ""), accused=S.get("accused_name", ""), penalty_baht=S.get("penalty_baht", ""),
+        F.update(surety=su.get("name", ""), surety_id=su.get("id", ""), accused=nth(S.get("accused_name", "")), penalty_baht=S.get("penalty_baht", ""),
                  penalty_text=S.get("penalty_text", ""), collateral=S.get("collateral", ""), cash_baht=S.get("cash_baht", ""), cash_text=S.get("cash_text", ""))
         dropped += [k for k in ("signer_name", "witness1", "witness2", "extra_body") if S.get(k)]
         return "coj_bail_contract", clean(F), dropped, None
@@ -4063,7 +4070,7 @@ def _routed_general3(S, form, F, pl, df):
     if S.get("body"):
         raise SystemExit("แบบ (๕๗) ของศาลไม่มีช่องเขียนเหตุผลประกอบคำร้อง — ทำเหตุผลเป็นคำร้องแบบ (๗) (form: request) แยกอีกฉบับแล้วยื่นประกอบกัน")
     st = {"สอบสวน": "stage_inquiry", "พิจารณา": "stage_trial", "อุทธรณ์/ฎีกา": "stage_appeal", "อุทธรณ์": "stage_appeal", "ฎีกา": "stage_appeal"}
-    F.update(filer=f.get("name", ""), agree_conditions="x" if S.get("agree_conditions") else "", agree_em="x" if S.get("agree_em") else "",
+    F.update(filer=nth(f.get("name", "")), agree_conditions="x" if S.get("agree_conditions") else "", agree_em="x" if S.get("agree_em") else "",
              has_relatives="x" if rel else "")
     if S.get("stage"):
         if S["stage"] not in st:
@@ -4075,7 +4082,7 @@ def _routed_general3(S, form, F, pl, df):
         AK = [k for k in ADDR_KEYS if k not in ("phone", "fax", "email")]
         for pre, x in [("data_", f)] + [(f"p{i}_", r) for i, r in enumerate(rel, 1)]:
             F.update({pre + k: x.get(k, "") for k in ["name", "id", "phone"] + AK})
-            F[pre + "line_id"] = x.get("line", "")
+            F[pre + "line_id"], F[pre + "id"] = x.get("line", ""), id13(x.get("id", ""))
             F.update({pre + "reg_" + k: P_(x.get("reg_address")).get(k, "") for k in AK} if x.get("reg_address") else {})
             F.update({pre + k: x.get(k, "") for k in (("education", "occupation") if pre == "data_" else ("relation",))})
     if S.get("signer_name"):
@@ -4179,7 +4186,8 @@ WIT_NOTES = ("นำ", "หมาย", "นำ/หมาย", "คำสั่�
 def witness_notes(S):
     """ช่องหมายเหตุของบัญชีพยาน (ผู้ใช้กำหนด 28 ธ.ค. 2569) — เตือนอย่างเดียว ไม่แก้ค่าให้"""
     out = []
-    civil = "อาญา" not in str(S.get("case_type", ""))
+    kind = f'{S.get("case_kind", "")} {S.get("case_type", "")}'      # ช่อง ความ ของแบบอยู่ใน case_kind (1 ม.ค. 2570)
+    civil = "อาญา" not in kind
     for i, w in enumerate((P_(x) for x in S.get("witnesses", [])), 1):
         if w.get("summary"):
             continue
@@ -4220,7 +4228,7 @@ def witness_notes(S):
     if any("เบิกตัว" in n for n in ns):
         out.append("มีพยานที่ใช้ เบิกตัว — ต้องยื่นคำร้องขอให้ศาลมีคำสั่งเบิกตัวแยกต่างหาก ระบุชื่อผู้ต้องขัง เรือนจำ เลขที่หมายขัง และเลขคดีที่ถูกขัง (ช่องที่ศาลใช้ในคำสั่งแบบ (๕๖)) "
                    "· ตรวจก่อนวันนัดว่าพยานยังอยู่เรือนจำเดิม · ไม่มีบทกฎหมายหรือแบบพิมพ์กำหนดคำที่ใช้ในช่องหมายเหตุกรณีนี้ ถ้าศาลที่ยื่นใช้คำอื่นให้ใช้ตามศาลนั้น")
-    ct, cs = str(S.get("court", "")), str(S.get("case_type", ""))
+    ct, cs = str(S.get("court", "")), kind
     if "แรงงาน" in ct:
         dl = "ศาลแรงงานเป็นผู้กำหนด (พ.ร.บ.จัดตั้งศาลแรงงานฯ ม.๔๔)"
     elif "ผู้บริโภค" in cs:
@@ -4228,7 +4236,7 @@ def witness_notes(S):
     elif "ทุจริต" in ct:
         dl = "ก่อนวันตรวจพยานหลักฐานไม่น้อยกว่าเจ็ดวัน พร้อมคำแถลงเหตุผลความจำเป็นและวิธีการได้มาซึ่งพยาน (พ.ร.บ.วิธีพิจารณาคดีทุจริตฯ ม.๒๐)"
     elif not civil:
-        dl = "มีวันตรวจพยานหลักฐาน ดู ป.วิ.อ. ม.๑๗๓/๑ · ไม่มี ดู ม.๒๒๙/๑ (โจทก์กับจำเลยกำหนดต่างกัน)"
+        dl = "ชั้นไต่สวนมูลฟ้องและชั้นพิจารณา ดู ป.วิ.อ. ม.๒๒๙/๑ (โจทก์กับจำเลยกำหนดต่างกัน) · มีวันตรวจพยานหลักฐาน ดู ม.๑๗๓/๑"
     elif "ทรัพย์สินทางปัญญา" in ct:
         dl = "มีวันเปิดเผยพยานหลักฐาน ดูข้อกำหนดคดีทรัพย์สินทางปัญญาฯ ๒๕๖๖ ข้อ ๔๐ · ไม่มี ดู ป.วิ.พ. ม.๘๘"
     else:

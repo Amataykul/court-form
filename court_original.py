@@ -271,6 +271,10 @@ def dash_empty(M, raw, leave, drop_pages=()):
             todo.append(k)
         elif re.fullmatch(r"prayer_[2-9]", k) and full("prayer_1"):
             todo.append(k)                                     # คำขอท้ายคำฟ้อง: ข้อที่ไม่ได้ใช้
+        elif k in ("cash_baht", "cash_text") and full("collateral") and not full("cash_baht"):
+            todo.append(k)                                     # (๕๘) ข้อ ๓ วางหลักทรัพย์อย่างเดียว ไม่มีเงินสด
+        elif k == "collateral" and full("cash_baht"):
+            todo.append(k)
         elif k.endswith("_satang") and full(k[:-7] + "_baht"):
             todo.append(k)
     live = {g for g, ks in group.items() if any(full(k) for k in ks)}
