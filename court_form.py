@@ -478,6 +478,11 @@ TITLE = ("(?:นางสาว|นาง(?!ฟ้า|งาม|แบบ|เอ
 PROTECT = [
     re.compile(rf"(?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|ผู้ร้องสอด|ผู้ถูกกล่าวหา|(?:ภายใน|นับแต่|ตั้งแต่|ก่อน)?วัน|อันดับ|ลำดับ|งวด|แผ่น|หน้า|ชั้น|ฉบับ|ครั้ง|ตอน|เล่ม|เลข|หมู่)?ที่\s?{D}+(?:\s?(?:และ|ถึง)\s?(?:ที่\s?)?{D}+)?"),
     re.compile(r"เอกสารหมาย\s?[ก-ฮ]{1,3}\.\s?[๐-๙0-9]+(?:/[๐-๙0-9]+)?"),     # เอกสารหมาย จ.๑ ล.๓
+    re.compile(r"ชั้น\s?[๐-๙0-9]+(?![๐-๙0-9])"),                               # โรงแรมชั้น ๓ (2 ม.ค. 2570)
+    re.compile(r"(?:ตัว|คัน|เครื่อง|ชิ้น|ถุง|กล่อง|ชุด|ตัน|กิโลกรัม|เมตร|ไร่|ห้อง|หลัง|คน|วัน|เดือน|ปี|งวด|ครั้ง|ฉบับ|หุ้น|ข้อ|ราย|หน่วย|แผ่น|ต้น|ขวด|แปลง)ละ(?![ก-๎])"),      # ตัวละ วันละ
+    re.compile(r"(?<=บริษัท )[ก-ฮะ-ฺเ-๎]{2,40}(?= (?:\(|จำกัด))"),                 # ชื่อบริษัทบุคคลภายนอกที่ไม่ได้เป็นคู่ความ ไม่ตัดกลางชื่อ
+    re.compile(r"(?<=ห้างหุ้นส่วนจำกัด )[ก-ฮะ-ฺเ-๎]{2,40}(?![ก-ฮะ-ฺเ-๎])"),
+    re.compile(r"\((?:(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|ยี่สิบ|สิบ|เอ็ด|ร้อย|พัน|หมื่น)+ล้าน|(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|ยี่สิบ|สิบ|ร้อย|พัน|หมื่น|แสน)+)"),     # วงเล็บเปิดไม่ค้างท้ายบรรทัด
     re.compile(r"พื้นที่\s?[๐-๙0-9]+"),                                        # สำนักงาน… พื้นที่ ๓
     re.compile(rf"(?:ข้อ|มาตรา|หมายเลข|ครั้งที่|ฉบับที่|เลขที่|หมู่ที่|ลำดับที่|อนุมาตรา|วรรค|โฉนดที่ดินเลขที่|"
                rf"คดีหมายเลข(?:ดำ|แดง)ที่)\s?{D}[๐-๙0-9/.,()\-]*"),
@@ -764,18 +769,20 @@ def party_list_docx(parties, role, nos=None):
             + [{"text": f"{role}ที่ {th(i)} {person_text(x)}"} for i, x in zip(nos, parties)])
 
 
-def party_list_rows(parties, role, nos=None):
+def party_list_rows(parties, role, nos=None, show_missing=True):
     """รายละเอียดชื่อและที่อยู่ของคู่ความหลายคน สำหรับลงใบต่อ (๔๐ ก.) ของศาล — หนึ่งคนหนึ่งก้อน ไม่แยกข้ามหน้า"""
     given, nos = bool(nos), nos or list(range(1, len(parties) + 1))
     out = [{"text": f"รายละเอียดชื่อและที่อยู่ของ{role}", "align": "center"}]
     for i, p in zip(nos, parties):
         jur = is_juristic(p)
         g = lambda *ks: "   ".join(f"{lb} {p[k]}{sf}" for k, lb, sf in ks if p.get(k))
+        gd = lambda *ks: "   ".join(f"{lb} {p.get(k) or '-'}{sf}" for k, lb, sf in ks)       # ช่องที่ไม่มีข้อมูลใส่ - (ผู้ใช้กำหนด 1 ม.ค. 2570)
         d = re.sub(r"\D", "", str(p.get("id", "")))
         pid = f"{d[0]} {d[1:5]} {d[5:10]} {d[10:12]} {d[12:]}" if len(d) == 13 else p.get("id", "")
-        ls = [("ทะเบียนนิติบุคคลเลขที่ " if jur else "เลขประจำตัวประชาชน ") + pid if pid else ""]
+        # เลขประจำตัวที่ยังไม่รู้: คงป้ายไว้ เว้นบนเส้นให้เขียนด้วยมือ ไม่ใส่ - (กติกาเดียวกับช่องเลขประจำตัว ๑๓ หลัก) · เดิมตัดทั้งรายการทิ้ง (2 ม.ค. 2570)
+        ls = [("ทะเบียนนิติบุคคลเลขที่ " if jur else "เลขประจำตัวประชาชน ") + pid if pid or show_missing else ""]
         if not jur:
-            ls += [g(("race", "เชื้อชาติ", ""), ("nationality", "สัญชาติ", ""), ("occupation", "อาชีพ", ""), ("age", "อายุ", " ปี"))]
+            ls += [(gd if show_missing else g)(("race", "เชื้อชาติ", ""), ("nationality", "สัญชาติ", ""), ("occupation", "อาชีพ", ""), ("age", "อายุ", " ปี"))]
         ls += [str(p.get("extra") or ""), re.sub(r"<[^>]+>", "", address_html(p) or "").replace("&nbsp;", " "),
                g(("phone", "โทรศัพท์", ""), ("email", "ไปรษณีย์อิเล็กทรอนิกส์", ""))]
         head = role if len(parties) == 1 and not given else f"{role}ที่ {th(i)}"
@@ -1184,6 +1191,34 @@ def warrant_words(S):
     w = str(P_(S.get("prayer")).get("warrant", "") or "").strip()
     state = any("อัยการ" in str(P_(x).get("name", "")) for x in S.get("plaintiffs", []))
     return (w or "เรียก") if state else "ไต่สวนมูลฟ้องและเรียก"
+
+
+CITE_RE = re.compile(r"รายละเอียดปรากฏตาม(?:(?!รายละเอียดปรากฏ|\*\*|\{\{|\}\}).){0,160}?เอกสารท้าย(?:\[\[)?(?:คำฟ้องแย้ง|คำฟ้อง|คำให้การ|คำร้อง|คำแถลง|คำขอ|คำคัดค้าน)(?:\]\])?\s*(?:\[\[)?หมายเลข\s*[๐-๙0-9]+"
+                     r"(?:\s*(?:และ|ถึง)\s*(?:หมายเลข\s*)?[๐-๙0-9]+(?![๐-๙0-9,.]*\s*(?:บาท|วัน|เดือน|ปี|คน)))*(?:\]\])?(?:\s*ตามลำดับ)?")
+
+
+# อ้างทั้งชุดโดยไม่ระบุหมายเลข เช่น รายละเอียดปรากฏตามคำฟ้องและเอกสารท้ายคำฟ้อง
+CITE_BARE = re.compile(r"รายละเอียดปรากฏตาม(?:(?!รายละเอียดปรากฏ|\{\{|\*\*|หมายเลข).){0,80}?เอกสารท้าย(?:คำฟ้อง|คำให้การ|คำร้อง|คำแถลง|คำขอ)(?![ก-๙])(?!\s*หมายเลข)")
+
+
+def bold_cites(S):
+    """ประโยค รายละเอียดปรากฏตาม… เอกสารท้าย…หมายเลข … เป็นตัวหนาทั้งประโยค ไม่ถ่างช่องไฟ (ผู้ใช้กำหนด 29 พ.ย. 2569)
+    ผู้ร่างลืมครอบ {{…}} หรือครอบเฉพาะท้ายประโยค สคริปต์ครอบให้ (2 ม.ค. 2570 จากการทดสอบสั่งงานด้วยภาษาพูด)"""
+    bd = S.get("body")
+    if S.get("form") not in ("complaint", "answer", "request") or not isinstance(bd, list):
+        return
+    def one(t):
+        t = re.sub(r"(รายละเอียดปรากฏตาม(?:(?!รายละเอียดปรากฏ|\{\{|\*\*).){0,120}?)(?:\*\*|\{\{)(เอกสารท้าย[^*{}]{0,80}?)(?:\*\*|\}\})", r"\1\2", t)
+        out, last = "", 0
+        for m in sorted(list(CITE_RE.finditer(t)) + [m for m in CITE_BARE.finditer(t) if not CITE_RE.match(t, m.start())], key=lambda m: m.start()):
+            if m.start() < last:
+                continue
+            a = t[:m.start()]
+            inside = a.count("{{") > a.count("}}") or a.count("**") % 2 == 1
+            out += t[last:m.start()] + (m.group(0) if inside else "{{" + m.group(0) + "}}")
+            last = m.end()
+        return out + t[last:]
+    S["body"] = [dict(x, text=one(x["text"])) if isinstance(x, dict) and isinstance(x.get("text"), str) else one(x) if isinstance(x, str) else x for x in bd]
 
 
 def strip_closing(S):
@@ -3815,7 +3850,7 @@ def _routed_labor(S):
         fid = "lbchnc_rg2_petition" if r2 else "lbc_rg2_petition"
     for lst, rl in lists:
         if len(lst) > 1 or rl in full_list:
-            body += [{"page": "cont"}] + party_list_rows([with_default(y) for y in lst], rl)
+            body += [{"page": "cont"}] + party_list_rows([with_default(y) for y in lst], rl, show_missing=False)      # รง. บัญชีแนบท้ายมีเฉพาะชื่อ อายุ ที่อยู่
     if notes:
         S["_route_note"] = " · ".join(notes)
     return fid, {k: v for k, v in F.items() if str(v or "").strip()}, dropped, body
@@ -4068,7 +4103,7 @@ def _routed_writs_c(S, form, F, pl, df):
             to = fill(ds[find(to["name"])], to)
         dn = dn or ([to["name"]] if to["name"] else [])
         if len(ds) > 1 and to["name"]:
-            warn.append(f'คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to["name"]} คนเดียว — ต้องทำหมายแยกคนละฉบับ (ใส่ to ทีละคน)')
+            warn.append(f'คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to["name"]} คนเดียว — สิทธิเรียกร้องที่อายัดเป็นของจำเลยคนนี้คนเดียวใช้ฉบับเดียวพอ · เป็นของจำเลยคนอื่นด้วยให้ทำแยกคนละฉบับ (ใส่ to ทีละคน)')
     elif form == "garnish_debtor":
         if to["name"] and find(to["name"]) is not None:
             raise SystemExit(f'แบบ {FORMS[form]} เป็นหมายถึงลูกหนี้ของจำเลย แต่ to "{to["name"]}" เป็นจำเลย — หมายถึงจำเลยใช้ garnish_defendant')
@@ -4484,12 +4519,28 @@ def id_notes(S):
 
 def drafting_notes(S):
     """ข้อควรแก้ของ spec — เตือนอย่างเดียว ไม่เติมข้อเท็จจริงให้"""
-    return id_notes(S) + age_notes(S) + _drafting_notes(S)
+    return id_notes(S) + age_notes(S) + lawyer_notes(S) + _drafting_notes(S)
+
+
+def lawyer_notes(S):
+    """(๙) หน้า ๒: ที่อยู่ปัจจุบันขาดทั้งชุด หรือไม่บอกขอบเขตใบอนุญาต — ต้องถามผู้ใช้ ไม่ปล่อยปนในรายการช่องว่าง (2 ม.ค. 2570)"""
+    if S.get("form") != "lawyer_appointment" or S.get("filing") != "paper":
+        return []
+    lw, out = lawyer(S, "lawyer"), []
+    if not any(str(lw.get(k) or "").strip() for k in ("house_no", "road", "subdistrict", "district", "province")):
+        out.append("ที่อยู่ปัจจุบันของทนายความ (หน้า ๒) ยังว่างทั้งชุด — ถามผู้ใช้ว่าใช้ที่อยู่เดียวกับสำนักงานหรือไม่ ห้ามเดา และห้ามใส่ - แทนทั้งชุด")
+    if not str(lw.get("scope") or "").strip():
+        out.append("ช่อง ได้รับอนุญาตให้ว่าความ (หน้า ๒) ยังว่าง — ถามผู้ใช้ว่าใบอนุญาตเป็นแบบตลอดชีพหรือหมดอายุวันใด")
+    return out
 
 
 def _drafting_notes(S):
     if S.get("form") == "witness_list":
         return witness_notes(S)
+    if S.get("form") == "complaint" and P_(S.get("prayer")).get("type") == "criminal":
+        sec = str(P_(S.get("prayer")).get("sections") or "")
+        return [] if not sec.strip() or re.search(r"กฎหมาย|พระราช|พ\.ร\.|\[", sec) else [
+            f'(๖) ช่องบทมาตรา "{sec}" ไม่มีชื่อกฎหมาย — ใส่ชื่อกฎหมายนำหน้า เช่น ประมวลกฎหมายอาญา มาตรา …']
     if S.get("form") != "request":
         return []
     txt = " ".join(x if isinstance(x, str) else str(x.get("text", "")) for x in S.get("body", []) if isinstance(x, (str, dict)))
@@ -4616,6 +4667,7 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
     bad = unknown_person_keys(S)
     if bad:
         print("คำเตือน (ต้องแก้): สคริปต์ไม่รู้จักคีย์ข้อมูลบุคคลต่อไปนี้ จึงไม่ได้ลงแบบ — " + " · ".join(bad))
+    bold_cites(S)
     routed = _routed_fields(S)
     if routed:
         return render_via_original(S, routed, out_pdf, out_docx)

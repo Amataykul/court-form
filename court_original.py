@@ -296,6 +296,9 @@ def dash_empty(M, raw, leave, drop_pages=()):
 NAME_TWO = re.compile(r"client|to|name|[pd]_name|grantor|grantee|third_party|guide")
 
 
+TIGHTENED = []
+
+
 def tight_phone(M, raw):
     """เลขโทรศัพท์ในช่องที่แคบจนต้องย่อต่ำกว่า ๑๔ pt: เขียนติดกัน ไม่เว้นวรรค ให้ตัวเลขใหญ่ขึ้น"""
     from PIL import ImageFont
@@ -306,6 +309,8 @@ def tight_phone(M, raw):
             x0, x1, _ = f["segs"][0]
             if font.getlength(cf.th_text(v)) * 14 / 160 > x1 - x0 - 6:
                 raw[k] = re.sub(r"[ \-]", "", v)
+                if raw[k] != v:
+                    TIGHTENED.append(f"{f.get('label', k)} {cf.th_text(v)} → {cf.th_text(raw[k])}")
 
 
 def dash_name_line2(M, raw):
@@ -776,7 +781,15 @@ BODY_JS = r"""
   const width = (t, b) => { meas.style.fontWeight = b ? 700 : 400; meas.textContent = t; return meas.getBoundingClientRect().width * 72 / 96; };
   const toks = (t, keep) => {                    // → [{t, b}] · \uE001…\uE002 ห้ามตัดกลางช่วง (ซ้อนกันได้) · \uE003…\uE004 ตัวหนา
     const out = []; let depth = 0, buf = '', bold = false;
-    const cut = () => { if (buf) [...seg.segment(buf)].forEach(s => out.push({t: s.segment, b: bold})); buf = ''; };
+    const cut = () => {                          // วงเล็บเปิดไปกับคำหลัง วงเล็บปิดไปกับคำหน้า (2 ม.ค. 2570)
+      if (buf) { let pre = ''; const ws = [...seg.segment(buf)].map(s => s.segment);
+        for (const w of ws) {
+          if (/^[(\[“]+$/.test(w)) { pre += w; continue; }
+          if (/^[)\]”]+$/.test(w) && !pre && out.length && out[out.length - 1].b === bold && out[out.length - 1].t.trim() !== '') { out[out.length - 1] = {t: out[out.length - 1].t + w, b: bold}; continue; }
+          out.push({t: pre + w, b: bold}); pre = '';
+        }
+        if (pre) out.push({t: pre, b: bold}); }
+      buf = ''; };
     const whole = () => { if (buf) out.push({t: buf, b: bold}); buf = ''; };
     for (const ch of t) {
       if (ch === '\uE003' || ch === '\uE004') { if (depth > 0) whole(); else cut(); bold = ch === '\uE003'; }
@@ -1622,11 +1635,15 @@ def fill(spec_path, out_pdf):
                 print("  - " + x)
             return 2
         os.replace(merged, out_pdf) if os.path.dirname(os.path.abspath(out_pdf)) == d else __import__("shutil").copyfile(merged, out_pdf)
-        base = os.path.splitext(out_pdf)[0]
+        # ภาพตรวจแยกไว้ในโฟลเดอร์ย่อย ไม่ปนกับไฟล์ที่จะส่งผู้ใช้ (2 ม.ค. 2570)
+        pv = os.path.join(os.path.dirname(os.path.abspath(out_pdf)), "_ภาพตรวจ")
+        os.makedirs(pv, exist_ok=True)
+        base = os.path.join(pv, os.path.splitext(os.path.basename(out_pdf))[0])
         subprocess.run(["pdftoppm", "-r", "110", "-png", out_pdf, base], check=True)
     flowed_into = {k for k in flow_only if res.get(k, {}).get("ok")}
     blank = [f'{k} ({M["fields"][k].get("label", "")})' for k in M["fields"] if k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
-    print(f'แบบ: {e["title"]} · {e["court"]}')
+    at = ("" if court.startswith("ศาล") else "ศาล") + court if court else "ยังไม่ระบุศาล"      # แบบทั่วไปไม่พิมพ์ชื่อศาลในทะเบียน บอกศาลที่ยื่นแทน (2 ม.ค. 2570)
+    print(f'แบบ: {e["title"]} · ' + (e["court"] if e["court"].strip() != "ศาล" else f"แบบทั่วไปของสำนักงานศาลยุติธรรม · ยื่น{cf.th_text(at)}"))
     print(f'ต้นฉบับ: {e["original"]["file"]} · {("ที่มา: " + e["original"]["source"]) if e["original"].get("source") else ("ดึงจากเว็บไซต์ศาลเมื่อ " + thai_date(e["original"]["fetched"]))} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     if "render" in e:
         r = e["render"]
@@ -1636,6 +1653,8 @@ def fill(spec_path, out_pdf):
     print(f'กรอก {len(values)} ช่อง · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ภาพนอกช่องกรอกเหมือนต้นฉบับ · ไม่ทับตัวพิมพ์เดิม)')
     for n in notes:
         print("หมายเหตุ: " + n)
+    for n in TIGHTENED:
+        print("หมายเหตุ: ช่องแคบ พิมพ์เลขโทรศัพท์ติดกันไม่มีขีด — " + n)
     for k, why in arabic_ok.items():
         if re.search(r"[0-9]", values.get(k, "")):
             print(f'หมายเหตุ: ช่อง "{k}" คงเลขอารบิก ({why})')
@@ -1646,8 +1665,8 @@ def fill(spec_path, out_pdf):
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
     if dashed:
         print(f"หมายเหตุ: ไม่มีข้อมูล ใส่ - แล้ว {len(dashed)} ช่อง: " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in dashed) + " — ต้องบอกผู้ใช้ ช่องใดมีข้อมูลจริงให้ใส่แทน")
-    if blank:
-        keys = [k for k in M["fields"] if k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
+    if blank and any(M["fields"][b.split(" (")[0]].get("kind") != "strike" for b in blank):
+        keys = [k for k in M["fields"] if M["fields"][k].get("kind") != "strike" and k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
         checks = [k for k in keys if M["fields"][k].get("kind") == "check"]
         series, single = {}, []
         for k in keys:
