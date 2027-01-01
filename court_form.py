@@ -4384,9 +4384,14 @@ def no_draw(S, out_pdf, out_docx):
             os.makedirs(os.path.dirname(sp), exist_ok=True)
             urllib.request.urlretrieve(co.RAW + "forms/sources_coj.json", sp)
         src = json.load(open(sp, encoding="utf-8"))
+        seen = set()
         for f in src["files"]:
             if form in f["used_by"]:
-                out = os.path.splitext(out_pdf)[0] + "_แบบเปล่าของศาล_" + os.path.basename(f["file"]).split("_")[0] + ".pdf"
+                num = os.path.basename(f["file"]).split("_")[0]
+                if num in seen:            # (๔๒) ศาลเผยแพร่อีกไฟล์ (พ.๑๘) ถ้อยคำเดียวกัน ชื่อไฟล์ชนกันจึงเคยเขียนทับฉบับหลัก
+                    continue
+                seen.add(num)
+                out = os.path.splitext(out_pdf)[0] + "_แบบเปล่าของศาล_" + num + ".pdf"
                 shutil.copyfile(co.original_path({"original": f}), out)
                 print(f'  - ไฟล์เปล่าของศาล {f["no"]}: {out} · ที่มา {f["url"]} ดึงเมื่อ {f["fetched"]} — ส่งไฟล์นี้ให้ผู้ใช้กรอกเอง')
                 got = True
