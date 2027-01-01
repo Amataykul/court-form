@@ -4016,10 +4016,8 @@ def _routed_general3(S, form, F, pl, df):
         else:
             F["of_whom"] = S.get("of_whom", "")
         drafters()
-        # ไฟล์ (๓๙) ของศาลพิมพ์ป้ายลงชื่อว่า ผู้ฎีกา ทั้งที่เป็นท้ายคำแก้ฎีกา
+        # ไฟล์ (๓๙) ของศาลพิมพ์ป้าย ผู้ฎีกา → ฐานที่กรอกเปลี่ยนเป็น ผู้แก้ฎีกา แล้ว (tools/fix_dika_reply_signer.py)
         printed("signer_label", S, APPEAL[form]["signer"])
-        if form == "dika_reply":
-            S["_route_note"] = "ไฟล์ (๓๙) ท้ายคำแก้ฎีกาที่ศาลเผยแพร่พิมพ์ป้ายลงชื่อว่า ผู้ฎีกา — ไม่ได้แก้ตัวพิมพ์ของศาล ให้ผู้ใช้ตรวจและแก้ด้วยมือก่อนยื่น"
         if S.get("signer_name"):
             dropped.append("signer_name (ชื่อใต้เส้นลงชื่อ)")
         return "coj_" + form, clean(F), dropped, list(S["body"])
