@@ -381,9 +381,9 @@
      644.2
     ]
    ],
-   "same": "to",
    "min_pt": 11,
-   "or_blank": true
+   "or_blank": true,
+   "copy": "to"
   },
   "r_court": {
    "label": "ศาล (สคริปต์เติมจากชื่อศาลใน spec) (ซ้ำ หน้า 1)",
