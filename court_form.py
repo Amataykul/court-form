@@ -314,6 +314,12 @@ def court_gate(S):
         if form == "witness_statement" and central:
             errs.append('ศาลแรงงานกลางลงบันทึกถ้อยคำพยานบุคคลฉบับของศาลเอง ไม่ใช้ (๒๑ ทวิ) — ใช้ court_original.py กรอกลงไฟล์ต้นฉบับของศาล: lbc_witness_statement '
                         '(ส่งพร้อมคำแถลง lbc_submit_witness_statement)')
+        elif form in ("summons_civil", "summons_minor"):      # (๑๓) สั่งให้ยื่นคำให้การใน ๑๕ วัน (๑๒) เป็นของคดีมโนสาเร่ ใช้กับคดีแรงงานไม่ได้ (1 ม.ค. 2570)
+            errs.append('หมายเรียกจำเลยในคดีแรงงานใช้แบบ (รง.๔) ซึ่งสั่งให้จำเลยไปศาลตามวันนัด ไม่ใช่แบบ (๑๒) หรือ (๑๓) — ใช้ court_original.py แบบ lbc_rg4_summons '
+                        '(คำสั่งเรียกโจทก์ไปศาลตามวันนัดใช้ lbc_rg3_order)')
+        elif form == "witness_statement" and re.search(r"แรงงานภาค\s*[2578๒๕๗๘]", str(S.get("court", ""))):
+            errs.append('ศาลแรงงานภาคนี้ลงบันทึกถ้อยคำพยานบุคคลฉบับของศาลเอง ไม่ใช้ (๒๑ ทวิ) — ใช้ court_original.py "form": "labor_witness_statement" พร้อม "court" '
+                        '(ดูช่อง --fields labor_witness_statement --court "<ชื่อศาล>")')
         elif form == "witness_statement" and re.search(r"แรงงานภาค\s*[9๙]", str(S.get("court", ""))):
             errs.append('ศาลแรงงานภาค ๙ ลงบันทึกถ้อยคำพยานบุคคลฉบับของศาลเอง (ไฟล์ Word) ไม่ใช้ (๒๑ ทวิ) — ใช้ court_original.py แบบ lb9_witness_statement ผลลัพธ์เป็น .docx')
         elif form == "request" and "อิเล็กทรอนิกส์" in subj and "พิจารณา" in subj and re.search(r"แรงงานภาค\s*[357๓๕๗]", str(S.get("court", ""))):
@@ -325,7 +331,20 @@ def court_gate(S):
                             + ('' if re.search(r"แรงงานภาค\s*[3๓]", str(S.get("court", ""))) else ' · ถ้านัดไม่ใช่นัดไกล่เกลี่ย พิจารณาและสืบพยานโจทก์ ใส่ "ehearing_other": "<นัดอะไร>" แล้วใช้แบบ (๗) ได้'))
         elif form == "request" and "ส่งบันทึกถ้อยคำ" in subj:
             errs.append(f'เรื่อง "{subj}" ศาลแรงงานกลางมีแบบของศาลเอง ((๗) คำแถลงขอส่งบันทึกถ้อยคำพยานบุคคล) — ใช้ court_original.py แบบ lbc_submit_witness_statement')
-        elif form == "request" and "รวมพิจารณา" in subj and central:
+        elif form == "request" and "ขอรับเงิน" in subj and re.search(r"แรงงานภาค\s*[2๒]", str(S.get("court", ""))) and not str(S.get("receive_money_other", "")).strip():
+            errs.append(f'เรื่อง "{subj}" ศาลแรงงานภาค ๒ มีแบบของศาลเอง (คำแถลงขอรับเงิน พร้อมแบบ ๔ แจ้งรับเงินด้วยวิธีโอน) — ใช้ court_original.py แบบ lb2_receive_money · '
+                        'แบบพิมพ์ เชื้อชาติ ไทย สัญชาติ ไทย และเหตุว่ามีผู้นำเงินมาวางศาลไว้ ถ้าไม่ตรงข้อเท็จจริง ใส่ "receive_money_other": "<เหตุตามที่ผู้ใช้บอก>" แล้วใช้แบบ (๗) ได้')
+        elif form == "request" and re.search(r"รวม(?:การ)?พิจารณา", subj) and re.search(r"แรงงานภาค\s*[2๒]", str(S.get("court", ""))):
+            other = str(S.get("consolidation_reason_other", "")).strip()
+            if other:
+                notes.append("ศาลแรงงานภาค ๒ มีคำร้องขอรวมการพิจารณาของศาลเอง แต่พิมพ์เหตุไว้เหตุเดียว (โจทก์เป็นลูกจ้างของจำเลยรายเดียวกัน มูลกรณีเดียวกัน) "
+                             f"ผู้ใช้ยืนยันว่าเหตุของคดีนี้ต่างออกไป ({other}) จึงใช้แบบ (๗) — ต้องบอกผู้ใช้")
+            else:
+                errs.append(f'เรื่อง "{subj}" ศาลแรงงานภาค ๒ มีแบบของศาลเองสองฉบับ — ใช้ court_original.py แบบ lb2_consolidation_main (ยื่นในสำนวนที่จะให้รวมไว้) และ lb2_consolidation_joined '
+                            '(ยื่นในอีกสำนวน) · ศาลพิมพ์เหตุไว้ว่าโจทก์เป็นลูกจ้างของจำเลยรายเดียวกัน มูลกรณีเดียวกัน ถ้าเหตุต่างออกไปใส่ "consolidation_reason_other": "<เหตุตามที่ผู้ใช้บอก>" แล้วใช้แบบ (๗) ได้ ห้ามใส่เอง')
+        elif form == "answer" and re.search(r"แรงงานภาค\s*[2๒]", str(S.get("court", ""))) and any("คัดค้าน" in str(x) for x in S.get("side_labels") or []):
+            errs.append('คำคัดค้านคำร้องในศาลแรงงานภาค ๒ มีแบบของศาลเอง — ใช้ court_original.py แบบ lb2_objection')
+        elif form == "request" and re.search(r"รวม(?:การ)?พิจารณา", subj) and central:
             # แบบของศาลพิมพ์เหตุไว้เหตุเดียว (โจทก์ทั้งหลายเป็นลูกจ้างของจำเลยรายเดียวกัน มูลกรณีเดียวกัน) เหตุอื่นตาม ป.วิ.พ. ม.๒๘ ยังขอรวมได้
             # จึงปิดแบบ (๗) ทั่วไปเฉพาะเมื่อผู้ใช้ไม่ได้ยืนยันว่าเหตุต่างจากที่ศาลพิมพ์ (แก้ 25 ธ.ค. 2569 หลัง eval รอบ 3: เดิมปิดทุกกรณี ผู้ใช้ไม่ได้ไฟล์)
             other = str(S.get("consolidation_reason_other", "")).strip()
@@ -4204,9 +4223,9 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
     raw_form = str(json.load(open(spec_path, encoding="utf-8")).get("form", ""))
     S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
     P = float(S.get("line_pitch_pt", 32))
-    if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|labor_(poa|ehearing)$|judgment_by_consent", raw_form):      # รหัสมีเลขอารบิก ตรวจก่อนแปลงเลขไทย
+    if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|labor_(poa|ehearing|witness_statement)$|judgment_by_consent", raw_form):      # รหัสมีเลขอารบิก ตรวจก่อนแปลงเลขไทย
         print(f'แบบ {raw_form} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {raw_form}'
-              + (' --court "<ชื่อศาลแรงงาน>"' if raw_form in ("labor_poa", "labor_ehearing") else "") + ")")
+              + (' --court "<ชื่อศาลแรงงาน>"' if raw_form in ("labor_poa", "labor_ehearing", "labor_witness_statement") else "") + ")")
         sys.exit(2)
     # ด่านศาลและแบบ — ตรวจก่อนสร้างทั้ง PDF และ Word
     gate_errors, gate_notes = court_gate(S)
