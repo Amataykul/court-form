@@ -125,6 +125,39 @@ def thai_spec(x, key=None):
     return x
 
 
+TH_MONTHS = ("มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม")
+
+
+def split_birth(x):
+    """วันเกิดที่เขียนมาช่องเดียว (birth หรือ birth_date เช่น "๒๒ ตุลาคม ๒๕๒๓") แยกเป็น birth_day birth_month birth_year ที่สคริปต์ใช้ — ทุกชั้นของ spec (1 ม.ค. 2570)"""
+    if isinstance(x, list):
+        for v in x:
+            split_birth(v)
+    elif isinstance(x, dict):
+        v = x.get("birth") or x.get("birth_date")
+        if isinstance(v, str) and v.strip(" -") and not any(x.get(k) for k in ("birth_day", "birth_month", "birth_year")):
+            m = re.fullmatch(r"\s*(?:วันที่\s*)?([๐-๙0-9]{1,2})\s*(?:เดือน\s*)?(" + "|".join(TH_MONTHS) + r")\s*(?:พ\.\s*ศ\.\s*)?([๐-๙0-9]{4})\s*", v)
+            if not m:
+                raise SystemExit(f'วันเกิดของ {x.get("name", "")} เขียนว่า "{v}" อ่านไม่ได้ — ใส่ birth_day birth_month birth_year แยกกัน หรือเขียน birth แบบ "๒๒ ตุลาคม ๒๕๒๓" (ปีพุทธศักราชสี่หลัก)')
+            x["birth_day"], x["birth_month"], x["birth_year"] = m.groups()
+            x.pop("birth", None); x.pop("birth_date", None)
+        for v in x.values():
+            split_birth(v)
+    return x
+
+
+def unknown_person_keys(S):
+    """คีย์ในข้อมูลบุคคลที่สคริปต์ไม่รู้จัก (สะกดผิดหรือใช้ชื่ออื่น) — ข้อมูลนั้นจะไม่ลงแบบ ต้องเตือน ไม่ปล่อยให้หายเงียบ ๆ"""
+    known = set(re.findall(r'"([a-z_0-9]+)"', open(os.path.abspath(__file__), encoding="utf-8").read()))
+    out = []
+    for g in ("plaintiffs", "defendants", "answering", "filers", "opponents", "filer", "to", "witness", "lawyer", "grantor", "grantee", "drafter"):
+        v = S.get(g)
+        for p in v if isinstance(v, list) else [v]:
+            if isinstance(p, dict):
+                out += [f'{g}: {k} ของ {p.get("name", "")}' for k in p if not k.startswith("_") and k not in known]
+    return out
+
+
 def arabic_left(text):
     """ตัวอย่างข้อความที่ยังมีเลขอารบิก (นอกอีเมลและที่อยู่เว็บ) — ใช้ตรวจผลก่อนส่งไฟล์"""
     t = KEEP_ARABIC.sub("", text)
@@ -3521,7 +3554,7 @@ def labor_narrow(F, own, pre, x):
     """ช่องที่อยู่ที่ข้อความยาวเกินแม้ย่อถึง ๑๑ pt: เว้นช่องนั้น แล้วลงรายละเอียดเต็มในบัญชีแนบท้ายตามที่แบบอ้างถึง — คืนชื่อช่องที่เว้น"""
     from PIL import ImageFont
     font = ImageFont.truetype(os.path.join(font_dir(), "THSarabunNew.ttf"), 110)
-    fits = lambda t, w: font.getlength(str(t)) / 10 <= w - 4
+    fits = lambda t, w: font.getlength(str(t)) / 10 <= w - 6.5       # court_original เผื่อขอบช่องข้างละ 3 pt (แก้ 1 ม.ค. 2570 — เดิมเผื่อ 4 จังหวัดกับรหัสไปรษณีย์จึงล้มทั้งไฟล์)
     out = []
     for k, w in zip(_ADDR, (_RG1_W4 if own == 4 else _RG1_W13)[pre]):
         v = F.get(pre + k, "")
@@ -3532,6 +3565,7 @@ def labor_narrow(F, own, pre, x):
             out.append("รหัสไปรษณีย์")
             continue
         F[pre + k] = ""
+        x.setdefault("_left", []).append(pre + k)         # มีข้อมูลแต่ลงบัญชีแนบท้ายแทน — ห้ามใส่ - ในช่องนี้
         out.append({"house_no": "บ้านเลขที่", "moo": "หมู่ที่", "road": "ถนน" if pre == "p_" else "ถนนและซอย", "soi": "ตรอก/ซอย", "near": "ใกล้เคียง", "subdistrict": "ตำบล/แขวง", "district": "อำเภอ/เขต", "province": "จังหวัด"}[k])
     return out
 
@@ -3629,6 +3663,7 @@ def _routed_labor(S):
         F.update({"req_" + k: "x" for k in ["contract", "revoke", "other"] + [k for k, _ in LABOR_BY] if pr.get(k)})
         if r2:
             F.update(subject=S.get("subject", ""), claim_amount=S.get("claim_amount", ""), revoke_more=txt(pr.get("revoke_more")))
+            F["revoke"] = re.sub(r"^(?:คำสั่ง|คำวินิจฉัย)?[^๐-๙]*?ที่\s*(?=[๐-๙])", "", F["revoke"])          # แบบภาค ๒ พิมพ์ คำสั่ง/คำวินิจฉัยของจำเลย ที่ ไว้แล้ว
             if F["revoke_more"]:
                 F["req_revoke"] = "x"
             if any(pay.values()):
@@ -3649,6 +3684,7 @@ def _routed_labor(S):
         lists = ((pl, "โจทก์"), (df, "จำเลย"))
         for pre, lst, rl in (("p_", pl, "โจทก์"), ("d_", df, "จำเลย")) if ra else ():
             left = labor_narrow(F, own, pre, lst[0])
+            S.setdefault("leave_blank", []).extend(lst[0].pop("_left", []))
             if left:
                 full_list.append(rl)
                 notes.append(f'ช่อง {" ".join(left)} ของ{rl} ศาลพิมพ์ไว้แคบเกินเขียน จึงเว้นช่องนั้นและลงรายละเอียดเต็มในบัญชีแนบท้าย (๔๐ ก.) — ต้องบอกผู้ใช้')
@@ -3743,7 +3779,7 @@ def _routed_lbc(S):
         m = re.search(r"\s*\(?จำเลย(?:\s*ที่\s*([๐-๙0-9]+))?\)?$", line)
         if not m:
             if not re.search(r"(โจทก์|ผู้ร้อง|ผู้คัดค้าน|ผู้ร้องสอด|จำเลยร่วม)", line):
-                raise SystemExit(f'ใบแต่งทนายความ ศาลแรงงานกลาง: appointer_line "{line}" ไม่บอกฐานะผู้แต่งทนาย — ไฟล์ของศาลพิมพ์คำว่า จำเลย ไว้ จึงใช้ได้เฉพาะฝ่ายจำเลย '
+                raise SystemExit(f'ใบแต่งทนายความ ศาล{S.get("court", "แรงงานกลาง")}: appointer_line "{line}" ไม่บอกฐานะผู้แต่งทนาย — ไฟล์ของศาลพิมพ์คำว่า จำเลย ไว้ จึงใช้ได้เฉพาะฝ่ายจำเลย '
                                  'ให้ใส่ฐานะต่อท้ายชื่อ เช่น "นาย ก จำเลยที่ ๒" หรือ "บริษัท ข จำกัด โจทก์"')
             S["_route_note"] = ("ใบแต่งทนายความที่ศาลแรงงานกลางเผยแพร่พิมพ์คำว่า จำเลย ไว้ท้ายช่อง ข้าพเจ้า ใช้กับฝ่ายนี้ไม่ได้ "
                                 "จึงกรอกลงแบบ (๙) ทั่วไปของศาลยุติธรรมแทน — ต้องบอกผู้ใช้")
@@ -4163,7 +4199,7 @@ def render_via_original(S, routed, out_pdf, out_docx):
         write_docx(S, out_docx, docx_title(S))
     import tempfile, subprocess
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **(body if isinstance(body, dict) else {"body": body} if body else {})), tf, ensure_ascii=False)
+        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **({"leave_blank": S["leave_blank"]} if S.get("leave_blank") else {}), **(body if isinstance(body, dict) else {"body": body} if body else {})), tf, ensure_ascii=False)
     try:
         rc = subprocess.run([sys.executable, co, tf.name, out_pdf]).returncode
     finally:
@@ -4221,7 +4257,7 @@ def no_draw(S, out_pdf, out_docx):
 def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     raw_form = str(json.load(open(spec_path, encoding="utf-8")).get("form", ""))
-    S = thai_spec(json.load(open(spec_path, encoding="utf-8")))
+    S = split_birth(thai_spec(json.load(open(spec_path, encoding="utf-8"))))
     P = float(S.get("line_pitch_pt", 32))
     if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|labor_(poa|ehearing|witness_statement)$|judgment_by_consent", raw_form):      # รหัสมีเลขอารบิก ตรวจก่อนแปลงเลขไทย
         print(f'แบบ {raw_form} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {raw_form}'
@@ -4238,6 +4274,13 @@ def render(spec_path, out_pdf, out_html=None, out_docx=None):
         print("หมายเหตุด่านศาลและแบบ: " + n)
     for n in drafting_notes(S):
         print("คำเตือน (ต้องบอกผู้ใช้): " + n)
+    b0 = (S.get("body") or [""])[0] if isinstance(S.get("body"), list) else ""
+    b0 = b0.get("text", "") if isinstance(b0, dict) else b0
+    if re.match(r"\s*(?:\*\*)?ข้อ\s*(?![๑1](?![๐-๙0-9]))[๐-๙0-9]+", str(b0)):
+        print("คำเตือน (ต้องแก้): เนื้อความย่อหน้าแรกไม่ได้ขึ้นต้นที่ ข้อ ๑. — แบบของศาลหลายแบบพิมพ์ ข้อ ๑. ไว้แล้ว เลขข้อจะซ้อนกัน ให้ตรวจลำดับข้อก่อนส่ง")
+    bad = unknown_person_keys(S)
+    if bad:
+        print("คำเตือน (ต้องแก้): สคริปต์ไม่รู้จักคีย์ข้อมูลบุคคลต่อไปนี้ จึงไม่ได้ลงแบบ — " + " · ".join(bad))
     routed = _routed_fields(S)
     if routed:
         return render_via_original(S, routed, out_pdf, out_docx)

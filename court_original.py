@@ -1281,7 +1281,7 @@ def fill(spec_path, out_pdf):
             br = pw.chromium.launch()
             pg = br.new_page()
             # ช่องเติมซ้ำในใบรับหมาย ("or_blank" ในแผนที่): ลงไม่พอ ย่อชื่อคู่ความเป็น กับพวก ก่อน ยังไม่พอเว้นว่างให้เขียนด้วยมือ (31 ธ.ค. 2569)
-            for _ in range(3):
+            for _ in range(4):
                 pg.set_content(html)
                 pg.evaluate("document.fonts.ready")
                 res = pg.evaluate(FILL_JS, [0.5])
@@ -1290,6 +1290,8 @@ def fill(spec_path, out_pdf):
                     break
                 for k in over:
                     short = re.sub(r"(?: กับพวกรวม .+ คน| ที่ ๑ .+ ที่ ๒)$", " กับพวก", values[k])
+                    if short == values[k]:             # ยังไม่พอ ตัดฐานะที่ต่อท้ายชื่อ (ในฐานะ… หรือ โดย…ผู้แทน) เหลือชื่อ (1 ม.ค. 2570)
+                        short = re.sub(r"\s+(?:ในฐานะ|โดย(?=นาย|นาง|ร้อย|พัน|พล|ว่าที่)).*?(?=(?: กับพวก)?$)", "", values[k])
                     if short != values[k]:
                         values[k] = short
                     else:
