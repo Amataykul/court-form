@@ -1038,7 +1038,10 @@
    "not_for": {
     "ศาลแรงงานภาค ๑": "lb1_poa",
     "ศาลแรงงานภาค ๕": "lb5_poa",
-    "ศาลแรงงานภาค ๗": "lb7_poa"
+    "ศาลแรงงานภาค ๗": "lb7_poa",
+    "ศาลแรงงานภาค ๒": "lb2_poa",
+    "ศาลแรงงานภาค ๖": "lb6_poa",
+    "ศาลแรงงานภาค ๘": "lb8_poa"
    }
   },
   {
@@ -1330,6 +1333,242 @@
     "sha256": "3be2efb0b3fa9488d45a0c8062a6ebf13355e717865ee9922106ab253c18be66"
    },
    "map": "lb7_ehearing.json"
+  },
+  {
+   "id": "lbc_rg4_summons",
+   "court": "ศาลแรงงาน",
+   "title": "(รง.๔) หมายเรียกจำเลย",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ เว้นชื่อศาลไว้ ภาค ๑ ๓ ๕ ๖ ๘ ลงแบบถ้อยคำเดียวกัน ใช้ได้กับศาลแรงงานทุกแห่ง · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31915",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925d8e6663baa5f1bc5ec25e283e7c7640f221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/summons_defendant_rg4.pdf",
+    "sha256": "6379f9eca098566e128cc35bee582e9286795e46084422703fb7264b3def579e"
+   },
+   "map": "lbc_rg4_summons.json",
+   "court_prefix": true
+  },
+  {
+   "id": "lbc_rg3_order",
+   "court": "ศาลแรงงาน",
+   "title": "(รง.๓) คำสั่งเรียกโจทก์",
+   "status": "fill",
+   "note": "แบบที่ศาลแรงงานกลางเผยแพร่ เว้นชื่อศาลไว้ ภาค ๑ ๓ ๘ ลงแบบถ้อยคำเดียวกัน ใช้ได้กับศาลแรงงานทุกแห่ง · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbc.coj.go.th/th/content/category/detail/id/2763/iid/31914",
+    "file_url": "https://lbc.coj.go.th/th/file/get/file/20180925753115fe3ba1c17368848aaa354d04ad221436.pdf",
+    "fetched": "2026-12-31",
+    "file": "originals/lbc/order_plaintiff_rg3.pdf",
+    "sha256": "31cab521cc8850e1de272ec869bda133707cc3e416409415708ac45ae32fcab9"
+   },
+   "map": "lbc_rg3_order.json",
+   "court_prefix": true
+  },
+  {
+   "id": "lb2_poa",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "หนังสือมอบอำนาจ",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๒ พิมพ์ชื่อศาลและขอบเขตอำนาจไว้ ใช้เฉพาะศาลนี้ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32333",
+    "file_url": "https://lbchnc.coj.go.th/th/file/get/file/20180925dfc7ebba5c145826645647a94ec80f4f221510.docx",
+    "fetched": "2026-12-16",
+    "file": "originals/labor-regions/r2_poa.docx",
+    "sha256": "8870477bf670cdf68f27a3769f4c0e2bc65f0358dec918507ad82c9a04c2cc59"
+   },
+   "map": "lb2_poa.json",
+   "render": {
+    "file": "originals/labor-regions/r2_poa.word2016.pdf",
+    "sha256": "74ff01963de4a3a20f7d389e6c993c987cc5e63878ab73fe9637a4388caed943",
+    "made": "แปลงจากไฟล์ .docx ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb6_poa",
+   "court": "ศาลแรงงานภาค ๖",
+   "title": "หนังสือมอบอำนาจ",
+   "status": "fill",
+   "note": "ไฟล์สแกน ศาลแรงงานภาค ๖ และภาค ๘ ลงไฟล์เดียวกัน (sha256 ตรงกัน) · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbnkwc.coj.go.th/th/content/category/detail/id/35/iid/223791",
+    "file_url": "https://lbnkwc.coj.go.th/th/file/get/file/2020120968639382a90e2e2c5680d0ebd35b3175105528.pdf",
+    "fetched": "2027-01-01",
+    "file": "originals/labor-regions/r6_r8_poa.pdf",
+    "sha256": "1573407a8177257faa7004bf46ec2ee6d54caea83a3984574cceddd98ac84d8a"
+   },
+   "map": "lb6_poa.json"
+  },
+  {
+   "id": "lb8_poa",
+   "court": "ศาลแรงงานภาค ๘",
+   "title": "หนังสือมอบอำนาจ",
+   "status": "fill",
+   "note": "ไฟล์สแกน ศาลแรงงานภาค ๖ และภาค ๘ ลงไฟล์เดียวกัน (sha256 ตรงกัน) · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbphkc.coj.go.th/th/content/category/detail/id/35/cid/2823/iid/145726",
+    "file_url": "https://lbphkc.coj.go.th/th/file/get/file/20190619d41d8cd98f00b204e9800998ecf8427e090515.pdf",
+    "fetched": "2027-01-01",
+    "file": "originals/labor-regions/r6_r8_poa.pdf",
+    "sha256": "1573407a8177257faa7004bf46ec2ee6d54caea83a3984574cceddd98ac84d8a"
+   },
+   "map": "lb8_poa.json"
+  },
+  {
+   "id": "lb2_witness_statement",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "บันทึกถ้อยคำพยานบุคคล",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๒ ถ้อยคำเดียวกับของศาลแรงงานกลาง · ศาลลงแบบ (๒๑ ทวิ) ไว้ในรายการเดียวกันด้วย · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/99093",
+    "file_url": "https://lbchnc.coj.go.th/th/file/get/file/20221121d41d8cd98f00b204e9800998ecf8427e140318.doc",
+    "fetched": "2026-12-16",
+    "file": "originals/labor-regions/r2_witness_statement.doc",
+    "sha256": "c5ad4e090025b98b2acac8788af5b841f78058a35c01107811152df559ab79be"
+   },
+   "map": "lb2_witness_statement.json",
+   "render": {
+    "file": "originals/labor-regions/r2_witness_statement.word2016.pdf",
+    "sha256": "3072240cff9dc753b7e1418930f6d4729eebbf58190ed793aa4b478399815491",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb5_witness_statement",
+   "court": "ศาลแรงงานภาค ๕",
+   "title": "บันทึกถ้อยคำพยานบุคคล",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๕ ถ้อยคำเดียวกับของศาลแรงงานกลาง · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbcmic.coj.go.th/th/content/category/detail/id/35/cid/6232/iid/122179",
+    "file_url": "https://lbcmic.coj.go.th/th/file/get/file/20190218d41d8cd98f00b204e9800998ecf8427e164220.doc",
+    "fetched": "2027-01-01",
+    "file": "originals/labor-regions/r5_witness_statement.doc",
+    "sha256": "d2593029a4c997ff5bf377fd8b7d8dd28a5ba9eb8f975897b3a612379b7f903c"
+   },
+   "map": "lb5_witness_statement.json",
+   "render": {
+    "file": "originals/labor-regions/r5_witness_statement.word2016.pdf",
+    "sha256": "6cab31da6edfa8cf5f13b753e554ce34a1544f672c75199690969fdaa0a9175c",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb7_witness_statement",
+   "court": "ศาลแรงงานภาค ๗",
+   "title": "บันทึกถ้อยคำพยานบุคคล",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๗ มีตราครุฑ ถ้อยคำเดียวกับของศาลแรงงานกลาง · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbkcbc.coj.go.th/th/content/category/detail/id/35/cid/9717/iid/338628",
+    "file_url": "https://lbkcbc.coj.go.th/th/file/get/file/20240424d41d8cd98f00b204e9800998ecf8427e162459.doc",
+    "fetched": "2027-01-01",
+    "file": "originals/labor-regions/r7_witness_statement.doc",
+    "sha256": "8e9322b54fb5a02f262b818e1e51ff4bd0c42aa110b6d850542288b394be60cd"
+   },
+   "map": "lb7_witness_statement.json",
+   "render": {
+    "file": "originals/labor-regions/r7_witness_statement.word2016.pdf",
+    "sha256": "119b824b1e02d7145e57aa4dcaf988d50a36d77cbe0c51266e9c8e8de16c06c2",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb8_witness_statement",
+   "court": "ศาลแรงงาน",
+   "title": "บันทึกถ้อยคำพยานบุคคล",
+   "status": "fill",
+   "note": "ไฟล์ของศาลแรงงานภาค ๘ (สแกน) เว้นชื่อศาลไว้ สคริปต์เติมให้ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbphkc.coj.go.th/th/content/category/detail/id/35/cid/2823/iid/33403",
+    "file_url": "https://lbphkc.coj.go.th/th/file/get/file/201809257ce11a7c411e642551065d9216c9ee96221842.pdf",
+    "fetched": "2027-01-01",
+    "file": "originals/labor-regions/r8_witness_statement.pdf",
+    "sha256": "90d6cd1b05334c6fe46a517561e9d84160117240134f70506b63cbf09c448d29"
+   },
+   "map": "lb8_witness_statement.json",
+   "court_prefix": true
+  },
+  {
+   "id": "lb2_consolidation_main",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(๗) คำร้องขอรวมการพิจารณา (สำนวนหลัก)",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๒ พิมพ์เหตุไว้เหตุเดียว (ลูกจ้างของจำเลยรายเดียวกัน มูลกรณีเดียวกัน) · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32327",
+    "file_url": "https://lbchnc.coj.go.th/th/file/get/file/2023062381b829fa107d135874eb93d76585554f141430.doc",
+    "fetched": "2026-12-16",
+    "file": "originals/labor-regions/r2_consol_main.doc",
+    "sha256": "28714a8bfcbdb79c6a072afb26d4202470f007a965f86bfa84b0adc36213e2a6"
+   },
+   "map": "lb2_consolidation_main.json",
+   "render": {
+    "file": "originals/labor-regions/r2_consol_main.word2016.pdf",
+    "sha256": "9bf7f099c02812bef6e11d092201d060bb1baaddb3f40a8cf31feb71991c00e4",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb2_consolidation_joined",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(๗) คำร้องขอรวมการพิจารณา (สำนวนพ่วง)",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๒ พิมพ์เหตุไว้เหตุเดียว (ลูกจ้างของจำเลยรายเดียวกัน มูลกรณีเดียวกัน) · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32328",
+    "file_url": "https://lbchnc.coj.go.th/th/file/get/file/20220510befb647d8bb628d569966af309649a08151946.doc",
+    "fetched": "2026-12-16",
+    "file": "originals/labor-regions/r2_consol_joined.doc",
+    "sha256": "edd0a832e923a7b61eb223bf7d9eba899e4542df76a78348cc5e8642b9f64c29"
+   },
+   "map": "lb2_consolidation_joined.json",
+   "render": {
+    "file": "originals/labor-regions/r2_consol_joined.word2016.pdf",
+    "sha256": "f4140a10afcbc5760dde879872e13be137b204c7a3b7838fcd02d5b09e90b318",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb2_objection",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(๑๑) คำคัดค้าน",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๒ ใช้คัดค้านคำร้องเริ่มคดี (รง.๒) · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/32335",
+    "file_url": "https://lbchnc.coj.go.th/th/file/get/file/20180925d3150c93de86c41b67410d36165c7736221510.doc",
+    "fetched": "2026-12-16",
+    "file": "originals/labor-regions/r2_objection.doc",
+    "sha256": "ba3252999515e7dbba0c66584cda6a17afaac558f50ca79e281f3c238a88e875",
+    "also": [
+     "originals/lbc/40k_continuation.pdf"
+    ]
+   },
+   "map": "lb2_objection.json",
+   "render": {
+    "file": "originals/labor-regions/r2_objection.word2016.pdf",
+    "sha256": "50f1ca616c61f66abe24f6674c6db816930a8ee2d6424b4585f10561abc96ad9",
+    "made": "แปลงจากไฟล์ .doc ของศาลด้วย Microsoft Word 2016 (Save As PDF) 1 ม.ค. 2570 ไม่แก้เนื้อหา · ฟอนต์ฝังครบ (pdffonts ตรวจแล้ว)"
+   }
+  },
+  {
+   "id": "lb2_receive_money",
+   "court": "ศาลแรงงานภาค ๒",
+   "title": "(๗) คำแถลงขอรับเงิน + แบบ ๔ แจ้งความประสงค์ในการรับเงินด้วยวิธีการโอน",
+   "status": "fill",
+   "note": "ฉบับของศาลแรงงานภาค ๒ สองหน้า ยื่นคู่กัน · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_labor_rest.py)",
+   "original": {
+    "url": "https://lbchnc.coj.go.th/th/content/category/detail/id/8/cid/2782/iid/365225",
+    "file_url": "https://lbchnc.coj.go.th/th/file/get/file/20230809a1783e135cf3ba8aec0ab850e4d72943153208.pdf",
+    "fetched": "2026-12-16",
+    "file": "originals/lbchnc/receive_money_request.pdf",
+    "sha256": "f277998feee06574ee0eda56c85a1b83a4df348c21f4aafed341e5d7ddbf71ab"
+   },
+   "map": "lb2_receive_money.json"
   }
  ]
 }

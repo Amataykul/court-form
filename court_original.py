@@ -124,10 +124,14 @@ def entry(form_id):
 
 # แบบของศาลแรงงานที่แต่ละภาคพิมพ์ไม่เหมือนกัน (ผู้ใช้กำหนด 31 ธ.ค. 2569: มีหลายแบบ ต้องเรียกให้ถูกศาล) — ใช้รหัสกลางแล้วสคริปต์เลือกจาก court
 LABOR_PICK = {
-    "labor_poa": {"name": "หนังสือมอบอำนาจ", "map": {1: "lb1_poa", 5: "lb5_poa", 7: "lb7_poa"}, "other": "lbc_power_of_attorney"},
+    "labor_poa": {"name": "หนังสือมอบอำนาจ", "map": {1: "lb1_poa", 2: "lb2_poa", 5: "lb5_poa", 6: "lb6_poa", 7: "lb7_poa", 8: "lb8_poa"}, "other": "lbc_power_of_attorney"},
     # ศาลแรงงานกลางมีไฟล์ แต่พิมพ์เหตุโควิดไว้ (original_only) · ภาคอื่นไม่พบว่าลงฉบับของตน (1 ม.ค. 2570)
     "labor_ehearing": {"name": "คำร้องขอพิจารณาคดีทางอิเล็กทรอนิกส์", "map": {3: "lb3_ehearing", 5: "lb5_ehearing", 7: "lb7_ehearing"}, "other": None,
                        "none": 'ใช้ court_form.py "form": "request" แบบ (๗) เขียนเหตุจริง โปรแกรม อุปกรณ์ เครือข่ายอินเทอร์เน็ต สถานที่ และช่องทางติดต่อ ลงในเนื้อความ (ไฟล์ของศาลแรงงานกลางพิมพ์เหตุการแพร่ระบาดของโควิดไว้ ไม่ตรงเหตุปัจจุบัน)'},
+    # ถ้อยคำเดียวกันในกลาง ๒ ๕ ๗ ๘ แต่แต่ละศาลพิมพ์ชื่อศาลหรือตราครุฑต่างกัน · ภาค ๙ คนละแบบ (ไฟล์ Word) · ภาค ๑ ลง (๒๑ ทวิ) ภาค ๓ ๔ ๖ ไม่พบว่าลง (1 ม.ค. 2570)
+    "labor_witness_statement": {"name": "บันทึกถ้อยคำพยานบุคคล", "map": {0: "lbc_witness_statement", 2: "lb2_witness_statement", 5: "lb5_witness_statement", 7: "lb7_witness_statement", 8: "lb8_witness_statement", 9: "lb9_witness_statement"}, "other": None,
+                                "none": 'ใช้ court_form.py "form": "witness_statement" แบบ (๒๑ ทวิ) ฉบับทั่วไป'},
+    # ศาลแรงงานกลางฉบับเดียว · ภาค ๒ แยกสองฉบับ (สำนวนหลัก สำนวนพ่วง) จึงเลือกแทนผู้ใช้ไม่ได้ ไม่อยู่ในตารางนี้
 }
 LABOR_FAMILY = {f: g for g, d in LABOR_PICK.items() for f in [g, d["other"], *d["map"].values()] if f}
 
@@ -1491,7 +1495,7 @@ def main():
     ap.add_argument("--sources", action="store_true",
                     help="ใช้คู่กับ --list: แสดงที่มา วันที่ดึง และ sha256 ของไฟล์ต้นฉบับทุกไฟล์ (รวมแบบทั่วไปใน forms/sources_coj.json) · คืนค่า 1 ถ้ามีไฟล์ที่ไม่มีที่มา")
     ap.add_argument("--fields")
-    ap.add_argument("--court", help="ใช้คู่กับ --fields/--example/--original ของรหัสกลาง labor_poa labor_ehearing: ชื่อศาลแรงงานที่จะยื่น สคริปต์เลือกแบบให้")
+    ap.add_argument("--court", help="ใช้คู่กับ --fields/--example/--original ของรหัสกลาง labor_poa labor_ehearing labor_witness_statement: ชื่อศาลแรงงานที่จะยื่น สคริปต์เลือกแบบให้")
     ap.add_argument("--example", metavar="ID", help="พิมพ์ตัวอย่าง spec ของแบบ (จากข้างสคริปต์ หรือดึงจากคลัง)")
     ap.add_argument("--original", nargs=2, metavar=("ID", "OUTDIR"),
                     help="คัดไฟล์ต้นฉบับของศาล (ดึงจากคลังถ้าไม่มีในเครื่อง ตรวจ sha256) ไปไว้ที่ OUTDIR — ใช้ส่งแบบที่สถานะ ส่งต้นฉบับให้กรอกเอง")
