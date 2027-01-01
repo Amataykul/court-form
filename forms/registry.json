@@ -523,7 +523,13 @@
     "file": "originals/coj/07_request.pdf",
     "sha256": "4391a02829dc2e0f588067b5e26fb6746dbabe613c3fd64b2d5f60f99036d9c9"
    },
-   "map": "coj_request.json"
+   "map": "coj_request.json",
+   "render": {
+    "file": "originals/coj/07_request.layout.pdf",
+    "sha256": "b8829967a229b0a3209836074854b5bddf0f01424af6dc99f3f753d9b9ed293d",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งเส้นเนื้อความสองเส้นแรกของหน้า ๒ ตกอยู่ท้ายหน้า ๑ ใต้ช่องลงชื่อ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_body.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "id": "coj_answer",
@@ -540,7 +546,13 @@
     "file": "originals/coj/11_answer.pdf",
     "sha256": "80bed0ef427fea81193e28bf70688db46e0fcb788f34ae45b6f49dabf8115c30"
    },
-   "map": "coj_answer.json"
+   "map": "coj_answer.json",
+   "render": {
+    "file": "originals/coj/11_answer.layout.pdf",
+    "sha256": "ce5947bde5688168a99aec6eba6608b69551e8659f1620069d170584acc4630d",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งเส้นเนื้อความสองเส้นแรกของหน้า ๒ ตกอยู่ท้ายหน้า ๑ ใต้ช่องลงชื่อ — ย้ายไปไว้ต้นหน้า ๒ และเลื่อนหน้า ๒ ลงให้มีที่ (tools/fix_fallen_body.py · 1 ม.ค. 2570) ใช้คำสั่งวาดเดิมของไฟล์ศาล ไม่แก้ถ้อยคำและไม่เปลี่ยนตราครุฑ · ใช้เป็นฐานกรอกเท่านั้น แบบเปล่าใช้ไฟล์ต้นฉบับ"
+   }
   },
   {
    "court": "ศาล",
