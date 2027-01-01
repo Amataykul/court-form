@@ -777,6 +777,46 @@
    "map": "coj_bail_request.json"
   },
   {
+   "id": "coj_injunction",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๒๘) หมายห้ามชั่วคราว",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_b.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/202112155707a76de9764c767ea47fb7134f81ae094822.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/28_injunction.pdf",
+    "sha256": "96a90637b653e90d511694aaee57b6a0fb0b993be59006d0f5bf3b36ab25cbbc"
+   },
+   "map": "coj_injunction.json",
+   "render": {
+    "file": "originals/coj/28_injunction.layout.pdf",
+    "sha256": "6dd12398c3a90c33b4f9308b99f2ac602d130067470ab484715f70c6f83779fd",
+    "adjusted": true,
+    "made": "จากไฟล์ PDF ของศาล ซึ่งที่อยู่ผู้รับหมายค่อมสองหน้า — ย้ายสองบรรทัดจากหน้า ๒ มาต่อในหน้า ๑ ด้วยคำสั่งวาดเดิมของไฟล์ ยกบรรทัดผู้พิพากษาและที่อยู่สองบรรทัดแรกขึ้น วางเส้นช่องรหัสไปรษณีย์ที่ตกบรรทัดให้อยู่บรรทัดเดียวกับป้าย และตัดหน้า ๒ ที่ว่างออก (tools/fix_injunction_address.py · 1 ม.ค. 2570) ถ้อยคำและตราเหมือนต้นฉบับทุกจุด"
+   }
+  },
+  {
+   "id": "coj_execution_writ",
+   "court": "ศาล",
+   "court_family": "ศาล",
+   "court_family_example": "ศาลแพ่ง หรือ ศาลจังหวัดนนทบุรี",
+   "title": "(๔๒) หมายบังคับคดี",
+   "status": "fill",
+   "note": "ไฟล์ที่ศาลจังหวัดพัทยาเผยแพร่ · แผนที่ช่อง 1 ม.ค. 2570 (tools/build_maps_writs_b.py) · แบบทั่วไปของศาลยุติธรรม ศาลหรือคดีที่มีแบบของตัวเองต้องใช้แบบของศาลนั้น (ด่านศาลอยู่ใน court_form.py)",
+   "original": {
+    "url": "https://ptyc.coj.go.th/th/content/category/detail/id/35/iid/273434",
+    "file_url": "https://ptyc.coj.go.th/th/file/get/file/20211215891801428be67c4d9f0cefa890dcd260094823.pdf",
+    "fetched": "2026-12-25",
+    "file": "originals/coj/42_execution_writ.pdf",
+    "sha256": "2155cf4973bdc7a361fd032db66ba0a28966224b1e1150e842989dc280cb1bb0"
+   },
+   "map": "coj_execution_writ.json"
+  },
+  {
    "id": "coj_testimony",
    "court": "ศาล",
    "court_family": "ศาล",

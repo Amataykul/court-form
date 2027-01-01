@@ -3889,6 +3889,7 @@ GENERAL_ROUTED = ("proxy", "lawyer_appointment", "request", "answer", "witness_l
                   "summons_minor", "summons_civil", "summons_criminal", "witness_summons", "doc_summons_criminal", "doc_order_civil",
                   "notice", "inquiry_notice", "testimony")
 WRIT_ROUTED = GENERAL_ROUTED[-9:]
+WRITS_B = ("injunction", "execution_writ")      # 1 ม.ค. 2570 (tools/build_maps_writs_b.py)
 
 
 def _routed_writs(S, form, F, pl, df):
@@ -3960,6 +3961,76 @@ def _routed_writs(S, form, F, pl, df):
     if form == "witness_summons" and S.get("facts"):
         F["facts"] = S["facts"] if isinstance(S["facts"], str) else "\n".join(map(str, S["facts"]))
     return "coj_" + form, clean(F), dropped, None
+
+
+def _routed_writs_b(S, form, F, pl, df):
+    """(๒๘) หมายห้ามชั่วคราว (๔๒) หมายบังคับคดี — กรอกลงไฟล์ของศาล คีย์ spec เดิม · ช่องผู้พิพากษาเว้นว่างเสมอ"""
+    dropped, notes = [], []
+    inj, text = form == "injunction", lambda k: str(S.get(k) or "").strip()
+    kind = text("case_kind")
+    if "อาญา" in kind and "แพ่ง" not in kind:
+        raise SystemExit(f'แบบ {FORMS[form]} ใช้ในส่วนแพ่ง แต่ case_kind = "{kind}" — ตรวจแบบให้ตรงกับประเภทคดี')
+    if inj:
+        F.pop("case_type", None)                    # ศาลพิมพ์ ความแพ่ง ไว้
+        if kind and kind != "แพ่ง":
+            dropped.append(f'case_kind "{kind}" (แบบของศาลพิมพ์คำว่า ความแพ่ง ไว้แล้ว)')
+    if S.get("side_labels") and list(S["side_labels"]) != ["โจทก์", "จำเลย"]:
+        dropped.append(f'side_labels {" / ".join(S["side_labels"])} (แบบของศาลพิมพ์คำว่า โจทก์ จำเลย ไว้แล้ว)')
+
+    def party(name):
+        """(ข้อมูลคู่ความ, ฐานะพร้อมลำดับ) ของชื่อที่ตรงกับคู่ความ"""
+        for lst, role in ((pl, "โจทก์"), (df, "จำเลย")):
+            ds = [d for d in lst if d.get("name")]
+            for i, d in enumerate(ds, 1):
+                if name and d["name"] == name:
+                    return d, role + (f"ที่ {th(i)}" if len(ds) > 1 else "")
+        return {}, ""
+
+    to = dict(to_person(S, "defendants" if inj else None))
+    rec, role = party(to.get("name", ""))
+    to = {**rec, **{k: v for k, v in to.items() if str(v or "").strip()}}       # ใส่มาเฉพาะชื่อคู่ความ ใช้ที่อยู่และผู้แทนจากรายการคู่ความ
+    F["to"] = " ".join(x for x in (to.get("name", ""), role) if x) + (("\n" if inj else " ") + to["extra"] if to.get("name") and to.get("extra") else "")
+    nd = len([d for d in df if d.get("name")])
+    if inj and S.get("to") is None and nd > 1:
+        notes.append(f"คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to.get('name')} คนเดียว — ต้องทำหมายแยกคนละฉบับ (ใส่ to ทีละคน)")
+    if not to.get("name"):
+        notes.append("ยังไม่ระบุผู้รับหมาย (to) — ช่อง หมายถึง เว้นว่าง ให้ถามผู้ใช้")
+    addr = [k for k in ADDR_KEYS if k not in ("fax", "email")]
+    if inj:
+        F.update({k: to.get(k, "") for k in addr})
+        if to.get("name") and not any(str(to.get(k) or "").strip() for k in addr):
+            notes.append("ยังไม่มีที่อยู่ผู้รับหมาย — ส่งหมายไม่ได้ ให้ถามผู้ใช้")
+    elif any(str(to.get(k) or "").strip() for k in addr):
+        dropped.append("ที่อยู่ผู้รับหมาย (แบบ (๔๒) ไม่มีช่องที่อยู่)")
+
+    ap = text("applicant")
+    if not ap and inj:                              # ป.วิ.พ. ม.๒๕๔ ผู้ขอคือโจทก์ · ชื่อครบทุกคนอยู่ในหัวหมายแล้ว
+        ps = [d for d in pl if d.get("name")]
+        ap = f'{ps[0]["name"]} โจทก์' if len(ps) == 1 else "โจทก์ทั้ง" + th_word(len(ps)) if ps else ""
+    elif party(ap)[1]:
+        ap += " " + party(ap)[1]
+    m = re.search(r"\s((?:โจทก์|จำเลย|ผู้ร้อง|ผู้คัดค้าน|เจ้าหนี้ตามคำพิพากษา)(?:ที่\s?[๐-๙]+)?)$", ap)
+    if m and _vis(ap) > (52 if inj else 60):        # ช่องบรรทัดเดียว และหัวหมายมีชื่อคู่ความแล้ว — ลงเฉพาะฐานะ
+        dropped.append(f'ชื่อในช่อง ด้วย (ใส่มา "{ap}" ยาวเกินช่อง ลงเฉพาะฐานะ {m.group(1)} เพราะหัวหมายมีชื่อคู่ความแล้ว)')
+        ap = m.group(1)
+    F["applicant"] = ap
+    need = [("applicant", ap, "ผู้ยื่นคำขอ")]
+    if inj:
+        F.update(request=text("request"), prohibited=text("prohibited"))
+        need.append(("request", F["request"], "การกระทำและทรัพย์ที่ศาลสั่งห้าม"))
+        pair = "คำขอให้มีคำสั่งห้ามชั่วคราวตาม ป.วิ.พ. ม.๒๕๔ (๒) ซึ่งใช้แบบ (๗)"
+    else:
+        fd = S.get("filed") or {}
+        F.update(terms=text("terms"), guide=text("guide"), filed_day=fd.get("day", ""), filed_month=fd.get("month", ""), filed_year=yy(fd.get("year", "")))
+        need += [("terms", F["terms"], "สิ่งที่ศาลพิพากษาหรือมีคำสั่งให้บังคับ"), ("filed", all(fd.get(k) for k in ("day", "month", "year")), "วันที่โจทก์ยื่นฟ้อง"),
+                 ("guide", F["guide"], "ผู้นำเจ้าพนักงานบังคับคดี"), ("red_no", text("red_no") and text("red_year"), "เลขคดีหมายเลขแดงและปี"), ("case_kind", kind, "ประเภทความ")]
+        pair = "คำขอออกหมายบังคับคดีตาม ป.วิ.พ. ม.๒๗๕ ซึ่งใช้แบบ (๗)"
+    lack = [f"{lab} ({k})" for k, v, lab in need if not v]
+    if lack:
+        notes.append("สาระสำคัญของหมายยังขาด ช่องเว้นว่าง ให้ถามผู้ใช้หรือคัดจากคำพิพากษาหรือคำสั่งศาล: " + " · ".join(lack))
+    notes.append(f"หมายนี้ศาลเป็นผู้ออก ต้องยื่นคู่กับ{pair} ข้อความในหมายต้องตรงกับคำขอและคำสั่งศาล")
+    S["_route_note"] = " · ".join(notes)
+    return "coj_" + form, {k: v for k, v in F.items() if str(v or "").strip()}, dropped, None
 
 
 def _routed_general3(S, form, F, pl, df):
@@ -4108,7 +4179,7 @@ def _routed_general3(S, form, F, pl, df):
 def _routed_general(S):
     """คืน (รหัสแบบของ court_original, fields, คีย์ที่แบบของศาลไม่มีช่องให้ลง) หรือ None ถ้าแบบนี้ยังไม่ย้าย"""
     form = S.get("form")
-    if form not in GENERAL_ROUTED:
+    if form not in GENERAL_ROUTED + WRITS_B:
         return None
     d = S.get("date", {})
     pl = [P_(x) for x in S.get("plaintiffs", [])] or [{"name": ""}]
@@ -4118,6 +4189,8 @@ def _routed_general(S):
          "case_type": S.get("case_kind", ""), "plaintiff": side_name(pl) if pl[0].get("name") else "",
          "defendant": side_name(df) if df[0].get("name") else ""}
     dropped = []
+    if form in WRITS_B:
+        return _routed_writs_b(S, form, F, pl, df)
     if form in WRIT_ROUTED:
         return _routed_writs(S, form, F, pl, df)
     if form in GENERAL_ROUTED[5:]:
@@ -4759,7 +4832,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.list or not a.spec:
         for k, v in FORMS.items():
-            print(f"{k:20s} {v}" + ("" if k in GENERAL_ROUTED + LABOR_ROUTED else " — [ยังไม่กรอกลงไฟล์ของศาล: ส่งไฟล์เปล่าหรือลิงก์ของศาล]"))
+            print(f"{k:20s} {v}" + ("" if k in GENERAL_ROUTED + WRITS_B + LABOR_ROUTED else " — [ยังไม่กรอกลงไฟล์ของศาล: ส่งไฟล์เปล่าหรือลิงก์ของศาล]"))
         sys.exit(0)
     dx = a.docx if isinstance(a.docx, str) else (re.sub(r"\.pdf$", "", a.out or "out") + "_ร่างแก้ข้อความ.docx" if a.docx else None)
     sys.exit(render(a.spec, a.out, a.html, dx))

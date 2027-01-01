@@ -25,7 +25,7 @@ python3 court_form.py spec.json out.pdf --docx     # สร้าง PDF แล�
 ต้องมี Python, playwright และ Chromium (`pip install playwright && playwright install chromium`)
 ฟอนต์ TH Sarabun สคริปต์ดึงจากแพ็กเกจ npm `@apw-pdf/fonts` (ฟอนต์แห่งชาติ SIPA) มาเก็บแคชไว้ที่
 `~/.cache/court-form/fonts` ให้เอง หรือวางไฟล์ `THSarabunNew*.ttf` ไว้ที่ `assets/fonts` ข้างสคริปต์ก็ได้
-แบบที่กรอกลงไฟล์ของศาลแล้ว (`complaint` `request` `answer` `appeal` `appeal_reply` `dika` `dika_reply` `proxy` `lawyer_appointment` `witness_list` `witness_statement` `settlement` `property_list` `bail_request` `bail_contract` `labor_complaint` `labor_petition`) ดึงไฟล์และตรวจ sha256 ให้เอง · แบบอื่นสคริปต์คืนค่า 2
+แบบที่กรอกลงไฟล์ของศาลแล้ว (`complaint` `request` `answer` `appeal` `appeal_reply` `dika` `dika_reply` `proxy` `lawyer_appointment` `witness_list` `witness_statement` `settlement` `property_list` `bail_request` `bail_contract` `injunction` `execution_writ` `labor_complaint` `labor_petition`) ดึงไฟล์และตรวจ sha256 ให้เอง · แบบอื่นสคริปต์คืนค่า 2
 
 ## แบบที่รองรับ
 
