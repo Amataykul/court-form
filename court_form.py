@@ -112,6 +112,18 @@ def th_text(s):
     return "".join(out)
 
 
+ORDER_PAREN = re.compile(r"\s*[(（]\s*(ที่\s*[๐-๙0-9]+(?:\s*(?:,|ถึง|และ)?\s*(?:ที่\s*)?[๐-๙0-9]+)*)\s*[)）]")
+
+
+def plain_order(x):
+    """ลำดับคู่ความไม่ใส่วงเล็บ ทุกแบบ (ผู้ใช้กำหนด 1 ม.ค. 2570): "นาย ก (ที่ ๒)" → "นาย ก ที่ ๒" — ตัดให้ทุกข้อความใน spec"""
+    if isinstance(x, dict):
+        return {k: plain_order(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [plain_order(v) for v in x]
+    return ORDER_PAREN.sub(lambda m: (" " if m.start() else "") + m.group(1), x) if isinstance(x, str) else x
+
+
 def thai_spec(x, key=None):
     """แปลงเลขในค่าของ spec ทั้งก้อนเป็นเลขไทย (ไม่แตะคีย์ ค่าตรรกะ และค่าตัวเลขที่ใช้คุมการจัดหน้า)"""
     if isinstance(x, dict):
@@ -1153,7 +1165,7 @@ def form_request(S, flows, seq):
 
 
 def answer_parties(S):
-    """ผู้ให้การสำหรับกรอกลงไฟล์ (๑๑) ของศาล — แบบพิมพ์คำว่า จำเลย ต่อท้ายช่องข้าพเจ้าไว้แล้ว ลำดับจึงอยู่ในวงเล็บหลังชื่อ"""
+    """ผู้ให้การสำหรับกรอกลงไฟล์ (๑๑) ของศาล — แบบพิมพ์คำว่า จำเลย ต่อท้ายช่องข้าพเจ้าไว้แล้ว ลำดับจึงอยู่หลังชื่อ ไม่ใส่วงเล็บ"""
     ans = [P_(x) for x in S.get("answering", S["defendants"])]
     nos = [int(str(n).translate(str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789"))) for n in S.get("answering_nos", [])]
     if nos and len(nos) != len(ans):
@@ -1162,7 +1174,7 @@ def answer_parties(S):
     nm = ans[0]["name"] if len(ans) == 1 else f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน"
     role = "จำเลย"
     if nos and n_def > 1:
-        nm += f" ({nos_text(nos)})"
+        nm += f" {nos_text(nos)}"
         if len(ans) == 1:
             role = "จำเลย" + nos_text(nos)
     dflt = ans[0]["name"] if len(ans) == 1 and not is_juristic(ans[0]) else None
@@ -1184,7 +1196,7 @@ def form_answer(S, flows, seq):
         if nos and n_def > 1:
             role = "จำเลย" + nos_text(nos)
     else:
-        nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" ({nos_text(nos)})" if nos else "")
+        nm = f"{ans[0]['name']} กับพวกรวม {th(len(ans))} คน" + (f" {nos_text(nos)}" if nos else "")
     pg.add(row(t, [("t", "ข้าพเจ้า"), ("f", nm, None, "ข้าพเจ้า"), ("t", role)], left=168)); t += ROW
     t = person_rows(pg, t, ans[0], "จำเลย", "answer")
     pg.add(text_at(t + 3, LM, "ได้ทราบคำฟ้องตลอดแล้ว ขอให้การตามที่จะกล่าวต่อไปนี้"))
@@ -3818,7 +3830,7 @@ def _routed_lbc(S):
         if kind != "แพ่ง":
             raise SystemExit(f'แบบ (๗) ของศาลแรงงานกลางพิมพ์คำว่า ความแพ่ง ไว้แล้ว แต่ case_kind = "{kind}" — ตรวจประเภทคดีกับผู้ใช้ก่อน')
     elif form == "lawyer_appointment":
-        F["client"] = line[:m.start()].strip() + (f" (ที่ {m.group(1)})" if m.group(1) else "")
+        F["client"] = line[:m.start()].strip() + (f" ที่ {m.group(1)}" if m.group(1) else "")
         F["client_2"] = S.get("appointer_line2", "")
     elif form == "answer":
         F["answerer"], F["answerer_id"] = F.pop("filer", ""), F.pop("filer_id", "")
@@ -3863,8 +3875,8 @@ def _routed_writs(S, form, F, pl, df):
     if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") and to_nm:
         ds = [d for d in df if d.get("name")]
         at = [i for i, d in enumerate(ds, 1) if d["name"] == to_nm]
-        if len(ds) > 1 and at:                      # แบบพิมพ์คำว่า จำเลย ไว้ท้ายช่อง ลำดับจึงอยู่ในวงเล็บหลังชื่อ แบบเดียวกับ (๑๑)
-            to_nm += f" (ที่ {th(at[0])})"
+        if len(ds) > 1 and at:                      # แบบพิมพ์คำว่า จำเลย ไว้ท้ายช่อง ลำดับจึงอยู่หลังชื่อ ไม่ใส่วงเล็บ แบบเดียวกับ (๑๑)
+            to_nm += f" ที่ {th(at[0])}"
         if to.get("extra"):
             to_nm += ("\n" if form != "inquiry_notice" else " ") + to["extra"]
     F.update({"to": to_nm}, **{k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
@@ -4311,7 +4323,7 @@ def no_draw(S, out_pdf, out_docx):
 def render(spec_path, out_pdf, out_html=None, out_docx=None):
     from playwright.sync_api import sync_playwright
     raw_form = str(json.load(open(spec_path, encoding="utf-8")).get("form", ""))
-    S = split_birth(thai_spec(json.load(open(spec_path, encoding="utf-8"))))
+    S = split_birth(thai_spec(plain_order(json.load(open(spec_path, encoding="utf-8")))))
     P = float(S.get("line_pitch_pt", 32))
     if re.match(r"(coj|lbc|lbchnc|lb[1-9]|mil)_|labor_(poa|ehearing|witness_statement)$|judgment_by_consent", raw_form):      # รหัสมีเลขอารบิก ตรวจก่อนแปลงเลขไทย
         print(f'แบบ {raw_form} เป็นรหัสของ court_original.py — ใช้: python3 court_original.py <spec.json> <out.pdf> (ดูชื่อช่องด้วย court_original.py --fields {raw_form}'

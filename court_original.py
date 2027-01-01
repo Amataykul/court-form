@@ -1235,7 +1235,7 @@ def expand_table(e, M, src, rows, raw, notes):
 
 def fill(spec_path, out_pdf):
     from PIL import Image, ImageChops
-    S = json.load(open(spec_path, encoding="utf-8"))
+    S = cf.plain_order(json.load(open(spec_path, encoding="utf-8")))
     errors = []
     if S.get("form") in LABOR_FAMILY:
         nm = LABOR_PICK[LABOR_FAMILY[S["form"]]]["name"]
