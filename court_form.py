@@ -469,6 +469,12 @@ PROTECT = [
     re.compile(r"พื้นที่\s?[๐-๙0-9]+"),                                        # สำนักงาน… พื้นที่ ๓
     re.compile(rf"(?:ข้อ|มาตรา|หมายเลข|ครั้งที่|ฉบับที่|เลขที่|หมู่ที่|ลำดับที่|อนุมาตรา|วรรค|โฉนดที่ดินเลขที่|"
                rf"คดีหมายเลข(?:ดำ|แดง)ที่)\s?{D}[๐-๙0-9/.,()\-]*"),
+    # มาตรา ๖๘๖ วรรคสอง · มาตรา ๔๖๕ (๑) · มาตรา ๑๙๓ ตรี (1 ม.ค. 2570)
+    re.compile(rf"(?:มาตรา|ข้อ)\s?{D}[๐-๙0-9/]*(?:\s(?:ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|นว|ทศ)(?![ก-๎]))?(?:\s?\({D}{{1,2}}\))?"
+               r"(?:\s?วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|แรก|ท้าย|สุดท้าย))?(?:\s?\([๐-๙0-9]{1,2}\))?"),
+    re.compile(r"วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|แรก|ท้าย|สุดท้าย)"),
+    # จำนวนที่เขียนเป็นตัวอักษรกับหน่วย เช่น หกสิบวัน สิบห้าวัน สามเดือน
+    re.compile(r"(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|ยี่สิบ|สิบ|เอ็ด|ร้อย|พัน|หมื่น|แสน|ล้าน)+(?:วัน|เดือน|ปี|คน|บาท|ฉบับ|แผ่น|ปาก|ครั้ง|งวด)"),
     re.compile(rf"(?:(?:ลง)?วันที่\s?)?{D}{{1,2}}\s(?:{MONTHS})\s(?:พ\.ศ\.\s?)?{D}{{4}}"),
     re.compile(rf"(?:ลง)?วันที่\s?{D}{{1,2}}\s(?:{MONTHS})(?![ก-๎])"),                # วันที่ ๘ มิถุนายน (ไม่มีปี)
     re.compile(rf"(?<=โรงพยาบาล){TH_NAME}{{2,16}}(?!{TH_NAME})"),                     # ชื่อโรงพยาบาลไม่ตัดกลาง
@@ -675,6 +681,7 @@ def with_default(x):
     return P_(x)
 
 
+NAME_LINE_MAX = 78  # ช่อง ข้าพเจ้า / ขอยื่นฟ้อง ของ (๔)
 SIDE_MAX = 56       # จำนวนอักษรที่กินที่ (ไม่นับสระบนล่างและวรรณยุกต์) ที่ช่องคู่ความหัวแบบรับได้โดยประมาณ
 
 
@@ -3852,7 +3859,15 @@ def _routed_writs(S, form, F, pl, df):
     to = to_person(S, "defendants" if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") else None)
     if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") and S.get("to") is None and len([d for d in df if d.get("name")]) > 1:
         S["_route_note"] = f"คดีมีจำเลยหลายคน ไฟล์นี้เป็นหมายถึง {to.get('name')} คนเดียว — ต้องทำหมายแยกคนละฉบับ (ใส่ to ทีละคน)"
-    F.update({"to": to.get("name", "")}, **{k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
+    to_nm = to.get("name", "")
+    if form in ("summons_minor", "summons_civil", "summons_criminal", "inquiry_notice") and to_nm:
+        ds = [d for d in df if d.get("name")]
+        at = [i for i, d in enumerate(ds, 1) if d["name"] == to_nm]
+        if len(ds) > 1 and at:                      # แบบพิมพ์คำว่า จำเลย ไว้ท้ายช่อง ลำดับจึงอยู่ในวงเล็บหลังชื่อ แบบเดียวกับ (๑๑)
+            to_nm += f" (ที่ {th(at[0])})"
+        if to.get("extra"):
+            to_nm += ("\n" if form != "inquiry_notice" else " ") + to["extra"]
+    F.update({"to": to_nm}, **{k: to.get(k, "") for k in ADDR_KEYS if k not in ("fax", "email")})
     if not to.get("name"):
         S["_route_note"] = "ยังไม่ระบุผู้รับหมาย (to) — ช่อง หมายถึง เว้นว่าง ให้ถามผู้ใช้"
     h, dl = S.get("hearing") or {}, S.get("deadline") or {}
@@ -3908,8 +3923,11 @@ def _routed_general3(S, form, F, pl, df):
         for pre, lst, role in (("plaintiff_", pl, "โจทก์"), ("defendant_", df, "จำเลย")):
             x = with_default(lst[0])
             F[pre + "name"] = x["name"] + (f" {role}ที่ ๑" if len(lst) > 1 else "")
+            one = len(lst) == 1 and x.get("extra") and _vis(f'{x["name"]} {x["extra"]}') <= NAME_LINE_MAX
+            if one:                                 # โดย… ผู้มีอำนาจกระทำการแทน ลงต่อท้ายชื่อในบรรทัดเดียวกันได้ ไม่ต้องมีใบต่อ
+                F[pre + "name"] = f'{x["name"]} {x["extra"]}'
             F.update({pre + k: x.get(k, "") for k in ("id", "race", "nationality", "occupation", "age") + ADDR_KEYS})
-            if len(lst) > 1 or x.get("extra"):
+            if len(lst) > 1 or (x.get("extra") and not one):
                 body += [{"page": "cont"}] + party_list_rows([with_default(y) for y in lst], role)
         items = [re.sub(r"^\s*(?:ข้อ\s*)?[๐-๙0-9]+\s*[.)]?\s+", "", str(x)) for x in pr["items"]]     # แบบพิมพ์เลข ๑–๔ ไว้แล้ว
         if len(items) > 4:

@@ -269,6 +269,8 @@ def dash_empty(M, raw, leave, drop_pages=()):
             todo.append(k)                                     # ไม่ได้ยื่นผ่านศาลจังหวัด
         elif k.endswith("_2") and k[:-2] in F and "บรรทัดที่สอง" in f.get("label", "") and full(k[:-2]):
             todo.append(k)
+        elif re.fullmatch(r"prayer_[2-9]", k) and full("prayer_1"):
+            todo.append(k)                                     # คำขอท้ายคำฟ้อง: ข้อที่ไม่ได้ใช้
         elif k.endswith("_satang") and full(k[:-7] + "_baht"):
             todo.append(k)
     live = {g for g, ks in group.items() if any(full(k) for k in ks)}
@@ -290,17 +292,29 @@ def dash_empty(M, raw, leave, drop_pages=()):
 NAME_TWO = re.compile(r"client|to|name|[pd]_name|grantor|grantee")
 
 
+def tight_phone(M, raw):
+    """เลขโทรศัพท์ในช่องที่แคบจนต้องย่อต่ำกว่า ๑๔ pt: เขียนติดกัน ไม่เว้นวรรค ให้ตัวเลขใหญ่ขึ้น"""
+    from PIL import ImageFont
+    font, pt = ImageFont.truetype(os.path.join(cf.font_dir(), "THSarabunNew.ttf"), 160), float(M.get("font_pt", 16))
+    for k, f in M["fields"].items():
+        v = str(raw.get(k) or "").strip()
+        if k.endswith("phone") and f.get("segs") and re.fullmatch(r"[๐-๙0-9][๐-๙0-9 \-]+", v):
+            x0, x1, _ = f["segs"][0]
+            if font.getlength(cf.th_text(v)) * 14 / 160 > x1 - x0 - 6:
+                raw[k] = re.sub(r"[ \-]", "", v)
+
+
 def dash_name_line2(M, raw):
     """ช่องชื่อที่ศาลเว้นไว้สองบรรทัดเป็นช่องเดียวกัน ชื่อลงบรรทัดแรกพอ → บรรทัดที่สองใส่ - (ผู้ใช้กำหนด 1 ม.ค. 2570)"""
     from PIL import ImageFont
     font, pt = ImageFont.truetype(os.path.join(cf.font_dir(), "THSarabunNew.ttf"), 160), float(M.get("font_pt", 16))
     for k, f in list(M["fields"].items()):
         v = str(raw.get(k) or "").strip()
-        if not NAME_TWO.fullmatch(k) or len(f.get("segs") or []) != 2 or v in ("", "-") or k + "_line2" in M["fields"] \
+        if not NAME_TWO.fullmatch(k) or len(f.get("segs") or []) != 2 or v in ("", "-") or "\n" in v or k + "_line2" in M["fields"] \
                 or any(x in f for x in ("same", "alt_segs", "court_use")):
             continue
         x0, x1, _ = f["segs"][0]
-        if font.getlength(cf.th_text(v)) * pt / 160 < (x1 - x0) * 0.94:
+        if font.getlength(cf.th_text(v)) * pt / 160 <= x1 - x0 - 6:
             M["fields"][k + "_line2"] = dict(label=f.get("label", "") + " บรรทัดที่สอง", p=f.get("p", 1), segs=f["segs"][1:], align="center")
             f["segs"] = f["segs"][:1]
             raw[k + "_line2"] = "-"
@@ -814,7 +828,7 @@ BODY_JS = r"""
       if (cur !== '' && tk.b !== curB) commit();
       if (off + width((cur + tk.t).trimEnd(), tk.b) <= W(i)) { cur += tk.t; curB = tk.b; k++; continue; }
       if (cur.trim() === '' && pieces.length === 0) { if (off > 0) { off = 0; continue; } return null; }
-      flush(true);
+      flush(rs[0].align !== 'ragged');
     }
     if (i >= lines.length && (cur.trim() !== '' || pieces.length)) return 'LINES';
     if (cur !== '' || pieces.length) flush(false);
@@ -866,6 +880,8 @@ BODY_JS = r"""
 }
 """
 
+EXHIBIT_RE = re.compile(r"เอกสารท้าย(?:\[\[)?(คำฟ้องแย้ง|คำฟ้อง|คำให้การ|คำร้อง|คำแถลง|คำขอ|คำคัดค้าน|คำแก้อุทธรณ์|คำแก้ฎีกา|อุทธรณ์|ฎีกา|ฟ้องแย้ง)(?:\]\])?\s*"
+                        r"(?:\[\[)?หมายเลข\s*([๐-๙0-9]+(?:(?:\s+|\s*และ\s*|\s*ถึง\s*)[๐-๙0-9]+(?![๐-๙0-9]*\s*(?:บาท|วัน|เดือน|ปี|คน)))*)(?:\]\])?")
 _MARK = re.compile(r"\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\{\{(.+?)\}\}")
 
 
@@ -893,6 +909,7 @@ def _body_blocks(items, indent, notes, keep=False):
             notes.append("เนื้อความมีมาร์กอัปขีดเส้นใต้/ขีดฆ่า — การกรอกลงไฟล์ของศาลยังพิมพ์เป็นตัวธรรมดา ต้องบอกผู้ใช้")
             t = _MARK.sub(lambda m: next(g for g in m.groups() if g), t)
         t = cf.th_text(t)
+        t = EXHIBIT_RE.sub(lambda m: f"เอกสารท้าย[[{m.group(1)}หมายเลข {m.group(2)}]]", t)          # ตัดบรรทัดได้ที่เดียวคือหลังคำว่า เอกสารท้าย
         t = protect(re.sub(r"\[\[(.+?)\]\]", "\uE001\\1\uE002", t)) if "[[" in t else protect(t)
         al = it.get("align", "")
         out.append({"keep": False, "rows": [{"t": "p", "text": t, "align": al, "indent": float(it.get("indent", indent)), "noindent": al in ("none",)}]})
@@ -1288,6 +1305,7 @@ def fill(spec_path, out_pdf):
         raw[ck] = want_name
     dashed = dash_empty(M, raw, S.get("leave_blank") or [], drop_pages)
     dash_name_line2(M, raw)
+    tight_phone(M, raw)
     for k, f in M["fields"].items():
         if f.get("p", 1) in drop_pages:
             continue
