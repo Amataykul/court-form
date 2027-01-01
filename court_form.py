@@ -1078,7 +1078,7 @@ def form_complaint(S, flows, seq):
     if crim:
         intro = [f'<div class="par">การที่จำเลยได้กระทำตามข้อความที่กล่าวมาในคำฟ้องนั้น ข้าพเจ้าถือว่าเป็นความผิดต่อกฎหมาย '
                  f'และบทมาตราดังนี้ คือ <u>{rich(pr.get("sections", ""))}</u></div>',
-                 f'<div class="par">ขอให้ศาลออกหมาย <u>{esc(pr.get("warrant", "เรียก"))}</u> จำเลยมาพิจารณาพิพากษาลงโทษ'
+                 f'<div class="par">ขอให้ศาลออกหมาย <u>{esc(warrant_words(S))}</u> จำเลยมาพิจารณาพิพากษาลงโทษ'
                  f'ตามกฎหมาย และขอให้ศาลสั่งและบังคับจำเลยตามคำขอต่อไปนี้</div>']
         crim_html = "".join(intro)      # (๖) ต้นฉบับขึ้นย่อหน้าใหม่ที่ "ขอให้ศาลออกหมาย…" — เก็บ HTML ไว้ก่อนถูกลอกแท็กสำหรับ Word
     else:
@@ -1176,6 +1176,13 @@ def answer_signers(S, ans, nos, label, name):
         m = re.match(r"โดย\s*((?:นาย|นางสาว|นาง|ว่าที่)\s?\S+\s+\S+)", str(p.get("extra") or "")) if is_juristic(p) else None
         out.append((f"จำเลยที่ {th(i)}", p.get("signer_name") or (m.group(1) if m else None if is_juristic(p) else p.get("name"))))
     return out, None
+
+
+def warrant_words(S):
+    """(๖) ช่อง ขอให้ศาลออกหมาย: ราษฎรฟ้องเองใช้ "ไต่สวนมูลฟ้องและเรียก" ทุกคดี (ผู้ใช้ยืนยัน 1 ม.ค. 2570) · อัยการเป็นโจทก์ใช้ตามที่ระบุ ไม่ระบุ = เรียก"""
+    w = str(P_(S.get("prayer")).get("warrant", "") or "").strip()
+    state = any("อัยการ" in str(P_(x).get("name", "")) for x in S.get("plaintiffs", []))
+    return (w or "เรียก") if state else "ไต่สวนมูลฟ้องและเรียก"
 
 
 def one_appointer(S):
@@ -3981,7 +3988,7 @@ def _routed_general3(S, form, F, pl, df):
         F.update({f"prayer_{i}": x for i, x in enumerate(items, 1)})
         F["copies"] = pr.get("copies") or th_word(len(df))
         if crim:
-            F.update(sections=pr.get("sections", ""), warrant=pr.get("warrant", "เรียก"))
+            F.update(sections=pr.get("sections", ""), warrant=warrant_words(S))
         drafters(True)
         printed("signer_label", pr, "โจทก์")
         if pr.get("signer_name"):
