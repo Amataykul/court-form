@@ -248,9 +248,12 @@ DASH_CLAIM = re.compile(r"(annual_leave|holiday_ot|holiday_pay|overtime|deposit|
 DASH_KEEP_LABEL = re.compile(r"ลงชื่อ|ลายมือ|ศาลใช้|เขียนเอง|ผู้พิพากษา|เจ้าหน้าที่|เจ้าพนักงาน|เว้นว่าง|ใช้เมื่อ|กรอกเมื่อ|ขีดฆ่า|ของศาล")
 
 
+DASH_WHOLE = []                                  # ชุดข้อมูลบุคคลที่ไม่มีข้อมูลเลย (ป้ายช่องแรกของชุด)
+
+
 def dash_empty(M, raw, leave, drop_pages=()):
     """เติม - ในช่องที่ไม่มีข้อมูล คืนรายชื่อช่องที่เติม · leave = "leave_blank" ใน spec (ช่องที่ผู้ใช้จะเขียนเอง)
-    กลุ่มใดไม่ได้กรอกเลยสักช่อง (เช่น ที่อยู่ของคนหนึ่งทั้งชุด หรือรายการคำขอทั้งหมด) ถือว่ายังไม่ได้ข้อมูล คงว่างไว้และรายงาน ไม่ใส่ -"""
+    ข้อมูลบุคคลที่ขาดทั้งชุดก็ใส่ - (ผู้ใช้กำหนด 2 ม.ค. 2570) แล้วเตือนให้ถามผู้ใช้ · รายการเงินหรือคำขอที่ไม่ได้กรอกเลยสักช่อง คงว่างไว้และรายงาน เพราะเป็นคำขอหลัก"""
     F, full = M["fields"], lambda k: str(raw.get(k) or "").strip() not in ("", "-")
     group, todo = {}, []
     for k, f in F.items():
@@ -277,8 +280,8 @@ def dash_empty(M, raw, leave, drop_pages=()):
             todo.append(k)
         elif k.endswith("_satang") and full(k[:-7] + "_baht"):
             todo.append(k)
-    live = {g for g, ks in group.items() if any(full(k) for k in ks)}
-    live |= {g for g in group if g.endswith("_reg_") and g[:-4] in live}      # ที่อยู่ตามทะเบียนราษฎรของคนที่กรอกที่อยู่ปัจจุบันแล้ว
+    live = {g for g, ks in group.items() if g != "*claim" or any(full(k) for k in ks)}
+    DASH_WHOLE[:] = [(F[ks[0]].get("label") or ks[0]) for g, ks in group.items() if g != "*claim" and len(ks) > 2 and not any(full(k) or k in leave for k in ks)]
     done = []
     for k in [k for g, ks in group.items() if g in live for k in ks] + todo:
         f = F[k]
@@ -459,7 +462,9 @@ def fill_docx(e, S, out):
     print(f'แบบ: {e["title"]} · {e["court"]}\nต้นฉบับ: {e["original"]["file"]} · ดึงจากเว็บไซต์ศาลเมื่อ {thai_date(e["original"]["fetched"])} · sha256 {e["original"]["sha256"][:16]}… ตรงทะเบียน')
     print(f"กรอก {len(vals) + bool(role)} ช่อง · {len(issues)} ประเด็น · ด่านตรวจผ่านครบ (อ่านกลับได้ทุกช่อง · ข้อความที่ศาลพิมพ์ไว้คงเดิม · ส่วนอื่นของไฟล์เหมือนต้นฉบับ)")
     empty = [f'{k} ({f["label"]})' for k, f in F.items() if k not in vals and k != "lawyer_for"] + ([] if role else ["lawyer_for (ทนายฝ่ายใด)"])
-    if dashed: print(f"หมายเหตุ: ไม่มีข้อมูล ใส่ - แล้ว {len(dashed)} ช่อง: " + " · ".join(f'{k} ({F[k]["label"]})' for k in dashed) + " — ต้องบอกผู้ใช้ ช่องใดมีข้อมูลจริงให้ใส่แทน")
+    if dashed:
+        if DASH_WHOLE: print("คำเตือน (ต้องบอกผู้ใช้): ข้อมูลบุคคลต่อไปนี้ไม่มีเลยทั้งชุด จึงใส่ - ทุกช่อง: " + " · ".join(DASH_WHOLE) + " — ให้ผู้ใช้ตรวจว่ามีข้อมูลจริงหรือไม่ โดยเฉพาะที่อยู่ของจำเลยซึ่งใช้ส่งหมาย")
+        print(f"หมายเหตุ: ไม่มีข้อมูล ใส่ - แล้ว {len(dashed)} ช่อง: " + " · ".join(f'{k} ({F[k]["label"]})' for k in dashed) + " — ต้องบอกผู้ใช้ ช่องใดมีข้อมูลจริงให้ใส่แทน")
     if empty: print("ช่องที่ยังว่าง: " + " · ".join(empty))
     print("ส่วนที่ระบบไม่กรอก/ข้อควรรู้ของแบบ: " + " · ".join(M["unfilled"]))
     print(f"เขียน {out} — เป็นไฟล์ Word ให้ผู้ใช้เปิดตรวจและพิมพ์แก้ต่อได้ (แปลงเป็นภาพตรวจด้วย soffice ได้ แต่ระยะบรรทัดอาจต่างจาก Word)")
@@ -987,6 +992,12 @@ def expand_body(e, M, src, items, notes):
                 items[0] = dict(items[0], text=pat.sub("", norm0, 1))
         else:
             notes.append(f'ไฟล์ของศาลพิมพ์คำว่า {lab} ไว้ต้นบรรทัดแรกของเนื้อความ แต่เนื้อความที่ให้มาไม่ได้ขึ้นต้นด้วย {lab} — ข้อความจะต่อท้ายคำนั้น ต้องบอกผู้ใช้')
+    isb = lambda x: isinstance(x, dict) and "blank" in x and "text" not in x
+    ist = lambda x: (isinstance(x, str) and x.strip()) or (isinstance(x, dict) and str(x.get("text") or "").strip() and not x.get("align"))
+    kept = [x for q, x in enumerate(items) if not (isb(x) and any(ist(y) for y in items[q + 1:]))]
+    if len(kept) < len(items):                   # เว้นบรรทัดคั่นเนื้อความไม่ได้ (ผู้ใช้กำหนด 2 ม.ค. 2570)
+        notes.append(f"ตัดบรรทัดว่างที่คั่นเนื้อความ {cf.th_text(str(len(items) - len(kept)))} แห่ง — เนื้อความต้องพิมพ์ต่อลงมาทุกบรรทัด")
+        items = kept
     blocks = _body_blocks(items, float(B.get("indent", 72)), notes)
     # แบบที่ไฟล์เดียวรวมใบอื่นไว้ด้วย (31 ธ.ค. 2569): "file_pages" = จำนวนหน้าทั้งไฟล์ของศาล ใช้เฉพาะ "pages" หน้าแรก ·
     # body.tail_pages = หน้าท้ายแบบที่ต้องอยู่หลังใบต่อ (เช่น (๓๓) ท้ายอุทธรณ์) · body.min_pages = หน้าเนื้อความที่คงไว้เสมอ เกินนั้นตัดหน้าที่ไม่ได้ใช้
@@ -1011,45 +1022,34 @@ def expand_body(e, M, src, items, notes):
             res = need if need.get("error") == "WORD" else fit(lines)
             if res.get("error") != "LINES":
                 force = k
-                # หน้าลงชื่อต้องมีเนื้อความอย่างน้อย ๓ บรรทัด ไม่ปล่อยเป็นหน้าเปล่าที่มีแต่ช่องลงชื่อ (พบจากการทดสอบคำเบิกความ ๓ หน้า 1 ม.ค. 2570)
+                # เนื้อความพิมพ์ต่อลงมาทุกเส้น ห้ามทิ้งเส้นว่างท้ายหน้าเพื่อดึงข้อความไปหน้าลงชื่อ (ผู้ใช้กำหนด 2 ม.ค. 2570 · เดิมดึงอย่างน้อย ๓ บรรทัด)
                 tail0 = len(lines) - len(B["tail_lines"])
-                used = [r["li"] for r in res.get("rows", []) if r.get("text") or r.get("sign") or r.get("name")]
-                # k = 0: เนื้อความสั้นจบในหน้า ๑ หน้าลงชื่อจึงว่างทั้งหน้า ใช้กติกาเดียวกัน (2 ม.ค. 2570)
-                if not res.get("error") and len([1 for t in set(used) if t >= tail0]) < 3:
-                    for cut in range(1, 7):
-                        l2 = lines[:tail0 - cut] + lines[tail0:]
-                        r2 = fit(l2)
-                        if r2.get("error"):
-                            break
-                        u2 = {r["li"] for r in r2["rows"] if r.get("text") or r.get("sign") or r.get("name")}
-                        if len([1 for t in u2 if t >= tail0 - cut]) >= 3:
-                            lines, res = l2, r2
-                            break
+                if not res.get("error") and not any(r["li"] >= tail0 and (r.get("text") or r.get("sign") or r.get("name")) for r in res.get("rows", [])):
+                    notes.append(f"หน้า {cf.th_text(str(base_pages + k + 1))} ซึ่งศาลพิมพ์ช่องลงชื่อไว้ ไม่มีเนื้อความ เพราะเนื้อความจบในหน้าก่อน — ต้องบอกผู้ใช้")
                 break
     else:
         lines = base + cont_lines(MAXS)
         res = fit(lines)
-        # หน้าที่มีช่องลงชื่อต้องมีเนื้อความอย่างน้อย ๓ บรรทัด ไม่เหลือแต่ช่องลงชื่อ: ตัดท้ายหน้าก่อนให้สั้นลงจนเนื้อความตามมา (1 ม.ค. 2570)
+        # เนื้อความพิมพ์ต่อลงมาทุกเส้น ห้ามทิ้งเส้นว่างท้ายหน้าเพื่อดึงข้อความไปหน้าลงชื่อ (ผู้ใช้กำหนด 2 ม.ค. 2570 · เดิมดึงอย่างน้อย ๓ บรรทัด)
+        # หน้าสุดท้ายเหลือแต่ช่องลงชื่อ: ตัดบรรทัดว่างเหนือเส้นลงชื่อก่อน ถ้ายังไม่พอ แจ้งให้ย่อถ้อยคำ
         def lonely(ls, rs):
             sp = sorted({ls[r["li"]]["p"] for r in rs if r.get("sign")})
-            return next((p for p in sp if p > 1 and len({r["li"] for r in rs if ls[r["li"]]["p"] == p and r.get("text") and not r.get("k")}) < 3), None)
-        if not res.get("error") and lonely(lines, res["rows"]):
-            r2 = fit(lines, True)               # ลองตัดบรรทัดว่างเหนือเส้นลงชื่อก่อน ถ้าจบในหน้าเดิมได้ไม่ต้องเลื่อนเนื้อความ
+            return next((p for p in sp if p > 1 and not any(ls[r["li"]]["p"] == p and r.get("text") and not r.get("k") for r in rs)), None)
+        short1 = sum(1 for l in base if l["p"] == 1) <= 6      # แบบ (๗) หน้า ๑ มี ๔ บรรทัด ช่องลงชื่ออยู่หน้า ๒ เป็นปกติ
+        p = None if res.get("error") else lonely(lines, res["rows"])
+        if p and not (p == 2 and short1):
+            r2 = fit(lines, True)
             if not r2.get("error") and lonely(lines, r2["rows"]) is None:
                 res = r2
-        if not res.get("error") and lonely(lines, res["rows"]):
-            p = lonely(lines, res["rows"])
-            end = next(i for i, l in enumerate(lines) if l["p"] == p)
-            for cut in range(1, 16):
-                if lines[end - cut]["p"] != p - 1 or lines[end - cut - 1]["p"] != p - 1:
-                    break
-                l2 = lines[:end - cut] + lines[end:]
-                r2 = fit(l2)
-                if not r2.get("error") and lonely(l2, r2["rows"]) is None:
-                    lines, res = l2, r2
-                    break
+            else:
+                notes.append(f"หน้า {cf.th_text(str(p))} มีแต่ช่องลงชื่อ ไม่มีเนื้อความ — ย่อถ้อยคำให้ช่องลงชื่ออยู่หน้าเดียวกับเนื้อความ หรือบอกผู้ใช้ ห้ามเว้นบรรทัดเพื่อดันข้อความ")
     if res.get("error"):
         raise SystemExit({"LINES": f"เนื้อความยาวเกิน {MAXS} หน้าใบต่อ — ไม่ทำไฟล์", "WORD": "เนื้อความมีคำที่ยาวเกินหนึ่งบรรทัดของแบบ (เช่น ที่อยู่เว็บยาว) — ไม่ทำไฟล์"}.get(res["error"], res["error"]))
+    # ด่านตรวจ: เส้นว่างกลางเนื้อความ (ผู้ใช้กำหนด 2 ม.ค. 2570) — เว้นเฉพาะรายการที่สั่งขึ้นหน้าใหม่
+    used = {r["li"] for r in res["rows"] if r.get("text") and not r.get("k")}
+    gaps = [] if any(isinstance(x, dict) and "page" in x for x in items) else [i for i in range(min(used, default=0), max(used, default=-1)) if i not in {r["li"] for r in res["rows"] if r.get("text") or r.get("sign") or r.get("name")}]
+    if gaps:
+        notes.append("มีเส้นว่างกลางเนื้อความ หน้า " + " ".join(sorted({cf.th_text(str(lines[i]["p"])) for i in gaps})) + " — ต้องแก้ก่อนส่งไฟล์ เนื้อความต้องพิมพ์ต่อลงมาทุกบรรทัด")
     M2 = copy.deepcopy(M)
     vals = {}
     sx = float(B.get("sign_x", 300))
@@ -1700,6 +1700,7 @@ def fill(spec_path, out_pdf):
         if "fixed" in f and f.get("p", 1) not in drop_pages:
             print(f'หมายเหตุ: ช่อง "{k}" ไฟล์ของศาลพิมพ์คำว่า {f["fixed"]} ไว้แล้ว ตรงกับข้อมูลที่ให้มา จึงไม่พิมพ์ซ้ำ — ต้องบอกผู้ใช้')
     if dashed:
+        if DASH_WHOLE: print("คำเตือน (ต้องบอกผู้ใช้): ข้อมูลบุคคลต่อไปนี้ไม่มีเลยทั้งชุด จึงใส่ - ทุกช่อง: " + " · ".join(DASH_WHOLE) + " — ให้ผู้ใช้ตรวจว่ามีข้อมูลจริงหรือไม่ โดยเฉพาะที่อยู่ของจำเลยซึ่งใช้ส่งหมาย")
         print(f"หมายเหตุ: ไม่มีข้อมูล ใส่ - แล้ว {len(dashed)} ช่อง: " + " · ".join(f'{k} ({M["fields"][k].get("label", "")})' for k in dashed) + " — ต้องบอกผู้ใช้ ช่องใดมีข้อมูลจริงให้ใส่แทน")
     if blank and any(M["fields"][b.split(" (")[0]].get("kind") != "strike" for b in blank):
         keys = [k for k in M["fields"] if M["fields"][k].get("kind") != "strike" and k not in values and k not in flowed_into and not M["fields"][k].get("court_use") and "fixed" not in M["fields"][k] and M["fields"][k].get("p", 1) not in drop_pages]
