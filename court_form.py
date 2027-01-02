@@ -4361,7 +4361,8 @@ def _routed_general(S):
         who = {"คำร้อง": "ผู้ร้อง", "คำแถลง": "ผู้แถลง", "คำขอ": "ผู้ขอ"}
         f = with_default(S["filer"])
         sub = request_subject(S)
-        F.update(filer=(f.get("name", "") + " " + f.get("role_text", "")).strip(), filer_id=f.get("id", ""))
+        # ยังไม่รู้ชื่อ: เว้นเส้นไว้ให้เขียนชื่อหน้าฐานะ ไม่ให้ฐานะชิดต้นบรรทัดจนไม่มีที่เขียน (2 ม.ค. 2570)
+        F.update(filer=((f.get("name") or ("." * 70 if f.get("role_text") else "")) + " " + f.get("role_text", "")).strip(), filer_id=f.get("id", ""))
         F.update({k: f.get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
         F["subject"] = "\n".join(sub)         # บรรทัดเดียวยาวเกิน สคริปต์ขึ้นบรรทัดที่สองตามคำเอง
         for part in ("title", "lead", "signer"):
