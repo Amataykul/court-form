@@ -4361,8 +4361,15 @@ def _routed_general(S):
         who = {"คำร้อง": "ผู้ร้อง", "คำแถลง": "ผู้แถลง", "คำขอ": "ผู้ขอ"}
         f = with_default(S["filer"])
         sub = request_subject(S)
-        # ยังไม่รู้ชื่อ: เว้นเส้นไว้ให้เขียนชื่อหน้าฐานะ ไม่ให้ฐานะชิดต้นบรรทัดจนไม่มีที่เขียน (2 ม.ค. 2570)
-        F.update(filer=((f.get("name") or ("." * 70 if f.get("role_text") else "")) + " " + f.get("role_text", "")).strip(), filer_id=f.get("id", ""))
+        # คำแถลงต้องมีชื่อผู้ยื่น (ผู้ใช้ทัก 2 ม.ค. 2570 ว่าไม่เห็นชื่อทนายความ): ไม่มีชื่อ ไม่ทำไฟล์ ให้ถามก่อน
+        # ผู้ใช้บอกว่าจะเขียนชื่อเอง ใส่ "name_later": true ใน filer → เว้นที่ว่างหน้าฐานะ ไม่พิมพ์จุดซ้อนเส้นของแบบ
+        nm = str(f.get("name") or "").strip()
+        if not re.sub(r"[.…_\s]", "", nm):
+            if not f.get("name_later"):
+                raise SystemExit("ยังไม่มีชื่อผู้ยื่น (บรรทัด ข้าพเจ้า" + (f' … {f["role_text"]}' if f.get("role_text") else "") + ") — ไม่ทำไฟล์ ให้ถามผู้ใช้เป็นรายการเดียว: ชื่อ เลขประจำตัวประชาชน "
+                                 'วันเกิดหรืออายุ ที่อยู่ โทรศัพท์ อีเมล และชื่อผู้เรียงผู้พิมพ์ ห้ามดึงจากงานก่อนหรือเดาเอง · ผู้ใช้บอกว่าจะเขียนชื่อเอง ให้ใส่ "name_later": true ใน filer')
+            nm = "\u00a0" * 60 if f.get("role_text") else ""
+        F.update(filer=(nm + " " + f.get("role_text", "")).strip(" "), filer_id=f.get("id", ""))
         F.update({k: f.get(k, "") for k in ("race", "nationality", "occupation", "birth_day", "birth_month", "birth_year", "age") + ADDR_KEYS})
         F["subject"] = "\n".join(sub)         # บรรทัดเดียวยาวเกิน สคริปต์ขึ้นบรรทัดที่สองตามคำเอง
         for part in ("title", "lead", "signer"):
@@ -4542,7 +4549,7 @@ def lawyer_notes(S):
         return []
     lw, out = lawyer(S, "lawyer"), []
     if not any(str(lw.get(k) or "").strip() for k in ("house_no", "road", "subdistrict", "district", "province")):
-        out.append("ที่อยู่ปัจจุบันของทนายความ (หน้า ๒) ยังว่างทั้งชุด — ถามผู้ใช้ว่าใช้ที่อยู่เดียวกับสำนักงานหรือไม่ ห้ามเดา และห้ามใส่ - แทนทั้งชุด")
+        out.append("ที่อยู่ปัจจุบันของทนายความ (หน้า ๒) ไม่มีข้อมูลทั้งชุด ระบบใส่ - ให้แล้ว — ถามผู้ใช้ว่าใช้ที่อยู่เดียวกับสำนักงานหรือไม่ ห้ามเดา")
     if not str(lw.get("scope") or "").strip():
         out.append("ช่อง ได้รับอนุญาตให้ว่าความ (หน้า ๒) ยังว่าง — ถามผู้ใช้ว่าใบอนุญาตเป็นแบบตลอดชีพหรือหมดอายุวันใด")
     return out
