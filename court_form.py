@@ -3529,18 +3529,19 @@ MEASURE_JS = r"""
         const nsp = gaps.filter(g => g.className === 'ws').length;
         // ยืดที่เว้นวรรคจริงก่อน (ไม่เกิน SP ต่อวรรค) · ไม่พอจึงเติมที่รอยต่อคำ ไม่เกิน JC (๐.๑๕ em) ต่อรอยต่อ
         // เกินเพดานปล่อยบรรทัดนั้นชิดซ้าย ไม่ถ่างจนอ่านเป็นคำแยก (บรรทัดก่อนกลุ่มห้ามตัดยาว เช่น จำนวนเงิน วันที่ ชื่อคู่ความ)
-        const SP = 18, JC = 0.07 * parseFloat(getComputedStyle(par).fontSize);
-        // บรรทัดที่มีข้อความอ้างเอกสารท้าย (.tt): ยืดเฉพาะที่เว้นวรรคจริง ถ้ายืดเกิน 12px ต่อช่อง ปล่อยชิดซ้าย ไม่ถ่างคำ
+        const SP = 8, JC = 0.07 * parseFloat(getComputedStyle(par).fontSize);
+        // SP 8px = 6pt เท่ากับ court_original.py · เกินเพดานยืดแค่เพดานแล้วปล่อยท้ายบรรทัดไม่ชิดขวา (ผู้ใช้กำหนด 2 ม.ค. 2570 เดิม 18px)
+        // บรรทัดที่มีข้อความอ้างเอกสารท้าย (.tt): ยืดเฉพาะที่เว้นวรรคจริง ไม่ถ่างคำ
         const hasTT = it.some(g => g.closest('.tt'));
-        if (hasTT && (!nsp || free / nsp > 12)) return;
         // รอยต่อคำ = คำไทยติดคำไทย (ไม่นับรอยต่อที่ติดเครื่องหมายวรรคตอน วงเล็บ หรือเว้นวรรค)
         const TH = /[ก-๛A-Za-z]/;
         const isJ = (g, i) => g.className !== 'ws' && it[i + 1].className !== 'ws'
           && TH.test(g.textContent.slice(-1)) && TH.test(it[i + 1].textContent.charAt(0));
         const nj = gaps.filter(isJ).length;
         let ms = 0, mj = 0;
-        if (nsp && (hasTT || free / nsp <= SP)) ms = free / nsp;
-        else if (nj && (free - nsp * SP) / nj <= JC) { ms = SP; mj = (free - nsp * SP) / nj; }
+        if (nsp && free / nsp <= SP) ms = free / nsp;
+        else if (!hasTT && nj && (free - nsp * SP) / nj <= JC) { ms = SP; mj = (free - nsp * SP) / nj; }
+        else if (nsp) ms = SP;
         else return;
         gaps.forEach((g, i) => { const m = g.className === 'ws' ? ms : (isJ(g, i) ? mj : 0);
           if (m > 0) g.style.marginRight = m.toFixed(3) + 'px'; });
