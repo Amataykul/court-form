@@ -522,8 +522,30 @@ PLACE_RE = re.compile(rf"(?:{_KW})\s?(?:(?!{_KW}){_TH}){{1,30}}(?=[^\u0E01-\u0E4
 PERSON_RE = re.compile(rf"(?:นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s?{_TH}{{1,25}}\s{_TH}{{1,25}}(?=[^\u0E01-\u0E4E]|$)")
 
 
+HOLD = {}            # ช่องกรอก → ข้อความที่ spec ครอบด้วย [[…]] (ห้ามตัดกลาง)
+MARK_IN = re.compile(r"\[\[(.+?)\]\]")
+
+
+def protect_field(name, val, words=False):
+    """ช่องกรอกหลายบรรทัด: กลุ่มห้ามตัดจากกติกากลางรวมกับ [[…]] ของ spec — คืนกลุ่มชั้นเดียว (FILL_JS ไม่อ่านกลุ่มซ้อน)"""
+    for h in HOLD.get(name, []):
+        val = val.replace(h, "\uE001" + h + "\uE002")
+    val = re.sub(r"[^\s]+", "\uE001\\g<0>\uE002", val) if words else protect(val)
+    out, d = [], 0
+    for ch in val:
+        if ch == "\uE001":
+            d += 1
+            if d > 1: continue
+        elif ch == "\uE002":
+            d -= 1
+            if d > 0: continue
+        out.append(ch)
+    return "".join(out)
+
+
 def protect(val):
     """ใส่เครื่องหมาย \uE001…\uE002 รอบช่วงที่ห้ามตัดบรรทัดกลางช่วง"""
+    val = MARK_IN.sub("\uE001\\1\uE002", val)
     rng = [(m.start(), m.end()) for pat in (PLACE_RE, PERSON_RE, CASENO_RE) for m in pat.finditer(val)]
     kr = cf.protect_ranges(val)  # ใช้กติกาเดียวกับ court_form (คำประสม เลขที่ วันที่ จำนวน)
     i = j = 0
@@ -699,12 +721,12 @@ def build_html(M, values, css_font, flow_only=()):
                         f'top:{y - BASE_UP - 40}pt;text-align:{al}{sp}"><i class="st"></i><span class="tx"></span></div>')
                 used.setdefault(name, []).append((p, x0, x1, y, None))
         multi = len(f["segs"]) > 1
-        prot = _html.escape(re.sub(r"[^\s]+", "\uE001\\g<0>\uE002", val) if f.get("whole_words") else protect(val), quote=True) if multi else esc      # whole_words = ช่องชื่อ ตัดบรรทัดได้เฉพาะที่เว้นวรรค
+        prot = _html.escape(protect_field(name, val, f.get("whole_words")), quote=True) if multi else esc      # whole_words = ช่องชื่อ ตัดบรรทัดได้เฉพาะที่เว้นวรรค
         floor = float(f.get("min_pt", field_floor(f)))
         attrs = (f'data-pt="{pt}" data-min="{floor}" data-own="{0 if name in flow_only else 1}"'
                  + (f' data-next="{_html.escape(f["next"])}"' if f.get("next") else "")
                  + (f' data-altmin="{float(f.get("alt_min_pt", BODY_MIN_PT))}" data-altpt="{float(f.get("alt_pt", BODY_MIN_PT))}" '
-                    f'data-prot2="{_html.escape(protect(val), quote=True)}"' if f.get("alt_segs") else ""))
+                    f'data-prot2="{_html.escape(protect_field(name, val), quote=True)}"' if f.get("alt_segs") else ""))
         pages.setdefault(p, []).append(f'<div data-field="{_html.escape(name)}" data-text="{esc}" data-prot="{prot}" {attrs}>{lns}</div>')
     body = ""
     for p in range(1, M["pages"] + 1):
@@ -992,7 +1014,8 @@ def expand_body(e, M, src, items, notes):
                 # หน้าลงชื่อต้องมีเนื้อความอย่างน้อย ๓ บรรทัด ไม่ปล่อยเป็นหน้าเปล่าที่มีแต่ช่องลงชื่อ (พบจากการทดสอบคำเบิกความ ๓ หน้า 1 ม.ค. 2570)
                 tail0 = len(lines) - len(B["tail_lines"])
                 used = [r["li"] for r in res.get("rows", []) if r.get("text") or r.get("sign") or r.get("name")]
-                if k and not res.get("error") and len([1 for t in set(used) if t >= tail0]) < 3:
+                # k = 0: เนื้อความสั้นจบในหน้า ๑ หน้าลงชื่อจึงว่างทั้งหน้า ใช้กติกาเดียวกัน (2 ม.ค. 2570)
+                if not res.get("error") and len([1 for t in set(used) if t >= tail0]) < 3:
                     for cut in range(1, 7):
                         l2 = lines[:tail0 - cut] + lines[tail0:]
                         r2 = fit(l2)
@@ -1262,6 +1285,8 @@ def fill(spec_path, out_pdf):
     from PIL import Image, ImageChops
     S = cf.plain_order(json.load(open(spec_path, encoding="utf-8")))
     errors = []
+    HOLD.clear()
+    cf.NAMES[:] = [x for x in S.get("keep_words") or [] if str(x).strip()]      # ชื่อคู่ความและคำที่ spec สั่งห้ามตัดกลาง
     if S.get("form") in LABOR_FAMILY:
         nm = LABOR_PICK[LABOR_FAMILY[S["form"]]]["name"]
         S["form"], S["court"] = labor_pick(S["form"], S.get("court"))
@@ -1409,6 +1434,15 @@ def fill(spec_path, out_pdf):
             continue
         v = str(v)
         fk = M["fields"][k]
+        # มาร์กอัปของเนื้อความที่ติดมาในช่องกรอก: [[…]] ใช้ได้ (ห้ามตัดกลาง) · ตัวหนาใช้ไม่ได้ พิมพ์ธรรมดา — เดิมพิมพ์วงเล็บติดลงแบบ (2 ม.ค. 2570)
+        if "[[" in v:
+            HOLD[k] = [cf.th_text(x).translate(cf.UNPUA) for x in MARK_IN.findall(v)]
+            v = MARK_IN.sub("\\1", v)
+        if re.search(r"\{\{.+?\}\}|\*\*.+?\*\*", v):
+            v = re.sub(r"\{\{(.+?)\}\}|\*\*(.+?)\*\*", lambda m: m.group(1) or m.group(2), v)
+            run_warnings.append(f'ช่อง "{k}" พิมพ์ตัวหนาไม่ได้ จึงพิมพ์เป็นตัวธรรมดา')
+        if "[[" in v or "]]" in v:
+            errors.append(f'ช่อง "{k}" มีเครื่องหมาย [[ หรือ ]] ไม่ครบคู่ — แก้ใน spec ก่อน')
         if fk.get("after_title"):
             # แบบพิมพ์คำนำหน้า นาย/นาง/นางสาว ไว้หน้าช่องแล้ว — ตัดคำนำหน้าที่ซ้ำออกจากค่าที่กรอก ไม่ให้ออกเป็น "นาย/นาง/นางสาว นาย…"
             m_t = TITLE_RE.match(v.strip())
@@ -1521,6 +1555,8 @@ def fill(spec_path, out_pdf):
             if r.get("flow"):
                 nf = M["fields"][r["flow"]]
                 notes.append(f'ช่อง "{k}" ยาวเกินที่ว่าง ข้อความส่วนที่เหลือไหลต่อไปช่อง "{r["flow"]}" (หน้า {nf.get("p", 1)}) — เปิดภาพตรวจรอยต่อ และต้องบอกผู้ใช้')
+            if k in HOLD and any(all(h not in t for t in r["parts"]) for h in HOLD[k]) and not r.get("flow"):
+                notes.append(f'ช่อง "{k}" ({lab}) ช่องของศาลแคบ จึงตัดบรรทัดกลางข้อความที่ครอบด้วย [[…]]')
             if r.get("alt"):
                 notes.append(f'ช่อง "{k}" ยาวเกินบรรทัดเดียว ลงเป็น {r["lines"]} บรรทัดในช่องเดียวกัน ขนาด {r["pt"]:g} pt')
             elif r["pt"] < float(fk.get("pt", M.get("font_pt", 16))):

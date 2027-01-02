@@ -3,7 +3,7 @@
 """จัดชุดยื่นศาล: รวมแบบพิมพ์หลายฉบับกับเอกสารท้ายคำคู่ความเป็น PDF ไฟล์เดียว พร้อมพิมพ์
 
     python3 court_set.py set.json ชุดยื่นศาล.pdf
-    python3 court_set.py --example [answer|complaint]        # ตัวอย่างชุด (ข้อมูลสมมติทั้งหมด)
+    python3 court_set.py --example [answer|complaint|witness]        # ตัวอย่างชุด (ข้อมูลสมมติทั้งหมด)
 
 set.json
   case       ข้อมูลร่วมของคดี (court case_kind black_no black_year plaintiffs defendants drafter …) เติมให้ทุกฉบับที่ไม่ได้ตั้งเอง
@@ -126,7 +126,7 @@ def sheets(exhibits, of, cert, base, tmp, tag):
     x0, y0, x1, y1 = BOX
     for k, ex in enumerate(exhibits):
         pgs = image_pages(ex, base, tmp, f"{tag}x{k}")
-        info.append((num(ex["no"]), ex.get("title", ""), len(pgs)))
+        info.append((num(ex["no"]), re.sub(r"\[\[|\]\]", "", ex.get("title", "")), len(pgs)))
         for j, pg in enumerate(pgs, 1):
             head = f"เอกสารท้าย{of}หมายเลข {th(num(ex['no']))} จำนวน {th(len(pgs))} แผ่น / แผ่นที่ {th(j)}"
             mid = ""
@@ -209,6 +209,19 @@ def build(S, out, base):
             else:
                 body_text += "\n".join(strings({k: v for k, v in spec.items() if k in ("body", "prayer", "fields")})) + "\n"
             made.append((p, None))
+        # บันทึกถ้อยคำแทนการซักถามพยานต้องมีคำแถลงขอส่งนำหน้าทุกครั้ง (ผู้ใช้กำหนด 2 ม.ค. 2570)
+        forms = [(p.get("spec") or {}) for p, _ in made]
+        ws = [i for i, x in enumerate(forms) if re.search(r"(?<!submit_)witness_statement$", str(x.get("form", "")))]
+        ask = [i for i, x in enumerate(forms) if x.get("form") == "lbc_submit_witness_statement"
+               or (x.get("form") == "request" and "บันทึกถ้อยคำ" in " ".join(strings(x.get("subject") or "")))]
+        pdfs = [i for i, (p, _) in enumerate(made) if "pdf" in p and "บันทึกถ้อยคำ" in p.get("title", "") and "แถลง" in p.get("title", "")]
+        if ws:
+            for i in ws:
+                forms[i]["_paired"] = True
+            if not ask + pdfs:
+                warn.append("ชุดนี้มีบันทึกถ้อยคำแทนการซักถามพยาน แต่ไม่มีคำแถลงขอส่งบันทึกถ้อยคำ แบบ (๗) — ต้องทำคู่กันทุกครั้ง ดูตัวอย่าง --example witness")
+            elif min(ask + pdfs) > ws[0]:
+                warn.append("คำแถลงขอส่งบันทึกถ้อยคำอยู่หลังบันทึกถ้อยคำ — ย้ายคำแถลงมาไว้หน้า")
         kinds = {of: [num(e["no"]) for e in p["exhibits"]] for p, of in made if of}
         for of in kinds:                        # บัญชีพยานอ้างหมายเลขที่ไม่มีอยู่
             for p, _ in made:
@@ -270,7 +283,8 @@ def build(S, out, base):
 def main():
     a = sys.argv[1:]
     if a and a[0] == "--example":
-        nm = f"set-labor-{a[1] if len(a) > 1 else 'answer'}.json"
+        k = a[1] if len(a) > 1 else "answer"
+        nm = "set-witness-statement.json" if k == "witness" else f"set-labor-{k}.json"
         for d in (os.path.join(HERE, "examples", "sets"), os.path.join(HERE, "..", "assets", "court-forms", "examples", "sets")):
             if os.path.exists(os.path.join(d, nm)):
                 print(open(os.path.join(d, nm), encoding="utf-8").read()); return

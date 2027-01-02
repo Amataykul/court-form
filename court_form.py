@@ -503,10 +503,21 @@ PROTECT = [
     # จำนวนเงินตัวอักษรในวงเล็บ เช่น (หนึ่งล้านสองแสนห้าหมื่นบาทถ้วน) — ยาวไม่เกินราวครึ่งบรรทัด
     re.compile(r"\([ก-ฮะ-ฺเ-๎]{2,44}(?:บาทถ้วน|บาท|สตางค์)\)"),
     re.compile(rf"[พค]\.ศ\.\s?{D}{{4}}"),
+    # รอยตัดที่พบจากการทดสอบชุดคดีแพ่ง (2 ม.ค. 2570) — จุดเริ่มของทุกแพตเทิร์นต้องเป็นต้นคำ เพราะหน้ากลุ่มห้ามตัดคือจุดที่ตัดบรรทัดได้
+    re.compile(r"(?:กระทำการ|กิจการ|ประการ|รายการ|โครงการ|นิติกรรม|จำนวน|เอกสาร|หนังสือ|สัญญา|สาเหตุ|กรณี|อย่าง|เมื่อ|คดี|ฉบับ|เรื่อง|เดือน|ครั้ง|ส่วน|ราย|สิ่ง|เหตุ|ผู้|คน|วัน|ข้อ|ปี)(?:นี้|นั้น|ใด(?:\s?ๆ)?)"),      # คดีนี้ พยานคนนี้ กระทำการใด
+    re.compile(rf"(?:เลข)?(?:ที่\s?)?[A-Za-z]{{1,10}}[.\-/ ]?{D}+(?:[./\-]{D}+)*"),            # เลขหนังสือที่ขึ้นต้นด้วยอักษรละติน ที่ ABC.๐๐๑-๒๕๖๙
+    re.compile(rf"ที่\s[ก-ฮ]{{2,4}}\.?\s?{D}+(?:[./\-]{D}+)*"),                             # เลขหนังสือราชการ ที่ ศธ ๐๒๑๐.๕/๑๒๓
+    re.compile(rf"{D}+(?:-{D}+)+"),
+    re.compile(rf"(?:[ก-ฮ]{{1,3}}\.){{2,}}\s?{D}+(?:/{D}+)?"),                               # จ.ส.ก.๑๐ น.ส.๓
+    re.compile(r"(?:เอกสาร)?หมาย\s?[ก-ฮ]{1,3}\.\s?[.…]{3,}"),                            # หมาย จ. ……… ช่องเว้นไว้กรอกวันสืบ
+    re.compile(r"(?<![.…])[.…]{3,}"),
+    re.compile(r"ทั้ง(?:สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ)(?:คน|ราย|ฉบับ|แปลง|หลัง|รายการ)?"),
+    re.compile(r"(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน)+(?:วัน|เดือน|ปี|คน|ครั้ง|งวด)ขึ้นไป"),
     # ชื่อบุคคลที่ขึ้นต้นด้วยคำนำหน้า: ไม่ตัดกลางชื่อ กลางนามสกุล (คำนำหน้า+ชื่อ เว้นวรรค นามสกุล)
     re.compile(rf"{TITLE}{TH_NAME}{{2,20}}(?: {TH_NAME}{{2,25}})?(?!{TH_NAME})"),
 ]
-NAMES = []          # ชื่อคู่ความจาก spec (ห้ามตัดกลางชื่อ)
+NAMES = []          # ชื่อคู่ความจาก spec และคำใน "keep_words" ของ spec (ห้ามตัดกลางชื่อ)
+COMPANY_RE = re.compile(rf"(?:บริษัท|ห้างหุ้นส่วนสามัญนิติบุคคล) ((?:[^\s()]+ ){{2,5}})จำกัด")     # ชื่อหลายคำ: ตัดได้เฉพาะที่เว้นวรรค
 
 
 def _keep_words():
@@ -540,6 +551,7 @@ def protect_ranges(s):
         pats.append(re.compile("|".join(map(re.escape, sorted(NAMES, key=len, reverse=True)))))
     for pat in pats:
         rng += [(m.start(), m.end()) for m in pat.finditer(s) if m.end() - m.start() > 1]
+    rng += [(m.start(1) + w.start(), m.start(1) + w.end()) for m in COMPANY_RE.finditer(s) for w in re.finditer(r"[^\s\x01\x02\ue001-\ue004\[\]{}]{2,}", m.group(1))]
     rng.sort()
     merged = []
     for a, b in rng:
@@ -4542,6 +4554,10 @@ def _drafting_notes(S):
         sec = str(P_(S.get("prayer")).get("sections") or "")
         return [] if not sec.strip() or re.search(r"กฎหมาย|พระราช|พ\.ร\.|\[", sec) else [
             f'(๖) ช่องบทมาตรา "{sec}" ไม่มีชื่อกฎหมาย — ใส่ชื่อกฎหมายนำหน้า เช่น ประมวลกฎหมายอาญา มาตรา …']
+    if S.get("form") == "witness_statement":
+        return [] if S.get("_paired") else [
+            "บันทึกถ้อยคำแทนการซักถามพยานต้องทำคู่กับคำแถลงขอส่งบันทึกถ้อยคำ แบบ (๗) ทุกครั้ง (ผู้ใช้กำหนด 2 ม.ค. 2570) — "
+            "ทำเป็นไฟล์เดียวด้วย court_set.py คำแถลงอยู่หน้า ดูตัวอย่าง court_set.py --example witness"]
     if S.get("form") != "request":
         return []
     txt = " ".join(x if isinstance(x, str) else str(x.get("text", "")) for x in S.get("body", []) if isinstance(x, (str, dict)))
@@ -4549,6 +4565,16 @@ def _drafting_notes(S):
     out = []
     if "ปรากฎ" in plain:
         out.append('สะกดผิด: "ปรากฎ" ต้องเป็น "ปรากฏ" (ฏ ปฏัก)')
+    # คำแถลงขอส่งบันทึกถ้อยคำแทนการซักถามพยาน (ผู้ใช้กำหนด 2 ม.ค. 2570)
+    if "บันทึกถ้อยคำ" in " ".join(request_subject(S)):
+        lack = [n for n, pat in (("วันนัดสืบพยาน", r"สืบพยาน[^ๆ]{0,60}วันที่|วันที่[^ๆ]{0,60}สืบพยาน"), ("จำนวนฉบับ", r"[๐-๙0-9]+\s?ฉบับ"),
+                                 ("การส่งสำเนาให้อีกฝ่าย", r"สำเนา")) if not re.search(pat, plain)]
+        if lack:
+            out.append("คำแถลงขอส่งบันทึกถ้อยคำ ยังขาด: " + " · ".join(lack) + " — ถามผู้ใช้ ห้ามเติมเอง")
+        if re.search(r"ศาล(?:ได้|มีคำสั่ง)?อนุญาต|และอนุญาตให้", plain):      # ไม่รวมคำขอ ขอศาลได้โปรดอนุญาต
+            out.append("คำแถลงกล่าวว่าศาลอนุญาตให้เสนอบันทึกถ้อยคำ — ลงได้เฉพาะเมื่อมีรายงานกระบวนพิจารณาหรือผู้ใช้ยืนยัน")
+        out.append("ให้ผู้ใช้ตรวจว่าเคยยื่นคำร้องแสดงความจำนงขอเสนอบันทึกถ้อยคำตาม ป.วิ.พ. มาตรา ๑๒๐/๑ วรรคสอง และศาลอนุญาตแล้ว "
+                   "(เป็นคนละฉบับกับคำแถลงนี้) และส่งสำเนาทันกำหนดเวลาตามบทเดียวกัน")
     # ขอเลื่อนคดีเพราะติดว่าความ (ผู้ใช้กำหนด 28 ธ.ค. 2569)
     m = re.search(r"ติดว่าความ|(?:มีนัด|ต้อง|ติดนัด)ว่าความ", plain)
     if m and "เลื่อน" in plain + " ".join(request_subject(S)):
@@ -4581,7 +4607,8 @@ def render_via_original(S, routed, out_pdf, out_docx):
         write_docx(S, out_docx, docx_title(S))
     import tempfile, subprocess
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields}, **({"leave_blank": S["leave_blank"]} if S.get("leave_blank") else {}), **(body if isinstance(body, dict) else {"body": body} if body else {})), tf, ensure_ascii=False)
+        keep = [P_(x)["name"] for k in ("plaintiffs", "defendants") for x in S.get(k) or [] if P_(x).get("name")] + [str(x) for x in S.get("keep_words") or []]
+        json.dump(dict({"court": S.get("court", ""), "form": fid, "fields": fields, "keep_words": keep}, **({"leave_blank": S["leave_blank"]} if S.get("leave_blank") else {}), **(body if isinstance(body, dict) else {"body": body} if body else {})), tf, ensure_ascii=False)
     try:
         rc = subprocess.run([sys.executable, co, tf.name, out_pdf]).returncode
     finally:
